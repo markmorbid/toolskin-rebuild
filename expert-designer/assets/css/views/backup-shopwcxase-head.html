@@ -1,0 +1,18 @@
+ <!-- Google Fonts — render-blocking (critical for preloader + body text, prevents FOUT) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- CDN preconnects — reduces latency for render-blocking theme-toggles CSS + dynamic asset loader -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+    <link rel="dns-prefetch" href="https://api.cdnjs.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <!-- Other CDN assets (FA, Ionicons, Lenis, GSAP, etc.) loaded dynamically by toolskin-assets.js -->
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" /></noscript>
+
+     <style id="ts-preloader-boot"> html.ts-preloader-lock body {background-color: var(--ts-this-bg);--ts-this-bg:var(--ts-bg-body); --ts-bg-body:#0c0d0fa5!important; } html.ts-preloader-lock, html.ts-preloader-lock body {overflow: hidden !important; } html.ts-preloader-lock #ts-app, html.ts-preloader-lock #ts-main {visibility: hidden !important; pointer-events: none !important; } html.ts-preloader-lock .ts-preloader {opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; background-color:var(--ts-this-bg-dim);--ts-this-bg:var(--ts-bg-body); --ts-bg-body:#0c0d0f7a!important; } /* Hide sidebar during preloader (it's outside #ts-main) */ html.ts-preloader-lock .ts-oce-panel.ts-oce--open, html.ts-preloader-lock #ts-debug-root, html.ts-preloader-lock .ts-oce-panel.ts-oce--open .ts-oce-fab {opacity: 0 !important; z-index: -20 !important; pointer-events: none !important; } </style>
+
+
+        <!-- Theme before first paint (matches ToolskinTheme storageKey + auto mode) to reduce FOUC -->
+    <script>
+      (function () {try {var key = 'ts-theme-mode'; var m = localStorage.getItem(key); if (!m) return; if (m === 'auto') {m = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } if (m === 'dark' || m === 'light') {document.documentElement.setAttribute('data-theme', m); document.documentElement.setAttribute('data-ts-theme', m); } } catch (e) { /* ignore */ } })();
+    </script>

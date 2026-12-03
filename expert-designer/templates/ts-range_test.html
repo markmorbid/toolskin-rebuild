@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Safe & Solid Custom Slider Sandbox</title>
+  <style>
+    /* Base Sandbox Dark Background setup */
+body {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #0a0a0a; /* Deep Vercel Jet Black */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.sandbox-container {
+  background-color: #111111; /* Dark gray elevation card */
+  border: 1px solid #333333;
+  border-radius: 12px;
+  padding: 40px;
+  width: 100%;
+  max-width: 450px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.sandbox-title {
+  color: #ffffff;
+  margin-top: 0;
+  margin-bottom: 70px; /* Leave breathing room for floating tooltips */
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* ==========================================================================
+   THE SLIDER MODULE (Using Your Design Tokens)
+   ========================================================================== */
+.ts-slider {
+  /* --- Height and Sizing Tokens --- */
+  --ts-range-h: 10px;
+  --ts-range-thumb: calc(var(--ts-range-h) * 1.7);
+  --ts-range-rad: calc(var(--ts-range-h) * 2);
+  --ts-range-thumb-offset: calc((var(--ts-range-h) - var(--ts-range-thumb)) / 2);
+
+  /* --- Fallback & Context Tokens (Configured for Dark Mode Canvas) --- */
+  --ts-bg-3: #222222;
+  --ts-border-1: #444444;
+  --ts-accent: #0070f3; /* Vercel Blue core */
+  --ts-accent-dark-2: #004494;
+  --ts-accent-bright: #3291ff;
+  --ts-text-primary: #ffffff;
+
+  /* --- Colors & Backgrounds Tokens --- */
+  --ts-range-bg: var(--ts-bg-3, #e2e8f0);
+  --ts-range-border: var(--ts-border-1, #cbd5e1);
+  --ts-range-accent: var(--ts-accent, #3b82f6);
+  --ts-range-accent-dark: var(--ts-accent-dark-2, #1d4ed8);
+  --ts-range-accent-light: var(--ts-accent-bright, #60a5fa);
+
+  /* --- Gradients --- */
+  --ts-range-grad: linear-gradient(-115deg, var(--ts-range-accent-dark), var(--ts-range-accent));
+  --ts-range-grad-2: linear-gradient(to right, var(--ts-range-accent-light), var(--ts-range-accent-dark));
+
+  /* --- Tooltip Label Layout & Sizing Tokens --- */
+  --ts-range-label-bg: color-mix(in srgb, var(--ts-range-bg), transparent 10%);
+  --ts-range-label-text: var(--ts-text-primary, #0f172a);
+  --ts-range-label-h: 35px;
+  --ts-range-label-fs: calc(var(--ts-range-label-h) * 0.35);
+  --ts-range-label-pad-y: calc(var(--ts-range-label-h) * 0.25);
+  --ts-range-label-pad-x: calc(var(--ts-range-label-pad-y) * 1.1);
+  --ts-range-arrow: calc(var(--ts-range-label-fs) * 0.5 + 1px);
+  --ts-range-label-offset: calc(var(--ts-range-arrow) * -1 - 1px);
+
+  position: relative;
+  width: 100%;
+  height: max(40px, var(--ts-range-thumb)); /* Massive interactive hit area */
+  display: flex;
+  align-items: center;
+}
+
+/* 1. Fully Invisible Interactive Core */
+.ts-slider input[type="range"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 5;
+}
+
+/* 2. Visual Base Layer Track */
+.ts-slider .ts-slider-track-bg {
+  position: relative;
+  width: 100%;
+  height: var(--ts-range-h);
+  background: var(--ts-range-bg);
+  border: 1px solid var(--ts-range-border);
+  border-radius: var(--ts-range-rad);
+  z-index: 1;
+  pointer-events: none; /* Mouse clicks cleanly drop straight to the real input */
+}
+
+/* 3. Live Synced Accent Progress Bar */
+.ts-slider .ts-slider-track-fill {
+  position: absolute;
+  top: -1px; /* Align to the 1px bounding border box */
+  left: -1px;
+  height: calc(100% + 2px);
+  background: var(--ts-range-grad-2);
+  border-radius: var(--ts-range-rad);
+  width: 0%; /* Synced dynamically */
+}
+
+/* 4. The Visual Knob Handle */
+.ts-slider .ts-slider-thumb {
+  position: absolute;
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  background: #ffffff;
+  border: 1px solid var(--ts-range-border);
+  border-radius: 50%;
+  top: var(--ts-range-thumb-offset);
+  left: 0%; /* Synced dynamically */
+  transform: translateX(-50%); /* Pivot on its exact center */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: transform 0.1s ease;
+}
+
+/* Scale thumb gently during live click and drags */
+.ts-slider input[type="range"]:active ~ .ts-slider-track-bg .ts-slider-thumb {
+  transform: translateX(-50%) scale(1.1);
+}
+
+/* 5. Floating Tooltip System Container */
+.ts-slider .ts-slider-label-pool {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0; /* Keeps track interactions clear */
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Individual Floating Label Bubble */
+.ts-slider .ts-slider-label {
+  position: absolute;
+  bottom: calc(max(20px, var(--ts-range-thumb) / 2) + 12px);
+  left: 0%; /* Synced dynamically */
+  transform: translateX(-50%);
+  
+  /* Layout constraints built out of your parameters */
+  height: calc(var(--ts-range-label-h) - var(--ts-range-label-pad-y) * 2);
+  padding: var(--ts-range-label-pad-y) var(--ts-range-label-pad-x);
+  font-size: var(--ts-range-label-fs);
+  line-height: 1;
+  font-weight: 600;
+  
+  /* Styling Tokens applied directly */
+  background: var(--ts-range-label-bg);
+  color: var(--ts-range-label-text);
+  border: 1px solid var(--ts-range-border);
+  border-radius: 6px;
+  backdrop-filter: blur(4px); /* Sophisticated UI finish */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* Custom Tooltip Pointer Arrow */
+.ts-slider .ts-slider-label::after {
+  content: '';
+  position: absolute;
+  bottom: var(--ts-range-label-offset);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: var(--ts-range-arrow) solid transparent;
+  border-right: var(--ts-range-arrow) solid transparent;
+  border-top: var(--ts-range-arrow) solid var(--ts-range-border);
+}
+
+
+  </style>
+ 
+</head>
+<body>
+
+  <div class="sandbox-container">
+    <h2 class="sandbox-title">Custom Design System Slider</h2>
+    
+    <!-- The Custom Slider Component -->
+    <div class="ts-slider" id="vercel-style-slider">
+      <!-- 1. The Invisible Native Input for 100% stable interaction -->
+      <input type="range" min="0" max="100" value="45" step="1">
+
+      <!-- 2. The Floating Live Label Layer -->
+      <div class="ts-slider-label-pool">
+        <output class="ts-slider-label">45</output>
+      </div>
+
+      <!-- 3. The Custom Visual Assets Asset Layer -->
+      <div class="ts-slider-track-bg">
+        <div class="ts-slider-track-fill"></div>
+        <div class="ts-slider-thumb"></div>
+      </div>
+    </div>
+  </div>
+
+   <script>
+    class SolidDesignSlider {
+  constructor(element) {
+    this.container = element;
+    this.input = element.querySelector('input[type="range"]');
+    this.fill = element.querySelector('.ts-slider-track-fill');
+    this.thumb = element.querySelector('.ts-slider-thumb');
+    this.label = element.querySelector('.ts-slider-label');
+
+    // Attach native live input listener
+    this.input.addEventListener('input', () => this.updateSync());
+    
+    // Initial UI render on page mount
+    this.updateSync();
+  }
+
+  updateSync() {
+    const min = parseFloat(this.input.min) || 0;
+    const max = parseFloat(this.input.max) || 100;
+    const currentVal = parseFloat(this.input.value);
+    
+    // Exact structural map regardless of step increments or unit constraints
+    const percentage = ((currentVal - min) / (max - min)) * 100;
+    
+    // Transform pure HTML visual elements 
+    this.fill.style.width = `${percentage}%`;
+    this.thumb.style.left = `${percentage}%`;
+    
+    // Align bubble tooltip and text contents seamlessly
+    if (this.label) {
+      this.label.style.left = `${percentage}%`;
+      this.label.textContent = this.input.value;
+    }
+  }
+}
+
+// Global page instantiation matching the sandbox template class
+document.querySelectorAll('.ts-slider').forEach(el => new SolidDesignSlider(el));
+
+  </script>
+</body>
+</html>

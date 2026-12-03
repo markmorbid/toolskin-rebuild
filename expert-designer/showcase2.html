@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expert Designer · Toolskin v7</title>
+ <!-- Favicons -->
+  <link rel="icon" href="https://satsea.io/toolskin-showcase/assets/img/favicon.ico" sizes="any">
+  <link rel="icon" href="https://satsea.io/toolskin-showcase/assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="https://satsea.io/toolskin-showcase/assets/img/apple-touch-icon.png">
+
+
+  <!--<script src="assets/js/toolskin-assets.js" defer></script>-->  
+
+  
+ 
+  <!-- Toolskin framework -->
+  <link rel="stylesheet" href="assets/css/tokens.css">
+
+      <link rel="stylesheet" href="assets/css/ts-btn_v3.1.css">
+
+
+</head>
+<body class="ts-bento-landing">
+
+    
+  <!-- ═══ TOPBAR ════════════════════════════════════════════════ -->
+  <header class="ts-topbar" id="ts-topbar">
+    <div class="ts-topbar__brand">
+      <div class="ts-topbar__brand-mark">ED</div>
+      <span>Expert Designer · v7</span>
+    </div>
+    <nav class="ts-topbar__nav" id="ts-primary-menu">
+      <a href="#foundations">Foundations</a>
+      <a href="#type">Type</a>
+      <a href="#color">Color</a>
+      <a href="#space">Space</a>
+      <a href="#cards">Cards</a>
+      <a href="#flow">Workflow</a>
+    </nav>
+    <div class="ts-topbar__actions">
+      <button class="ts-theme-toggle ts-btn ts-btn--sm ts-btn--icon" id="ts-theme-toggle" aria-label="Toggle theme">
+        <span id="ts-theme-icon" class="ts-icon" data-icon="fa-solid fa-moon"><span class="ts-btn-text">☾</span></span>
+      </button>
+      <a class="ts-btn ts-btn--primary ts-btn--sm" href="SKILL.md" data-icon="fa-regular fa-file-lines">Open skill</a>
+    </div>
+  </header>
+
+
+  <!-- ═══ HERO ══════════════════════════════════════════════════ -->
+  <section class="ts-section ts-hero">
+    <div class="ts-container">
+      <div class="ts-hero__grid">
+        <div>
+          <div class="ts-hero-kickers ts-reveal" style="transition-delay: 0ms;">
+            <span class="ts-hero__kicker">/ 01 — Designed for agents</span>
+            <span class="ts-hero__kicker ts-accent">/ 02 — Rooted in Toolskin</span>
+            <span class="ts-hero__kicker">/ 03 — Awwwards-grade</span>
+          </div>
+          <h1 class="ts-hero__title ts-reveal" style="transition-delay: 100ms;">
+            Stop <em>guessing.</em><br>
+            Look it up.
+          </h1>
+        </div>
+        <div class="ts-hero__rail ts-reveal" style="transition-delay: 200ms;">
+          <p>
+            A design skill that replaces taste-by-vibes with a deterministic decision protocol.
+            Color from one knob. Type on a 1.200 ladder. Space on the 8pt grid. Ten card recipes
+            that don't break.
+          </p>
+          <div class="ts-hero__actions">
+            <a class="ts-btn ts-btn--primary ts-btn--lg" href="SKILL.md">Read the protocol</a>
+            <a class="ts-btn ts-btn--outline ts-btn--lg" href="#flow">See workflow</a>
+          </div>
+          <div style="display: flex; gap: var(--ts-sp-4); align-items: center; flex-wrap: wrap;">
+            <div class="ts-cluster">
+              <span class="ts-chip">6 references</span>
+              <span class="ts-chip">4 scripts</span>
+              <span class="ts-chip">10 recipes</span>
+              <span class="ts-chip">APCA gated</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOUNDATIONS ═══════════════════════════════════════════ -->
+  <section class="ts-section" id="foundations">
+    <div class="ts-container">
+      <header class="ts-section-head">
+        <div>
+          <div class="ts-section-head__num">/ 01</div>
+          <h2 class="ts-section-head__title">Four locked systems.</h2>
+        </div>
+        <p class="ts-section-head__lead ts-lead">
+          These aren't suggestions. They're the constants of every Toolskin output.
+          Every value below is a token. Every recipe is named.
+        </p>
+      </header>
+
+      <div class="ts-grid ts-grid--spacious">
+        <article class="ts-card">
+          <div class="ts-card__icon ts-icon">①</div>
+          <h3 class="ts-card__title">Color</h3>
+          <p class="ts-card__body ts-secondary">
+            Three knobs (<code class="ts-inline">--ts-accent-h/s/l</code>) derive every accent variant.
+            Ten curated surface presets. APCA verified.
+          </p>
+          <div class="ts-card__footer">
+            <span class="ts-chip ts-mono">generate-colors.js</span>
+          </div>
+        </article>
+        <article class="ts-card">
+          <div class="ts-card__icon ts-icon">②</div>
+          <h3 class="ts-card__title">Type</h3>
+          <p class="ts-card__body ts-secondary">
+            1.200 minor-third ladder anchored at 16px. Twelve steps, locked line-heights, locked tracking.
+          </p>
+          <div class="ts-card__footer">
+            <span class="ts-chip ts-mono">02-typography.md</span>
+          </div>
+        </article>
+        <article class="ts-card">
+          <div class="ts-card__icon ts-icon">③</div>
+          <h3 class="ts-card__title">Space</h3>
+          <p class="ts-card__body ts-secondary">
+            8pt grid with a 4pt sub-grid. Padding ≥ gap. Fluid section padding via <code class="ts-inline">clamp()</code>.
+          </p>
+          <div class="ts-card__footer">
+            <span class="ts-chip ts-mono">03-layout-and-spacing.md</span>
+          </div>
+        </article>
+        <article class="ts-card">
+          <div class="ts-card__icon ts-icon">④</div>
+          <h3 class="ts-card__title">Shape</h3>
+          <p class="ts-card__body ts-secondary">
+            One radius knob (<code class="ts-inline">--ts-radius-base</code>). Six sizes that scale with element height.
+          </p>
+          <div class="ts-card__footer">
+            <span class="ts-chip ts-mono">tokens.css</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TYPE LADDER ═══════════════════════════════════════════ -->
+  <section class="ts-section ts-section--alt" id="type">
+    <div class="ts-container">
+      <header class="ts-section-head">
+        <div>
+          <div class="ts-section-head__num">/ 02</div>
+          <h2 class="ts-section-head--title">The 1.200 ladder.</h2>
+        </div>
+        <p class="ts-section-head--lead ts-lead">
+          Minor third — dense enough for editorial and dashboards, open enough for marketing.
+          Anchored at 16px. Twelve steps. Pick by role, not by px.
+        </p>
+      </header>
+
+      <div class="ts-ladder">
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step 9</span><span class="ts-ladder__size">82.6 px</span><span class="ts-ladder__sample" style="font-family: var(--ts-font-display); font-size: 82.55px; line-height: 0.92; letter-spacing: -0.04em;">Hero</span><span class="ts-ladder__role">hero</span></div>
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step 7</span><span class="ts-ladder__size">57.3 px</span><span class="ts-ladder__sample" style="font-family: var(--ts-font-display); font-size: 57.33px; line-height: 1.05; letter-spacing: -0.025em;">Display</span><span class="ts-ladder__role">display</span></div>
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step 6</span><span class="ts-ladder__size">47.8 px</span><span class="ts-ladder__sample" style="font-family: var(--ts-font-display); font-size: 47.78px; line-height: 1.15; letter-spacing: -0.02em;">Headline</span><span class="ts-ladder__role">h1</span></div>
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step 5</span><span class="ts-ladder__size">39.8 px</span><span class="ts-ladder__sample" style="font-family: var(--ts-font-display); font-size: 39.81px; line-height: 1.15; letter-spacing: -0.02em;">Subhead</span><span class="ts-ladder__role">h2</span></div>
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step 4</span><span class="ts-ladder__size">33.2 px</span><span class="ts-ladder__sample" style="font-size: 33.18px; line-height: 1.25; letter-spacing: -0.015em; font-weight: 600;">Section title</span><span class="ts-ladder__role">h3</span></div>
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step 3</span><span class="ts-ladder__size">27.7 px</span><span class="ts-ladder__sample" style="font-size: 27.65px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 600;">Card title</span><span class="ts-ladder__role">h4</span></div>
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step 2</span><span class="ts-ladder__size">23.0 px</span><span class="ts-ladder__sample" style="font-size: 23.04px; line-height: 1.35; font-weight: 500;">Subtitle</span><span class="ts-ladder__role">h5</span></div>
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step 1</span><span class="ts-ladder__size">19.2 px</span><span class="ts-ladder__sample" style="font-size: 19.2px; line-height: 1.45;">Lead paragraph for intros and supporting copy.</span><span class="ts-ladder__role">lead</span></div>
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step 0</span><span class="ts-ladder__size">16.0 px</span><span class="ts-ladder__sample" style="font-size: 16px; line-height: 1.5;">Body text — the default reading size on every Toolskin page.</span><span class="ts-ladder__role">body</span></div>
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step −1</span><span class="ts-ladder__size">13.3 px</span><span class="ts-ladder__sample" style="font-size: 13.33px; line-height: 1.45; color: var(--ts-text-secondary);">Caption · meta · helper text.</span><span class="ts-ladder__role">caption</span></div>
+        <div class="ts-ladder__row"><span class="ts-ladder__step">step −2</span><span class="ts-ladder__size">11.1 px</span><span class="ts-ladder__sample" style="font-size: 11.11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--ts-text-secondary);">Overline · category · kicker</span><span class="ts-ladder__role">overline</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ COLOR ═══════════════════════════════════════════════ -->
+  <section class="ts-section" id="color">
+    <div class="ts-container">
+      <header class="ts-section-head">
+        <div>
+          <div class="ts-section-head__num">/ 03</div>
+          <h2 class="ts-section-head__title">Three knobs. Endless themes.</h2>
+        </div>
+        <p class="ts-section-head__lead ts-lead">
+          The color engine is deterministic — emitted by <code class="ts-inline">generate-colors.js</code>,
+          dual-emitted as hex + OKLCH, verified against APCA targets. Move the sliders below to retheme this entire page in real time.
+        </p>
+      </header>
+
+      <div class="ts-accent-lab ts-card">
+        <div class="ts-accent-lab__grid">
+          <div class="ts-accent-lab__preview" id="ts-accent-preview">Aa</div>
+          <div class="ts-accent-lab__controls ts-range-stack">
+            <div class="ts-accent-lab__field ts-range-row">
+              <label class="ts-range-label">Hue <span id="ts-hue-val" class="ts-range-val">18</span></label>
+              <input type="range" class="ts-range" id="ts-hue" min="0" max="360" value="18">
+            </div>
+            <div class="ts-accent-lab__field ts-range-row">
+              <label class="ts-range-label">Saturation <span id="ts-sat-val" class="ts-range-val">100%</span></label>
+              <input type="range" class="ts-range" id="ts-sat" min="0" max="100" value="100">
+            </div>
+            <div class="ts-accent-lab__field ts-range-row">
+              <label class="ts-range-label">Lightness <span id="ts-light-val" class="ts-range-val">52%</span></label>
+              <input type="range" class="ts-range" id="ts-light" min="10" max="90" value="52">
+            </div>
+            <div class="ts-accent-lab__samples">
+              <div class="ts-accent-lab__samples-row">
+                <button class="ts-btn ts-btn--primary ts-btn--sm">Primary</button>
+                <button class="ts-btn ts-btn--outline ts-btn--sm">Outline</button>
+                <span class="ts-badge ts-badge--accent">Badge</span>
+                <span class="ts-badge ts-badge--solid">Solid</span>
+              </div>
+              <button class="ts-btn ts-btn--primary" id="ts-reset-btn" title="Reset Tweaks"><span class="ts-icon reload">⟳</span> Reset Tweaks</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top: var(--ts-sp-16); margin-bottom: var(--ts-sp-6);">Surface ladder</h3>
+      <div class="ts-swatch-grid">
+        <div class="ts-swatch" style="background: var(--ts-bg-body);"><span class="ts-swatch__label">--ts-bg-body</span><span class="ts-swatch__value">floor</span></div>
+        <div class="ts-swatch" style="background: var(--ts-bg-0);"><span class="ts-swatch__label">--ts-bg-0</span><span class="ts-swatch__value">base</span></div>
+        <div class="ts-swatch" style="background: var(--ts-bg-1);"><span class="ts-swatch__label">--ts-bg-1</span><span class="ts-swatch__value">mid</span></div>
+        <div class="ts-swatch" style="background: var(--ts-bg-2);"><span class="ts-swatch__label">--ts-bg-2</span><span class="ts-swatch__value">card</span></div>
+        <div class="ts-swatch" style="background: var(--ts-bg-3);"><span class="ts-swatch__label">--ts-bg-3</span><span class="ts-swatch__value">raised</span></div>
+        <div class="ts-swatch" style="background: var(--ts-bg-4);"><span class="ts-swatch__label">--ts-bg-4</span><span class="ts-swatch__value">prominent</span></div>
+        <div class="ts-swatch" style="background: var(--ts-bg-5);"><span class="ts-swatch__label">--ts-bg-5</span><span class="ts-swatch__value">bright</span></div>
+      </div>
+
+      <h3 style="margin-top: var(--ts-sp-16); margin-bottom: var(--ts-sp-6);">Status</h3>
+      <div class="ts-swatch-grid">
+        <div class="ts-swatch" style="background: var(--ts-success); color: #fff;"><span class="ts-swatch__label" style="color: rgba(255,255,255,0.7);">--ts-success</span><span class="ts-swatch__value" style="color: #fff;">142° 76% 36%</span></div>
+        <div class="ts-swatch" style="background: var(--ts-warning); color: #000;"><span class="ts-swatch__label" style="color: rgba(0,0,0,0.6);">--ts-warning</span><span class="ts-swatch__value" style="color: #000;">45° 100% 50%</span></div>
+        <div class="ts-swatch" style="background: var(--ts-danger); color: #fff;"><span class="ts-swatch__label" style="color: rgba(255,255,255,0.7);">--ts-danger</span><span class="ts-swatch__value" style="color: #fff;">0° 85% 55%</span></div>
+        <div class="ts-swatch" style="background: var(--ts-info); color: #fff;"><span class="ts-swatch__label" style="color: rgba(255,255,255,0.7);">--ts-info</span><span class="ts-swatch__value" style="color: #fff;">210° 90% 55%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SPACE ═══════════════════════════════════════════════ -->
+  <section class="ts-section ts-section--alt" id="space">
+    <div class="ts-container">
+      <header class="ts-section-head">
+        <div>
+          <div class="ts-section-head__num">/ 04</div>
+          <h2 class="ts-section-head__title">Harmonic spacing.</h2>
+        </div>
+        <p class="ts-section-head__lead ts-lead">
+          8pt grid with a 4pt sub-grid. Every visible gap, padding, or margin resolves to
+          a <code class="ts-inline">--ts-sp-*</code> token. The rhythm rule: <strong>padding ≥ gap</strong>.
+        </p>
+      </header>
+
+      <div class="ts-rhythm">
+        <div class="ts-rhythm__row"><span class="ts-rhythm__token">--ts-sp-1</span><span class="ts-rhythm__bar" style="width: 4px;"></span><span class="ts-rhythm__px">4 px</span></div>
+        <div class="ts-rhythm__row"><span class="ts-rhythm__token">--ts-sp-2</span><span class="ts-rhythm__bar" style="width: 8px;"></span><span class="ts-rhythm__px">8 px</span></div>
+        <div class="ts-rhythm__row"><span class="ts-rhythm__token">--ts-sp-3</span><span class="ts-rhythm__bar" style="width: 12px;"></span><span class="ts-rhythm__px">12 px</span></div>
+        <div class="ts-rhythm__row"><span class="ts-rhythm__token">--ts-sp-4</span><span class="ts-rhythm__bar" style="width: 16px;"></span><span class="ts-rhythm__px">16 px</span></div>
+        <div class="ts-rhythm__row"><span class="ts-rhythm__token">--ts-sp-6</span><span class="ts-rhythm__bar" style="width: 24px;"></span><span class="ts-rhythm__px">24 px</span></div>
+        <div class="ts-rhythm__row"><span class="ts-rhythm__token">--ts-sp-8</span><span class="ts-rhythm__bar" style="width: 32px;"></span><span class="ts-rhythm__px">32 px</span></div>
+        <div class="ts-rhythm__row"><span class="ts-rhythm__token">--ts-sp-12</span><span class="ts-rhythm__bar" style="width: 48px;"></span><span class="ts-rhythm__px">48 px</span></div>
+        <div class="ts-rhythm__row"><span class="ts-rhythm__token">--ts-sp-16</span><span class="ts-rhythm__bar" style="width: 64px;"></span><span class="ts-rhythm__px">64 px</span></div>
+        <!-- RULING 5: scale stops at sp-16. For larger gaps use fluid --ts-section-pad (clamp 64→144px). -->
+        <div class="ts-rhythm__row"><span class="ts-rhythm__token">--ts-section-pad</span><span class="ts-rhythm__bar" style="width: 144px;"></span><span class="ts-rhythm__px">fluid 64→144 px</span></div>
+      </div>
+
+      <div style="margin-top: var(--ts-sp-16); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--ts-sp-6);">
+        <div class="ts-card">
+          <div class="ts-card__eyebrow">Compact</div>
+          <h4 class="ts-card__title">sp-3 padding</h4>
+          <p class="ts-card__body ts-secondary">Form rows, list items, inline controls.</p>
+        </div>
+        <div class="ts-card" style="padding: var(--ts-sp-6);">
+          <div class="ts-card__eyebrow">Default</div>
+          <h4 class="ts-card__title">sp-6 padding</h4>
+          <p class="ts-card__body ts-secondary">Standard cards, panels, modals. The workhorse.</p>
+        </div>
+        <div class="ts-card" style="padding: var(--ts-sp-8);">
+          <div class="ts-card__eyebrow">Spacious</div>
+          <h4 class="ts-card__title">sp-8 padding</h4>
+          <p class="ts-card__body ts-secondary">Feature cards, pricing tiers, hero cards.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CARDS GALLERY ═══════════════════════════════════════ -->
+  <section class="ts-section" id="cards">
+    <div class="ts-container">
+      <header class="ts-section-head">
+        <div>
+          <div class="ts-section-head__num">/ 05</div>
+          <h2 class="ts-section-head__title">Ten recipes. Zero invention.</h2>
+        </div>
+        <p class="ts-section-head__lead ts-lead">
+          Every card you'll ever build fits one of ten recipes. Anatomy locked. Padding locked.
+          States defined. Pick one — don't deviate. See <code class="ts-inline">references/04-cards-and-containers.md</code>.
+        </p>
+      </header>
+
+      <div class="ts-gallery">
+        <!-- Recipe 1 — Stat card -->
+        <div class="ts-gallery__row">
+          <div class="ts-gallery__meta">
+            <div class="ts-gallery__num">Recipe 01</div>
+            <h3>Stat card</h3>
+            <p>Dashboard tile. Eyebrow → metric → delta. Mandatory tabular figures.</p>
+            <div class="ts-gallery__chips">
+              <span class="ts-chip">tnum</span><span class="ts-chip">sp-6</span><span class="ts-chip">step 5</span>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--ts-sp-4);">
+            <div class="ts-demo-stat">
+              <div class="ts-card__eyebrow">Monthly Revenue</div>
+              <div class="ts-card__metric">$248,400</div>
+              <div style="color: var(--ts-success); font-size: var(--ts-fs-caption);">↑ +12.4%</div>
+            </div>
+            <div class="ts-demo-stat">
+              <div class="ts-card__eyebrow">Active Users</div>
+              <div class="ts-card__metric">12,847</div>
+              <div style="color: var(--ts-success); font-size: var(--ts-fs-caption);">↑ +8.2%</div>
+            </div>
+            <div class="ts-demo-stat">
+              <div class="ts-card__eyebrow">Churn Rate</div>
+              <div class="ts-card__metric">2.3%</div>
+              <div style="color: var(--ts-danger); font-size: var(--ts-fs-caption);">↓ −0.4%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recipe 2 — Feature -->
+        <div class="ts-gallery__row">
+          <div class="ts-gallery__meta">
+            <div class="ts-gallery__num">Recipe 02</div>
+            <h3>Feature card</h3>
+            <p>Marketing workhorse. Icon + title + body. Icon background uses accent-dim (12%).</p>
+            <div class="ts-gallery__chips">
+              <span class="ts-chip">sp-8</span><span class="ts-chip">accent-dim</span><span class="ts-chip">step 4</span>
+            </div>
+          </div>
+          <div class="ts-gallery__meta ts-feature-cols">
+            <div class="ts-demo-feature ts-card">
+              <div class="ts-card__icon ts-icon">⚡</div>
+              <h4>Real-time collaboration</h4>
+              <p>Multiplayer cursors and presence built-in. Your team sees changes the moment you make them.</p>
+            </div>
+            <div class="ts-demo-feature ts-card">
+              <div class="ts-card__icon ts-icon">◯</div>
+              <h4>Lightning fast</h4>
+              <p>Zero-runtime CSS and modern frameworks. Sub-200ms first contentful paint.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recipe 5 — Pricing -->
+        <div class="ts-gallery__row">
+          <div class="ts-gallery__meta ts-pricing-cols">
+            <div class="ts-gallery__num">Recipe 05</div>
+            <h3>Pricing card</h3>
+            <p>Plan + price + features + CTA. Featured variant uses accent border and shadow.</p>
+            <div class="ts-gallery__chips">
+              <span class="ts-chip">tnum</span><span class="ts-chip">sp-8</span><span class="ts-chip">shadow-accent</span>
+            </div>
+          </div>
+          <div class="ts-gallery__meta ts-pricing-cols">
+            <div class="ts-demo-price">
+              <div>
+                <div class="ts-card__eyebrow">Starter</div>
+                <div class="ts-demo-price__amount">$0<span>/forever</span></div>
+              </div>
+              <ul class="ts-demo-price__features">
+                <li>3 projects</li>
+                <li>Up to 5 teammates</li>
+                <li>Community support</li>
+              </ul>
+              <a class="ts-btn ts-btn--outline ts-btn--full">Start free</a>
+            </div>
+            <div class="ts-demo-price demo-price--featured">
+              <div>
+                <div class="ts-card__eyebrow" style="color: var(--ts-accent);">Pro · Most popular</div>
+                <div class="ts-demo-price__amount">$29<span>/month</span></div>
+              </div>
+              <ul class="ts-demo-price__features">
+                <li>Unlimited projects</li>
+                <li>Real-time collaboration</li>
+                <li>Priority support</li>
+                <li>Advanced analytics</li>
+              </ul>
+              <a class="ts-btn ts-btn--primary ts-btn--full">Start trial</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recipe 6 — Quote -->
+        <div class="ts-gallery__row">
+          <div class="ts-gallery__meta">
+            <div class="ts-gallery__num">Recipe 06</div>
+            <h3>Testimonial</h3>
+            <p>Display font (often serif) for the quote. Single italic word for character. Subtle attribution.</p>
+            <div class="ts-gallery__chips">
+              <span class="ts-chip">serif</span><span class="ts-chip">step 3</span><span class="ts-chip">text-wrap balance</span>
+            </div>
+          </div>
+          <figure class="ts-demo-quote">
+            <blockquote>The only project tool that feels like a Risograph print. Fast, colorful, and completely <em>unforgettable</em>.</blockquote>
+            <figcaption>
+              <div class="ts-demo-quote__avatar"></div>
+              <div>
+                <div class="ts-demo-quote__name">Alex Carter</div>
+                <div class="ts-demo-quote__role">VP Engineering, Acme</div>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ts-BENTO ts-BENTO ════════════════════════════════════════════════ -->
+  <section class="ts-section ts-section--alt">
+    <div class="ts-container">
+      <header class="ts-section-head">
+        <div>
+          <div class="ts-section-head__num">/ 06</div>
+          <h2 class="ts-section-head__title">Bento composition.</h2>
+        </div>
+        <p class="ts-section-head__lead ts-lead">
+          12-column dense grid. One hero tile carries 2× the weight of any other. Without
+          a clear hero, the ts-bento ts-bento reads as collage instead of hierarchy.
+        </p>
+      </header>
+
+      <div class="ts-bento ts-bento-demo">
+        <article class="ts-card ts-bento-hero">
+          <span class="ts-overline">Bento hero</span>
+          <h3>The modern way to build digital products.</h3>
+          <p>A premium UI toolkit designed for speed, beauty, and flexibility. Start shipping in minutes instead of weeks.</p>
+          <div style="display: flex; gap: var(--ts-sp-3); margin-top: var(--ts-sp-4);">
+            <a class="ts-btn ts-btn--primary">Get started</a>
+            <a class="ts-btn ts-btn--ghost">Documentation</a>
+          </div>
+        </article>
+        <article class="ts-card ts-bento-tall">
+          <div class="ts-card__eyebrow">Weekly Downloads</div>
+          <div class="ts-card__metric ts-tnum">1.2M+</div>
+          <div style="font-size: var(--ts-fs-caption); margin-top: auto;">↑ +24% this week</div>
+        </article>
+        <article class="ts-card ts-bento-third">
+          <div class="ts-card__icon ts-icon">⚡</div>
+          <h4 style="font-size: var(--ts-fs-h5); margin-top: var(--ts-sp-4);">Lightning Fast</h4>
+          <p style="color: var(--ts-text-secondary); font-size: var(--ts-fs-caption); margin-top: var(--ts-sp-2);">Zero-runtime CSS.</p>
+        </article>
+        <article class="ts-card ts-bento-third">
+          <div class="ts-card__icon ts-icon">◇</div>
+          <h4 style="font-size: var(--ts-fs-h5); margin-top: var(--ts-sp-4);">Enterprise Ready</h4>
+          <p style="color: var(--ts-text-secondary); font-size: var(--ts-fs-caption); margin-top: var(--ts-sp-2);">SOC2 Type II compliant.</p>
+        </article>
+        <article class="ts-card ts-bento-third">
+          <div class="ts-card__icon ts-icon">◯</div>
+          <h4 style="font-size: var(--ts-fs-h5); margin-top: var(--ts-sp-4);">Open Source</h4>
+          <p style="color: var(--ts-text-secondary); font-size: var(--ts-fs-caption); margin-top: var(--ts-sp-2);">MIT licensed, forever.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FLOW ════════════════════════════════════════════════ -->
+  <section class="ts-section" id="flow">
+    <div class="ts-container ts-container--md">
+      <header class="ts-section-head">
+        <div>
+          <div class="ts-section-head__num">/ 07</div>
+          <h2 class="ts-section-head__title">The agent workflow.</h2>
+        </div>
+        <p class="ts-section-head__lead ts-lead">
+          From "build me a landing page" to "shipped" in under 40 minutes. No invention. No doubt.
+        </p>
+      </header>
+
+      <div class="ts-flow">
+        <div class="ts-flow__step">
+          <div class="ts-flow__num">1</div>
+          <div>
+            <h4>Classify the task</h4>
+            <p>PAGE · CARD · TYPE · COLOR · LAYOUT · COMPONENT · ENFOLD · REVIEW. State the class in one sentence before doing anything else.</p>
+          </div>
+        </div>
+        <div class="ts-flow__step">
+          <div class="ts-flow__num">2</div>
+          <div>
+            <h4>Open ≤ 2 references</h4>
+            <p>Each task class has a fixed entry point. If you need a third reference, you misclassified — re-classify.</p>
+          </div>
+        </div>
+        <div class="ts-flow__step">
+          <div class="ts-flow__num">3</div>
+          <div>
+            <h4>Walk the decision trees</h4>
+            <p>Font? Step? Padding? Mode? Each has a tree in SKILL.md §4. Walk it out loud. Show the path you took.</p>
+          </div>
+        </div>
+        <div class="ts-flow__step">
+          <div class="ts-flow__num">4</div>
+          <div>
+            <h4>Build with locked systems</h4>
+            <p>Color via <code>generate-colors.js</code>. Type via the 1.200 ladder. Space via 8pt grid. Layouts via three primitives.</p>
+          </div>
+        </div>
+        <div class="ts-flow__step">
+          <div class="ts-flow__num">5</div>
+          <div>
+            <h4>Verify</h4>
+            <p><code>node scripts/generate-colors.js</code> + <code>node scripts/audit-design.mjs &lt;file&gt;</code>. Hard fails halt the build.</p>
+          </div>
+        </div>
+        <div class="ts-flow__step">
+          <div class="ts-flow__num">6</div>
+          <div>
+            <h4>Hand off</h4>
+            <p>Report: class chosen, recipes used, tokens introduced (ideally zero), audit score, and the manual checklist.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: var(--ts-sp-12); text-align: center;" class="ts-card ts-card--featured" >
+        <p  style="color: var(--ts-text-secondary);margin: 0 auto var(--ts-sp-2);font-size: 1em;">
+          Total time for a competent agent: 20–40 minutes for a landing page. Taking longer means
+          inventing instead of looking up — stop and re-read the skill.
+        </p>
+        <a class="ts-btn ts-btn--primary ts-btn--lg" href="SKILL.md">Read SKILL.md →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ══════════════════════════════════════════════ -->
+  <footer class="ts-footer">
+    <div class="ts-container">
+      <div class="ts-footer__grid">
+        <div>
+          <div class="ts-topbar__brand" style="margin-bottom: var(--ts-sp-3);">
+            <div class="ts-topbar__brand-mark">ED</div>
+            <span>Expert Designer · v7</span>
+          </div>
+          <p style="color: var(--ts-text-secondary); max-width: 36ch; font-size: var(--ts-fs-caption);">
+            Toolskin design-system skill for agents. Decision-tree-driven, deterministic, Awwwards-grade.
+          </p>
+        </div>
+        <div>
+          <h4>Skill</h4>
+          <ul>
+            <li><a href="SKILL.md">SKILL.md</a></li>
+            <li><a href="references/01-foundation.md">Foundation</a></li>
+            <li><a href="references/02-typography.md">Typography</a></li>
+            <li><a href="references/03-layout-and-spacing.md">Layout</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Recipes</h4>
+          <ul>
+            <li><a href="references/04-cards-and-containers.md">Cards</a></li>
+            <li><a href="references/05-awwwards-patterns.md">Patterns</a></li>
+            <li><a href="references/06-component-recipes.md">Components</a></li>
+            <li><a href="templates/tokens.css">tokens.css</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Scripts</h4>
+          <ul>
+            <li><a href="scripts/generate-colors.js">generate-colors</a></li>
+            <li><a href="scripts/audit-design.mjs">audit-design</a></li>
+            <li><a href="scripts/health-check.sh">health-check</a></li>
+            <li><a href="scripts/scaffold-component.sh">scaffold</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ts-footer__bottom">
+        <span>Expert Designer v7 · Toolskin · MIT</span>
+        <span class="ts-mono">Designed for agents · built by WaveFront</span>
+      </div>
+    </div>
+  </footer>
+  <script>
+    // Theme toggle
+    const root = document.documentElement;
+    const toggle = document.getElementById('ts-theme-toggle');
+    const icon = document.getElementById('ts-theme-icon');
+    const resetBtn = document.getElementById('ts-reset-btn');
+
+    toggle.addEventListener('click', () => {
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      root.dataset.theme = next;
+      icon.textContent = next === 'light' ? '☀' : '☾';
+    });
+
+    // Accent lab — live retheme via slider
+    const hue   = document.getElementById('ts-hue');
+    const sat   = document.getElementById('ts-sat');
+    const light = document.getElementById('ts-light');
+    const hueVal   = document.getElementById('ts-hue-val');
+    const satVal   = document.getElementById('ts-sat-val');
+    const lightVal = document.getElementById('ts-light-val');
+
+        // Store initial default values
+    const defaultTheme = 'dark';
+    const defaultHue = '18';   // Change to match your CSS default
+    const defaultSat = '100';    // Change to match your CSS default
+    const defaultLight = '52';  // Change to match your CSS default
+
+    function applyAccent() {
+      root.style.setProperty('--ts-accent-h', hue.value);
+      root.style.setProperty('--ts-accent-s', sat.value + '%');
+      root.style.setProperty('--ts-accent-l', light.value + '%');
+      hueVal.textContent = hue.value;
+      satVal.textContent = sat.value + '%';
+      lightVal.textContent = light.value + '%';
+    }
+    [hue, sat, light].forEach(el => el.addEventListener('input', applyAccent));
+
+    // Scroll ts-reveal — bypass entirely under reduced-motion
+    const reveals = document.querySelectorAll('.ts-reveal');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      reveals.forEach(r => r.classList.add('is-in'));
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('is-in'); });
+      }, { threshold: 0.12 });
+      reveals.forEach(r => io.observe(r));
+      // Initial paint above the fold
+      requestAnimationFrame(() => reveals.forEach(r => r.classList.add('is-in')));
+    }
+    resetBtn.addEventListener('click', () => {
+      // 1. Reset Theme
+
+      root.dataset.theme = defaultTheme;
+      icon.textContent = '☾';
+
+      // 2. Reset Slider Inputs
+      hue.value = defaultHue;
+      sat.value = defaultSat;
+      light.value = defaultLight;
+
+      // 3. Clear Inline Styles on Root
+      root.style.removeProperty('--ts-accent-h');
+      root.style.removeProperty('--ts-accent-s');
+      root.style.removeProperty('--ts-accent-l');
+
+      // 4. Update UI Text Labels
+      hueVal.textContent = defaultHue;
+      satVal.textContent = defaultSat + '%';
+      lightVal.textContent = defaultLight + '%';
+    });
+  </script>
+  <script src="assets/js/ts-range.js"></script>
+
+</body>
+</html>

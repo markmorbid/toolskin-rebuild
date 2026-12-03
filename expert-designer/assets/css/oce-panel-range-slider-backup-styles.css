@@ -1,0 +1,163 @@
+
+
+/*ts range repeat */
+
+
+
+.ts-range-row {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: calc(var(--ts-range-h)/2);
+  flex: 1;
+  border-block: 0px solid var(--ts-range-border);
+  padding-block: calc(var(--ts-range-h)*0);
+}
+
+.ts-card-col-half .ts-range-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: calc(var(--ts-range-h)/2);
+  flex: 1;
+  border-block: 0px solid var(--ts-range-border);
+  padding-block: calc(var(--ts-range-h)*0);
+}
+
+
+
+
+.ts-range-row input[type="range"]::-moz-range-thumb {
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  cursor: pointer;
+  margin-top: var(--ts-range-thumb-offset);
+
+}
+
+.ts-range-row input[type="range"]::-webkit-slider-thumb {
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  cursor: pointer;
+  margin-top: var(--ts-range-thumb-offset);
+
+}
+
+.ts-range-value {
+  display: inline-block;
+  font-size: var(--ts-fs-xs);
+  color: var(--ts-text-secondary);
+  font-weight: 600;
+  background: var(--ts-bg-3);
+  padding: var(--ts-sp-1) var(--ts-sp-2);
+  border-radius: var(--ts-radius-sm);
+  min-width: 3rem;
+  text-align: center;
+}
+
+.ts-range-val {
+  display: inline-block;
+  position: relative;
+  width: auto;
+  min-width: 4ch;
+  color: var(--ts-range-text);
+  line-height: var(--ts-range-thumb);
+  text-align: center;
+  border-radius: calc(var(--ts-range-rad)*0.4);
+  background: var(--ts-range-label);
+  padding: calc(var(--ts-range-h)/1.7) calc(var(--ts-range-h)/1.4);
+  margin-left: calc(var(--ts-range-h)/2);
+}
+ .ts-range-row {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: calc(var(--ts-range-h, 10px)*.4);
+  flex: 1;
+  border-block: 0px solid var(--ts-range-border);
+  padding-block: calc(var(--ts-range-h)*0);
+}
+
+ .ts-range-row input[type="range"] {
+  flex: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--ts-range-bg);
+  border-radius: var(--ts-range-rad);
+  cursor: pointer;
+
+}
+ .ts-range-row input[type="range"] {
+  width: 100%;
+  flex: 1;
+  height: var(--ts-range-h);
+  max-height: var(--ts-range-h);
+  outline: none;
+  padding: 0;
+  margin: 0;
+  border-radius: var(--ts-range-rad);
+}
+
+ .ts-range-row input[type="range"]::-webkit-slider-thumb {
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  cursor: pointer;
+  appearance: none;
+  background: var(--ts-accent-grad-flat);
+  border-radius: 100px;
+  --ts-accent: var(--ts-orange);
+  outline: 2px solid var(--ts-accent-border);
+  outline-offset: -2px;
+}
+
+ .ts-range-row input[type="range"]::-moz-range-thumb {
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  cursor: pointer;
+  appearance: none;
+  background: var(--ts-accent-grad-flat);
+  border-radius: 100px;
+  --ts-accent: var(--ts-orange);
+  outline: 2px solid var(--ts-accent-border);
+  outline-offset: -2px;
+
+}
+
+.ts-range-val {
+  display: inline-flex;
+  position: relative;
+  width: auto;
+  min-width: 4ch;
+  color: var(--ts-range-text);
+  line-height: 1.65;
+  text-align: center;
+  border-radius: calc(var(--ts-range-rad)*0.34);
+  background: var(--ts-range-label);
+  padding: var(--ts-range-label-pad);
+  --ts-range-label-pad: calc(var(--ts-range-h)*.4) calc(var(--ts-range-h)*.76);
+  margin-left: var(--ts-range-arrow);
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  --ts-range-label: color-mix(in oklab, var(--ts-range-bg), transparent 10%);
+  font-size: 87%;
+
+  &:after {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: calc(var(--ts-range-arrow)*-1);
+    width: 0;
+    height: 0;
+    border-top: var(--ts-range-arrow) solid transparent;
+    border-right: var(--ts-range-arrow) solid var(--ts-range-label);
+    border-bottom: var(--ts-range-arrow) solid transparent;
+    content: "";
+  }
+}

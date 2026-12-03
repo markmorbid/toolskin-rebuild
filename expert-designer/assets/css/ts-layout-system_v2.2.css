@@ -1,0 +1,849 @@
+/* ============================================================
+   TOOLSKIN · LAYOUT SYSTEM  (ts-layout-system.css)
+   ------------------------------------------------------------
+   Rebuilt with:
+   • CSS `subgrid` — nested bentos + the guide mesh inherit
+     parent tracks exactly. No manual gap math, no drift.
+   • Guide mesh is a grid ITEM occupying the same cells as the
+     tiles (row 1/-1, col 1/-1) with `grid-template-columns:
+     subgrid` — perfect alignment by construction.
+   • Removed CQ column-collapse (was invalidating the guide
+     child count). Only gap + pad respond to container width.
+   • Wireframe-first: radius 0 default; opt-in via [data-radius].
+   • Tile surface = --ts-bg-body (matches page); 
+   border does
+     the "wireframe" reading, not the fill.
+   • --ts-accent-value pipeline drives ALL interaction —
+     hover/select/level are pure token overrides.
+   ============================================================ */
+
+/* ─── PAGE CHROME ONLY ────────────────────────────────────────
+   Section-level layout for this validation page. Nothing here
+   touches .ts-bento / .ts-tile / .ts-col-span-* — those are
+   fully owned by ts-layout-system.css.
+   ──────────────────────────────────────────────────────────── */
+html, body { 
+  margin: 0; padding: 0; 
+}
+body {
+  background: var(--ts-bg-body);
+  color: var(--ts-text-primary);
+  font-family: var(--ts-font-body);
+}
+/* ─────────────────────────────────────────────────────────────
+   §1  LAYOUT TOKENS  (derived only)
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --ts-layout-cols:         12;
+  --ts-layout-base:         12;
+
+  --ts-layout-gap:          var(--ts-sp-4);
+  --ts-layout-pad:          var(--ts-sp-5);
+  --ts-layout-row-min-h:    15dvh;
+
+  --ts-layout-pad-1:        var(--ts-sp-5);
+  --ts-layout-pad-2:        var(--ts-sp-4);
+  --ts-layout-pad-3:        var(--ts-sp-3);
+
+  --ts-layout-radius-1:     0;
+  --ts-layout-radius-2:     0;
+  --ts-layout-radius-3:     0;
+
+  /* Layer accents — L1/L2/L3 swap --ts-accent-layer inside
+     their subtree; 
+     --ts-accent-value re-seeds from the layer
+     so hover/selection reads from ONE token everywhere. */
+  --ts-accent-level-1:      var(--ts-accent);
+  --ts-accent-level-2:      var(--ts-info,    #4a90ff);
+  --ts-accent-level-3:      var(--ts-success, #28c076);
+  --ts-accent-layer:        var(--ts-accent-level-1);
+  --ts-accent-value:        var(--ts-accent-layer);
+
+  /* Guide vocabulary — use Core border tokens for visibility. */
+  --ts-layout-guide-color:         var(--ts-border-2);
+  --ts-layout-guide-color-dim:     var(--ts-border-1);
+  --ts-layout-guide-color-active:  color-mix(in srgb, var(--ts-accent-value), transparent 55%);
+  --ts-layout-guide-fill-active:   color-mix(in srgb, var(--ts-accent-value), transparent 88%);
+  --ts-layout-guide-op:            1;
+  --ts-layout-guide-width:         1px;
+
+  /* Cell surface — opaque so it visually covers the mesh below.
+     bg-0 sits one step above bg-body so tiles read as tiles even
+     when the guides layer is fully visible under them. */
+  --ts-layout-cell-bg:            var(--ts-bg-0);
+/*  --ts-layout-cell-bg-hover:      color-mix(in srgb, var(--ts-accent-value), var(--ts-bg-0) 88%);*/
+/*  --ts-layout-cell-bg-active:     color-mix(in srgb, var(--ts-accent-value), var(--ts-bg-0) 78%);*/
+  --ts-layout-cell-bg-hover:      color-mix(in srgb, var(--ts-accent-value),  transparent 90%)!important;
+  --ts-layout-cell-bg-active:     color-mix(in srgb, var(--ts-accent-value),  transparent 70%)!important;
+
+  --ts-layout-cell-border:        var(--ts-layout-guide-color);
+  --ts-layout-cell-border-hover:  var(--ts-layout-guide-color-active);
+  --ts-layout-cell-border-active: var(--ts-accent-value);
+  --ts-layout-cell-fg:            var(--ts-text-secondary);
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   §2  BENTO CONTAINER
+   ───────────────────────────────────────────────────────────── */
+.ts-bento {
+  display: grid;
+  grid-template-columns: repeat(var(--ts-layout-cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--ts-layout-row-min-h), auto);
+  gap: var(--ts-layout-gap);
+  padding: var(--ts-layout-pad);
+  position: relative;
+  container-type: inline-size;
+  container-name: ts-bento;
+  box-sizing: border-box;
+  min-width: 0;
+
+  /* Fluid gap/pad — bento tightens with its own container width
+     before any column-count change. Column count stays STABLE. */
+  --ts-layout-gap: clamp(var(--ts-sp-2), 1.4cqi, var(--ts-sp-5));
+  --ts-layout-pad: clamp(var(--ts-sp-3), 2cqi,   var(--ts-sp-6));
+
+  /* Each bento seeds its own accent-value from the layer. */
+  --ts-accent-value: var(--ts-accent-layer);
+}
+
+/* Nested bento inherits the PARENT'S column tracks + gap via
+   subgrid. Cells inside snap to parent grid lines exactly. */
+.ts-bento .ts-bento {
+  grid-template-columns: subgrid;
+  gap: inherit;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  container-type: normal; /* stop CQ from re-fluidifying gap */
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   §3  COLUMN SYSTEMS
+   ───────────────────────────────────────────────────────────── */
+.ts-grid-3   { 
+  --ts-layout-cols: 3;
+  --ts-layout-base: 3;  
+}
+.ts-grid-4   { 
+  --ts-layout-cols: 4;
+  --ts-layout-base: 4;  
+}
+.ts-grid-6   { 
+  --ts-layout-cols: 6;
+  --ts-layout-base: 6;  
+}
+.ts-grid-8   { 
+  --ts-layout-cols: 8;
+  --ts-layout-base: 8;  
+}
+.ts-grid-12  { 
+  --ts-layout-cols: 12; 
+  --ts-layout-base: 12; 
+}
+.ts-grid-16  { 
+  --ts-layout-cols: 16; 
+  --ts-layout-base: 16; 
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   §4  CELL SPAN VOCABULARY
+   ───────────────────────────────────────────────────────────── */
+.ts-col-span-1 {
+  grid-column: span min( 1, var(--ts-layout-cols)); 
+}
+.ts-col-span-2 {
+  grid-column: span min( 2, var(--ts-layout-cols)); 
+}
+.ts-col-span-3 {
+  grid-column: span min( 3, var(--ts-layout-cols)); 
+}
+.ts-col-span-4 {
+  grid-column: span min( 4, var(--ts-layout-cols)); 
+}
+.ts-col-span-5 {
+  grid-column: span min( 5, var(--ts-layout-cols)); 
+}
+.ts-col-span-6 {
+  grid-column: span min( 6, var(--ts-layout-cols)); 
+}
+.ts-col-span-7 {
+  grid-column: span min( 7, var(--ts-layout-cols)); 
+}
+.ts-col-span-8 {
+  grid-column: span min( 8, var(--ts-layout-cols)); 
+}
+.ts-col-span-9 {
+  grid-column: span min( 9, var(--ts-layout-cols)); 
+}
+.ts-col-span-10 {
+  grid-column: span min(10, var(--ts-layout-cols)); 
+}
+.ts-col-span-11 {
+  grid-column: span min(11, var(--ts-layout-cols)); 
+}
+.ts-col-span-12 {
+  grid-column: span min(12, var(--ts-layout-cols)); 
+}
+.ts-col-span-13 {
+  grid-column: span min(13, var(--ts-layout-cols)); 
+}
+.ts-col-span-14 {
+  grid-column: span min(14, var(--ts-layout-cols)); 
+}
+.ts-col-span-15 {
+  grid-column: span min(15, var(--ts-layout-cols)); 
+}
+.ts-col-span-16 {
+  grid-column: span min(16, var(--ts-layout-cols)); 
+}
+.ts-col-span-full {
+  grid-column: 1 / -1; 
+}
+
+.ts-row-span-1 {
+  grid-row: span 1; 
+}
+.ts-row-span-2 {
+  grid-row: span 2; 
+}
+.ts-row-span-3 {
+  grid-row: span 3; 
+}
+.ts-row-span-4 {
+  grid-row: span 4; 
+}
+.ts-row-span-5 {
+  grid-row: span 5; 
+}
+.ts-row-span-6 {
+  grid-row: span 6; 
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   §5  CELL BEHAVIOR  (positioning + token-driven surface)
+   ───────────────────────────────────────────────────────────── */
+.ts-bento > * {
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+}
+
+.ts-tile,
+[data-editor-tile] {
+  background: var(--ts-layout-cell-bg);
+  border: 1px dashed var(--ts-layout-cell-border);
+  border-radius: var(--ts-layout-radius-1);
+  padding: var(--ts-layout-pad-1);
+  color: var(--ts-layout-cell-fg);
+  display: block;
+  min-height: var(--ts-layout-row-min-h);
+  transition: background-color 140ms, border-color 140ms;
+
+       &:not(:hover)  {
+            --ts-layout-cell-bg: transparent;
+         }
+}
+.ts-tile:hover,
+[data-editor-tile]:hover {
+  --ts-layout-cell-bg:     var(--ts-layout-cell-bg-hover);
+  --ts-layout-cell-border: var(--ts-layout-cell-border-hover);
+  border-style: solid;
+  --ts-text-muted:var(--ts-on-accent);
+  --ts-bg-2: var(--ts-accent-value);
+}
+:where(.ts-tile,[data-editor-tile]):is([data-editor-selected],:focus-visible,:focus,:active) {
+  --ts-layout-cell-bg:     var(--ts-layout-cell-bg-active);
+  --ts-layout-cell-border: var(--ts-layout-cell-border-active);
+  border-style: solid;
+  --ts-text-muted:var(--ts-on-accent);
+  --ts-bg-2: var(--ts-accent-value);
+  --ts-border-0: var(--ts-layout-cell-border);
+
+}
+
+/* Nes!importantted ladder — step padding + radius down with depth. */
+.ts-bento .ts-bento .ts-tile,
+.ts-bento .ts-bento [data-editor-tile] {
+  border-radius: var(--ts-layout-radius-2);
+  padding: var(--ts-layout-pad-2);
+}
+.ts-bento .ts-bento .ts-bento .ts-tile,
+.ts-bento .ts-bento .ts-bento [data-editor-tile] {
+  border-radius: var(--ts-layout-radius-3);
+  padding: var(--ts-layout-pad-3);
+}
+
+
+
+/* ─────────────────────────────────────────────────────────────
+   §6  MESH GUIDES  (absolute overlay — always behind tiles)
+   ─────────────────────────────────────────────────────────────
+   Guides are position:absolute inset:0 with an INTERNAL mirror
+   grid that shares the parent's exact tracks + gap + padding.
+   Tiles (z-index:1, opaque --ts-bg-0) always paint over the
+   mesh. Nested bentos still use subgrid — that part works.
+   ───────────────────────────────────────────────────────────── */
+.ts-bento__guides {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--ts-layout-cols), minmax(0, 1fr));
+  grid-template-rows: 1fr;
+  /* Inherit the PARENT bento's already-resolved gap + padding so
+     tracks match exactly. Re-resolving cqi here would compute
+     against .ts-bento (a container) instead of the bento's own
+     container context, producing different values → track drift. */
+  gap: inherit;
+  padding: inherit;
+  padding-block: 0;
+  pointer-events: none;
+  z-index: 0;
+  box-sizing: border-box;
+}
+
+.ts-bento__guide {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  grid-row: 1;
+  pointer-events: auto;
+
+  border-left:  var(--ts-layout-guide-width) dashed var(--ts-layout-guide-color-dim);
+  border-right: var(--ts-layout-guide-width) dashed transparent;
+  transition: border-color 140ms;
+}
+/* Column fill + gutter reveal — both are pseudo-elements. */
+.ts-bento__guide::before,
+.ts-bento__guide::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  background: transparent;
+  transition: background-color 140ms, border-color 140ms;
+}
+.ts-bento__guide::before { right: 0; z-index: 0; 
+}
+.ts-bento__guide::after  {
+  /* Extends ONE gap-width into the next column so hovering
+     reveals exactly the gutter between neighbours. */
+  width: calc(100% + var(--ts-layout-gap));
+  border-inline: var(--ts-layout-guide-width) solid transparent;
+  z-index: 0;
+}
+
+.ts-bento__guide:hover {
+  border-left-color:  var(--ts-accent-value);
+  border-right-color: color-mix(in srgb, var(--ts-accent-value), transparent 60%);
+}
+.ts-bento__guide:hover::before { 
+  background: var(--ts-layout-guide-fill-active); 
+}
+.ts-bento__guide:hover::after  {
+  background: color-mix(in srgb, var(--ts-accent-value), transparent 94%);
+  border-inline-color: var(--ts-layout-guide-color-active);
+}
+
+/* Editor mode = framed outer border on the bento. */
+.ts-bento[data-editor] {
+  border: var(--ts-layout-guide-width) solid var(--ts-layout-guide-color);
+  border-radius: var(--ts-layout-radius-1);
+  min-height: calc(var(--ts-layout-row-min-h) + var(--ts-layout-pad) * 2);
+}
+.ts-bento[data-editor] .ts-bento__guide {
+  border-left-color: var(--ts-layout-guide-color);
+}
+
+/* Overlay toggles. */
+.ts-bento[data-editor-overlay="off"]                   { 
+  border-color: transparent; 
+}
+.ts-bento[data-editor-overlay="off"] .ts-bento__guides { 
+  display: none; 
+}
+
+/* Root-only mesh by default. */
+.ts-bento .ts-bento .ts-bento__guides { 
+  display: none; 
+}
+.ts-bento[data-editor-overlay="deep"] .ts-bento__guides,
+.ts-bento[data-editor-overlay="deep"] .ts-bento .ts-bento__guides { 
+  display: grid; 
+}
+
+.ts-bento[data-mesh="cozy"] {
+  --ts-layout-guide-color-dim: color-mix(in srgb, var(--ts-accent-value), transparent 82%);
+  --ts-layout-guide-color:     color-mix(in srgb, var(--ts-accent-value), transparent 65%);
+}
+.ts-bento[data-mesh="off"] .ts-bento__guides { 
+  display: none; 
+}
+.ts-bento[data-mesh="solid"] .ts-bento__guide  { 
+  border-left-style: solid; 
+}
+.ts-bento[data-mesh="dotted"] .ts-bento__guide { 
+  border-left-style: dotted; 
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   §7  EDITOR CHROME  (attribute-only — export strips)
+   ───────────────────────────────────────────────────────────── */
+.ts-bento [data-editor-label]::before {
+  content: attr(data-editor-label);
+  position: absolute;
+  top: var(--ts-sp-2); left: var(--ts-sp-2);
+  padding: var(--ts-sp-2) var(--ts-sp-3);
+  font-family: var(--ts-font-mono);
+  font-size: var(--ts-fs-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ts-text-muted);
+  background: var(--ts-bg-2);
+  border: 1px solid var(--ts-border-0);
+  border-radius: var(--ts-layout-radius-1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ts-bento [data-editor-sub]::after {
+  content: attr(data-editor-sub);
+  position: absolute;
+  bottom: var(--ts-sp-2); right: var(--ts-sp-2);
+  padding: var(--ts-sp-2) var(--ts-sp-3);
+  font-family: var(--ts-font-mono);
+  font-size: var(--ts-fs-2xs);
+  color: var(--ts-text-muted);
+  background: transparent;
+  border: 1px dashed var(--ts-border-0);
+  border-radius: var(--ts-layout-radius-1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ts-bento [data-editor-tag] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ts-layout-row-min-h);
+}
+.ts-bento [data-editor-tag]::before {
+  content: attr(data-editor-tag);
+  font-family: var(--ts-font-mono);
+  font-size: var(--ts-fs-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ts-text-muted);
+}
+
+.ts-bento [data-editor-selected] {
+  outline: 2px solid var(--ts-accent-value);
+  outline-offset: -1px;
+  z-index: 2;
+}
+
+/* Level scopes — swap --ts-accent-layer (token override only). */
+.ts-bento [data-editor-level="1"] { 
+  --ts-accent-layer: var(--ts-accent-level-1); 
+  --ts-accent-value: var(--ts-accent-layer); 
+}
+.ts-bento [data-editor-level="2"] { 
+  --ts-accent-layer: var(--ts-accent-level-2); 
+  --ts-accent-value: var(--ts-accent-layer); 
+}
+.ts-bento [data-editor-level="3"] { 
+  --ts-accent-layer: var(--ts-accent-level-3); 
+  --ts-accent-value: var(--ts-accent-layer); 
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   §8  GAP + RADIUS PERSONALITY  (pure token swaps)
+   ───────────────────────────────────────────────────────────── */
+.ts-bento[data-gap-mode="wireframe"]  { 
+  --ts-layout-gap: 0; 
+}
+.ts-bento[data-gap-mode="tight"] { 
+  --ts-layout-gap: var(--ts-sp-2); 
+}
+.ts-bento[data-gap-mode="comfortable"]{ 
+  --ts-layout-gap: var(--ts-sp-4); 
+}
+.ts-bento[data-gap-mode="spaced"] { 
+  --ts-layout-gap: var(--ts-sp-6); 
+}
+.ts-bento[data-gap-mode="airy"] { 
+  --ts-layout-gap: var(--ts-sp-8); 
+}
+
+.ts-bento[data-radius="sm"] { 
+  --ts-layout-radius-1: var(--ts-radius-sm); 
+  --ts-layout-radius-2: var(--ts-radius-sm); 
+  --ts-layout-radius-3: var(--ts-radius-sm); 
+}
+.ts-bento[data-radius="md"] { 
+  --ts-layout-radius-1: var(--ts-radius-md); 
+  --ts-layout-radius-2: var(--ts-radius-sm); 
+  --ts-layout-radius-3: var(--ts-radius-sm); 
+}
+.ts-bento[data-radius="lg"] { 
+  --ts-layout-radius-1: var(--ts-radius-lg); 
+  --ts-layout-radius-2: var(--ts-radius-md); 
+  --ts-layout-radius-3: var(--ts-radius-sm); 
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   §9  SCAFFOLD CUSTOM TAG  (engine target)
+   ───────────────────────────────────────────────────────────── */
+ts-scaffold {
+  display: block;
+  min-width: 0;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   §10  REDUCED MOTION
+   ───────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ts-bento,
+  .ts-bento *,
+  .ts-bento__guide,
+  .ts-bento__guide::before,
+  .ts-bento__guide::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+#ts-main { 
+  display: block; 
+}
+
+.ts-section {
+  padding: var(--ts-sp-12) var(--ts-sp-6);
+  border-bottom: 1px solid var(--ts-border-0);
+}
+.ts-section--alt { 
+  background: var(--ts-bg-body); 
+}
+.ts-container { max-width: 1280px; margin: 0 auto; 
+}
+
+.ts-section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: var(--ts-sp-8);
+  align-items: end;
+  padding-bottom: var(--ts-sp-6);
+  margin-bottom: var(--ts-sp-8);
+  border-bottom: 1px solid var(--ts-border-0);
+}
+.ts-section-head__num {
+  font-family: var(--ts-font-mono);
+  font-size: var(--ts-fs-2xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ts-accent);
+  margin-bottom: var(--ts-sp-2);
+}
+.ts-section-head__title {
+  font-family: var(--ts-font-display);
+  font-size: var(--ts-fs-3xl);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin: 0;
+}
+.ts-section-head__lead {
+  font-family: var(--ts-font-body);
+  font-size: var(--ts-fs-md);
+  line-height: 1.6;
+  color: var(--ts-text-secondary);
+  margin: 0;
+  max-width: 56ch;
+}
+.ts-subhead {
+  font-family: var(--ts-font-mono);
+  font-size: var(--ts-fs-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ts-text-muted);
+  margin: var(--ts-sp-8) 0 var(--ts-sp-3);
+}
+.ts-subhead:first-of-type { 
+  margin-top: 0; 
+}
+.ts-bento + .ts-bento { 
+  margin-top: var(--ts-sp-4); 
+}
+code.ts-mono { 
+  font-family: var(--ts-font-mono); 
+  font-size: 0.92em; 
+padding: 1px 6px; 
+border-radius: 3px; 
+background: var(--ts-bg-2); 
+border: 1px solid var(--ts-border-0); 
+color: var(--ts-text-secondary); 
+}
+
+/* ─── DEMO CONTENT HOOKS (validation page only) ───────────────
+   Small non-layout helpers used inside the Layer-02 tiles so
+   the production sample reads correctly. These are page-local
+   and do NOT extend the layout-system vocabulary.
+   ──────────────────────────────────────────────────────────── */
+.ts-tile { 
+  display: flex; 
+  flex-direction: column; 
+gap: var(--ts-sp-3); 
+}
+.ts-tile h3 { 
+  font-family: var(--ts-font-display); 
+  font-size: var(--ts-fs-2xl); 
+line-height: 1.1; 
+letter-spacing: -0.02em; 
+margin: 0; 
+}
+.ts-tile h4 { 
+  font-family: var(--ts-font-display); 
+  font-size: var(--ts-fs-lg); 
+line-height: 1.25; 
+margin: 0; 
+}
+.ts-tile p  { 
+  margin: 0; 
+  color: var(--ts-text-secondary); 
+line-height: 1.55; 
+}
+.demo-eyebrow { 
+  font-family: var(--ts-font-mono); 
+  font-size: var(--ts-fs-2xs); 
+letter-spacing: 0.16em; 
+text-transform: uppercase; 
+color: var(--ts-accent-value); 
+}
+.demo-metric  { 
+  font-family: var(--ts-font-display); 
+  font-size: clamp(40px, 5vw, 80px); 
+font-weight: 700; 
+letter-spacing: -0.04em; 
+line-height: 1; 
+}
+.demo-icon  { 
+  font-size: var(--ts-fs-xl); 
+  line-height: 1; 
+}
+.demo-row   { 
+  display: flex; 
+  gap: var(--ts-sp-3); 
+margin-top: auto; 
+flex-wrap: wrap; 
+}
+.demo-foot  { 
+  margin-top: auto; 
+  font-family: var(--ts-font-mono); 
+font-size: var(--ts-fs-xs); 
+color: var(--ts-text-muted); 
+}
+
+/* Accent-toned tile — swaps cell tokens, not properties. */
+.ts-tile[data-tone="accent"] {
+  --ts-layout-cell-bg: var(--ts-accent-value);
+  --ts-layout-cell-border: var(--ts-accent-value);
+  --ts-layout-cell-fg: var(--ts-on-accent);
+  color: var(--ts-on-accent);
+}
+.ts-tile[data-tone="accent"] * { 
+  color: var(--ts-on-accent); 
+}
+
+/* .ts-lv-panel {
+  position: fixed; 
+  top: var(--ts-sp-4); 
+  right: var(--ts-sp-4);
+  width: 280px; 
+  max-height: calc(100dvh - var(--ts-sp-8));
+  background: var(--ts-bg-0); 
+  color: var(--ts-text-primary);
+  border: 1px solid var(--ts-border-1); 
+  border-radius: var(--ts-radius-md);
+  box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  font-family: var(--ts-font-mono); 
+  font-size: var(--ts-fs-xs);
+  display: flex; 
+  flex-direction: column; 
+  z-index: 100;
+}*/
+.ts-lv-panel {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 270px;
+    max-height: calc(100dvh - var(--ts-sp-8));
+    background: var(--ts-bg-0);
+    color: var(--ts-text-primary);
+    border: 1px solid var(--ts-border-2);
+    border-radius: var(--ts-radius-lv-panel, 5px 5px 0 0);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    font-family: var(--ts-font-mono);
+    font-size: var(--ts-fs-xs);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    border-bottom-width: 0px;
+    border-right-width: 0px;
+    border-top-right-radius: 0;
+}
+.ts-lv-panel__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--ts-sp-3) var(--ts-sp-4);
+  border-bottom: 1px solid var(--ts-border-1);
+  cursor: move;
+}
+.ts-lv-panel__title { 
+  font-weight: 600; 
+  letter-spacing: 0.14em; 
+  text-transform: uppercase; 
+}
+.ts-lv-panel__toggle {
+  background: none; 
+  border: 1px solid var(--ts-border-1); 
+  color: var(--ts-text-primary);
+  width: 24px; 
+  height: 24px; 
+  border-radius: var(--ts-radius-sm); 
+  cursor: pointer;
+  font-family: var(--ts-font-mono); 
+  font-size: var(--ts-fs-sm);
+}
+.ts-lv-panel__body {
+  padding: var(--ts-sp-3) var(--ts-sp-4);
+  overflow-y: auto; 
+  display: flex; 
+  flex-direction: column; 
+  gap: var(--ts-sp-3);
+}
+.ts-lv-panel[data-collapsed] .ts-lv-panel__body { 
+  display: none; 
+}
+.ts-lv-field {
+  border: 0; 
+  padding: 0; 
+  margin: 0;
+  display: grid; 
+  gap: 8px;
+  justify-items: stretch; 
+  align-items: center;
+  grid-auto-flow: row;
+}
+.ts-lv-field legend {
+  padding: 0 0 6px; 
+  margin: 0;
+  color: var(--ts-text-secondary);
+  text-transform: uppercase; 
+  font-size: 10px;
+  display: flex; 
+  flex-direction: row; 
+  align-items: center;
+  justify-content: space-between; 
+  width: 100%;
+  white-space: nowrap; 
+  overflow: hidden; 
+  text-overflow: ellipsis;
+  line-height: 1em;
+}
+.ts-lv-val { color: var(--ts-accent-value); 
+  font-weight: 600; 
+letter-spacing: 0; 
+text-transform: none; 
+}
+.ts-lv-radio { 
+  display: flex; 
+  flex-wrap: wrap; 
+gap: 4px; 
+}
+.ts-lv-radio label {
+  flex: 1 1 auto; 
+  text-align: center;
+  padding: 6px 8px; 
+  border: 1px solid var(--ts-border-1);
+  border-radius: var(--ts-radius-sm); 
+  cursor: pointer;
+  background: var(--ts-bg-1); 
+  color: var(--ts-text-secondary);
+  user-select: none;
+}
+.ts-lv-radio label:hover { 
+  border-color: var(--ts-accent-value); 
+}
+.ts-lv-radio input { 
+  display: none; 
+}
+.ts-lv-radio label:has(input:checked) {
+  background: var(--ts-accent-value); 
+  color: var(--ts-on-accent);
+  border-color: var(--ts-accent-value);
+}
+.ts-lv-field input[type="range"] {
+  width: 100%; accent-color: var(--ts-accent-value);
+}
+.ts-lv-select {
+  background: var(--ts-bg-1); 
+  border: 1px solid var(--ts-border-1);
+  color: var(--ts-text-primary); padding: 6px 8px;
+  border-radius: var(--ts-radius-sm); font: inherit;
+}
+.ts-lv-preview {
+  margin: 0; padding: var(--ts-sp-2); 
+  font-size: 10px;
+  color: var(--ts-text-muted); 
+  background: var(--ts-bg-1);
+  border: 1px solid var(--ts-border-1); 
+  border-radius: var(--ts-radius-sm);
+  max-height: 120px; 
+  overflow: auto; 
+  white-space: pre-wrap;
+}
+.ts-lv-reset {
+  background: none; 
+  border: 1px solid var(--ts-border-1);
+  color: var(--ts-text-secondary); 
+  padding: 4px 8px;
+  border-radius: var(--ts-radius-sm); 
+  cursor: pointer;
+  font: inherit; 
+  align-self: flex-end;
+}
+.ts-lv-reset:hover { 
+    color: var(--ts-accent-value); 
+    border-color: var(--ts-accent-value); 
+}
+.ts-lv-reset--all {
+  align-self: stretch; 
+  padding: var(--ts-sp-2);
+  margin-top: var(--ts-sp-2);
+}
+@media (max-width: 720px) {
+  .ts-lv-panel { 
+    position: fixed; 
+    top: auto; 
+    bottom: 0; 
+    right: 0; 
+    left: 0; 
+    width: auto; 
+    max-height: 45dvh; 
+    border-radius: 0; 
+  }
+}
+
+
+

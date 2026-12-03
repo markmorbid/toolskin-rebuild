@@ -1,0 +1,498 @@
+/* ================================================================
+   RANGE SLIDER – Toolskin‑style
+   ================================================================ */
+
+/* ── Root tokens (can be overridden) ── */
+:root {
+  --ts-range-h: 10px;
+  --ts-range-thumb: calc(var(--ts-range-h) * 1.7);
+  --ts-range-rad: calc(var(--ts-range-h) * 2);
+  --ts-range-thumb-offset: calc((var(--ts-range-h) - var(--ts-range-thumb)) / 2);
+
+  --ts-range-bg: var(--ts-bg-3, #e2e8f0);
+  --ts-range-border: var(--ts-border-1, #cbd5e1);
+  --ts-range-accent: var(--ts-accent, #3b82f6);
+  --ts-range-accent-dark: var(--ts-accent-dark-2, #1d4ed8);
+  --ts-range-accent-light: var(--ts-accent-bright, #60a5fa);
+
+  --ts-range-grad: linear-gradient(-115deg, var(--ts-range-accent-dark), var(--ts-range-accent));
+  --ts-range-grad-2: linear-gradient(to right, var(--ts-range-accent-light), var(--ts-range-accent-dark));
+
+  --ts-range-label-bg: color-mix(in srgb, var(--ts-range-bg), transparent 10%);
+  --ts-range-label-text: var(--ts-text-primary, #0f172a);
+  --ts-range-label-pad-y: calc(var(--ts-range-label-h) * 0.25);
+  --ts-range-label-pad-x: calc(var(--ts-range-label-pad-y) * 1.1);
+  --ts-range-label-h: 35px;
+  --ts-range-label-fs: calc(var(--ts-range-label-h) * 0.35);
+  --ts-range-arrow: calc(var(--ts-range-label-fs) * 0.5 + 1px);
+  --ts-range-label-offset: calc(var(--ts-range-arrow) * -1 - 1px);
+}
+
+/* ── Base input reset ── */
+input[type="range"].ts-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  flex: 1 1 100%;
+  min-width: 80px;
+  box-sizing: border-box;
+
+  height: var(--ts-range-h);
+  border: 1px solid var(--ts-range-border);
+  border-radius: var(--ts-range-rad);
+  outline: none;
+}
+
+/* ── Track (WebKit) ── */
+input[type="range"].ts-range::-webkit-slider-runnable-track {
+  width: 100%;
+  height: var(--ts-range-h);
+  border-radius: var(--ts-range-rad);
+  background:
+    var(--ts-range-grad-2) 0 0 / var(--ts-range-percent, 0%) 100% no-repeat,
+    var(--ts-range-bg);
+  border: 0;
+}
+
+/* ── Track (Firefox) ── */
+input[type="range"].ts-range::-moz-range-track {
+  width: 100%;
+  height: var(--ts-range-h);
+  border-radius: var(--ts-range-rad);
+  background: var(--ts-range-bg);
+  border: 0;
+}
+input[type="range"].ts-range::-moz-range-progress {
+  height: var(--ts-range-h);
+  border-radius: var(--ts-range-rad) 0 0 var(--ts-range-rad);
+  background: var(--ts-range-grad-2);
+}
+
+/* ── Thumb (WebKit) ── */
+input[type="range"].ts-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  margin-top: var(--ts-range-thumb-offset);
+  border-radius: 50%;
+  background: var(--ts-range-grad);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+input[type="range"].ts-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25),
+              0 0 0 4px color-mix(in srgb, var(--ts-range-accent-light), transparent 70%);
+}
+input[type="range"].ts-range:focus::-webkit-slider-thumb {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15),
+              0 0 0 4px color-mix(in srgb, var(--ts-range-accent-light), transparent 60%);
+}
+
+/* ── Thumb (Firefox) ── */
+input[type="range"].ts-range::-moz-range-thumb {
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  border-radius: 50%;
+  background: var(--ts-range-grad);
+  border: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+input[type="range"].ts-range::-moz-range-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25),
+              0 0 0 4px color-mix(in srgb, var(--ts-range-accent-light), transparent 70%);
+}
+input[type="range"].ts-range:focus::-moz-range-thumb {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15),
+              0 0 0 4px color-mix(in srgb, var(--ts-range-accent-light), transparent 60%);
+}
+
+/* ── Size variants ── */
+input[type="range"].ts-range--sm {
+  --ts-range-h: 8px;
+}
+input[type="range"].ts-range--lg {
+  --ts-range-h: 18px;
+}
+input[type="range"].ts-range--xl {
+  --ts-range-h: 24px;
+}
+
+/* ── Value badge ── */
+.ts-range-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: auto;
+  min-width: 6ch;
+  padding: var(--ts-range-label-pad-y) var(--ts-range-label-pad-x);
+  background: var(--ts-range-label-bg);
+  color: var(--ts-range-label-text);
+  font-size: 87%;
+  font-family: var(--ts-font-mono, monospace);
+  border-radius: calc(var(--ts-range-rad) * 0.34);
+  line-height: 1;
+  text-align: center;
+  flex-shrink: 0;
+}
+.ts-range-val::after {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: calc(var(--ts-range-arrow) * -1);
+  width: 0;
+  height: 0;
+  border-top: var(--ts-range-arrow) solid transparent;
+  border-right: var(--ts-range-arrow) solid var(--ts-range-label-bg);
+  border-bottom: var(--ts-range-arrow) solid transparent;
+  content: "";
+}
+
+/* ── Layout rows ── */
+.ts-range-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: calc(var(--ts-range-h) / 2);
+  width: 100%;
+  flex: 1;
+}
+
+/* ── Stacked (vertical) layout ── */
+.ts-range-stack .ts-range-row,
+fieldset:has(> .ts-range-row):not(:has(.ts-range-stack)) .ts-range-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.ts-range-stack .ts-range-val,
+fieldset:has(> .ts-range-row):not(:has(.ts-range-stack)) .ts-range-val {
+  max-width: 40%;
+  margin-left: auto;
+  font-size: var(--ts-range-label-fs);
+}
+.ts-range-stack .ts-range-val::after,
+fieldset:has(> .ts-range-row):not(:has(.ts-range-stack)) .ts-range-val::after {
+  position: absolute !important;
+  top: auto;
+  bottom: calc(var(--ts-range-label-offset) + 3px);
+  left: auto;
+  right: calc(var(--ts-range-arrow));
+  transform: translateY(calc(var(--ts-range-label-offset) * -1 - 1px)) rotate(-90deg);
+  border-top: var(--ts-range-arrow) solid transparent;
+  border-right: var(--ts-range-arrow) solid var(--ts-range-label-bg);
+  border-bottom: var(--ts-range-arrow) solid transparent;
+  content: "";
+}
+
+/* ── Half‑column layout ── */
+.ts-card-col-half .ts-range-row {
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--ts-range-h) / 2);
+}
+
+/* ── Label helpers ── */
+.ts-range-row .ts-label,
+.ts-range-row .ts-range-label,
+.ts-range-row label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+
+is thre a way to make the  range sliders with clas ts-range workthe same allways   for any kind of unit   wothout   crashing visually  or stucking the gradient  every time i   have a diffrent kind of  ui? and i use tokens and different controls handles.  i want a simple solution. 
+
+
+  /* Range slider — must exist on plain :root (Pattern Generator, etc.); banner app may override */
+  --ts-range-h: 10px;
+  --ts-range-thumb: calc(var(--ts-range-h) * 1.8);
+  --ts-range-bg: var(--ts-bg-3);
+  --ts-range-bg-2: var(--ts-bg-0);
+  --ts-range-border: var(--ts-border-1);
+  --ts-range-accent: var(--ts-accent);
+  --ts-range-label: var(--ts-range-bg);
+  --ts-range-text: var(--ts-text-primary);
+  --ts-range-rad: calc(var(--ts-range-h) * 2);
+  --ts-range-arrow: 5px;
+
+
+
+/* ─── §6f  RANGE SLIDER ─── */
+
+.ts-range-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ts-sp-3);
+  flex-wrap: wrap;
+}
+
+.ts-range {
+  flex: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  height: var(--ts-range-h);
+  background: var(--ts-border-1);
+  border-radius: var(--ts-radius-full);
+  cursor: pointer;
+  accent-color: var(--ts-accent);
+  min-width: 80px;
+}
+
+.ts-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  border-radius: 50%;
+  background: var(--ts-accent);
+  cursor: pointer;
+  box-shadow: 0 0 3px var(--ts-accent-dim);
+  transition: box-shadow var(--ts-dur-fast);
+}
+
+.ts-range::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 5px var(--ts-accent-dim);
+}
+
+.ts-range::-moz-range-thumb {
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  border: none;
+  border-radius: 50%;
+  background: var(--ts-accent);
+  cursor: pointer;
+}
+
+/* ─── §6f.1  ADVANCED RANGE SLIDER (with gradient fill) ────────────── */
+
+/* CSS Property for value tracking */
+@property --ts-range-val {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+input[type="range"].ts-range {
+  /* Reset default appearance */
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+
+  /* Layout */
+  flex: 1 1 100%;
+  min-width: 80px;
+  box-sizing: border-box;
+
+  /* Sizing variables */
+  --ts-range-h: 10px;
+  --ts-range-thumb: calc(var(--ts-range-h) * 1.5);
+
+  --ts-range-rad: calc(var(--ts-range-h) * 2);
+  --ts-range-thumb-offset: calc((var(--ts-range-h) - var(--ts-range-thumb))/2);
+  /* Colors */
+  --ts-range-accent: var(--ts-accent);
+  --ts-range-accent-dark: var(--ts-accent-dark-2);
+  --ts-range-accent-light: var(--ts-accent-bright);
+  --ts-range-bg: var(--ts-border-0);
+  --ts-range-border: var(--ts-input-border);
+  --ts-range-grad: linear-gradient(-115deg, var(--ts-range-accent-dark), var(--ts-range-accent));
+  --ts-range-grad-2: linear-gradient(to right, var(--ts-range-accent-light), var(--ts-range-accent-dark));
+
+  /* Value tracking for gradient fill */
+  --ts-range-val: 50;
+  --ts-range-min: 0;
+  --ts-range-max: 100;
+  --ts-range-percent: calc((var(--ts-range-val) - var(--ts-range-min)) / (var(--ts-range-max) - var(--ts-range-min)) * 100%);
+
+  height: var(--ts-range-h);
+  border: 1px solid var(--ts-range-border);
+  border-radius: var(--ts-range-rad);
+}
+
+
+/* Remove default focus outline */
+input[type="range"].ts-range:focus {
+  outline: none;
+}
+
+/* Webkit (Chrome, Safari, Edge) track styling */
+input[type="range"].ts-range::-webkit-slider-runnable-track {
+  width: 100%;
+  height: var(--ts-range-h);
+  border-radius: var(--ts-range-rad);
+  background: var(--ts-range-grad-2) 0 0 / var(--ts-range-percent) 100% no-repeat, var(--ts-range-bg);
+  border: 0;
+}
+
+/* Firefox track styling */
+input[type="range"].ts-range::-moz-range-track {
+  width: 100%;
+  height: var(--ts-range-h);
+  border-radius: var(--ts-range-rad);
+  background: var(--ts-range-bg);
+  border: 0;
+  transition: all 300ms ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+
+}
+
+input[type="range"].ts-range::-moz-range-progress {
+  height: var(--ts-range-h);
+  border-radius: var(--ts-range-rad) 0 0 var(--ts-range-rad);
+  background: var(--ts-range-grad-2);
+  transition: all 300ms ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+
+}
+
+/* Webkit thumb styling */
+input[type="range"].ts-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  margin-top: var(--ts-range-thumb-offset);
+  border-radius: 50%;
+  background: var(--ts-range-grad);
+  /* border: 2px solid var(--ts-bg-0); */
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+  transition: all 300ms ease;
+}
+
+input[type="range"].ts-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4),
+    0 0 0 4px color-mix(in srgb, var(--ts-range-accent-light), transparent 70%);
+}
+
+input[type="range"].ts-range:focus::-webkit-slider-thumb {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04),
+    0 0 0 4px color-mix(in srgb, var(--ts-range-accent-light), transparent 70%);
+}
+
+/* Firefox thumb styling */
+input[type="range"].ts-range::-moz-range-thumb {
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  border-radius: 50%;
+  background: var(--ts-range-grad);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: all var(--ts-dur-fast) var(--ts-ease-out);
+}
+
+input[type="range"].ts-range::-moz-range-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4),
+    0 0 0 4px color-mix(in srgb, var(--ts-range-accent), transparent 80%);
+}
+
+input[type="range"].ts-range:focus::-moz-range-thumb {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4),
+    0 0 0 4px color-mix(in srgb, var(--ts-range-accent), transparent 70%);
+}
+
+/* Range value display */
+.ts-range-val {
+  font-weight: 300;
+  color: var(--ts-accent);
+  text-align: right;
+  flex-shrink: 0;
+  font-family: var(--ts-font-mono);
+}
+
+/* Size variants */
+input[type="range"].ts-range--sm {
+  --ts-range-h: 8px;
+  --ts-range-thumb: calc(var(--ts-range-h) * 1.5);
+
+}
+
+input[type="range"].ts-range--lg {
+  --ts-range-h: 18px;
+  --ts-range-thumb: calc(var(--ts-range-h) * 1.4);
+}
+
+input[type="range"].ts-range--xl {
+  --ts-range-h: 24px;
+  --ts-range-thumb: calc(var(--ts-range-h) * 1.3);
+}
+
+/* Webkit thumb styling */
+input[type="range"].ts-range::-webkit-slider-thumb {
+
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  margin-top: var(--ts-range-thumb-offset);
+
+}
+
+/* Firefox thumb styling */
+input[type="range"].ts-range::-moz-range-thumb {
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  margin-top: var(--ts-range-thumb-offset);
+
+}
+
+
+.ts-range-row {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: calc(var(--ts-range-h)/2);
+  flex: 1;
+  border-block: 0px solid var(--ts-range-border);
+  padding-block: calc(var(--ts-range-h)*0);
+}
+
+.ts-banner-generator-app .ts-range-row input[type="range"],
+.ts-range-row input[type="range"] {
+  width: 100%;
+  flex: 1;
+  height: var(--ts-range-h);
+  outline: none;
+  padding: 0;
+  margin: 0;
+  border-radius: var(--ts-range-rad);
+  --ts-range-thumb-offset: calc((var(--ts-range-h) - var(--ts-range-thumb))/2);
+
+
+}
+
+
+
+.ts-banner-generator-app .ts-range-row input[type="range"]::-moz-range-thumb,
+.ts-range-row input[type="range"]::-moz-range-thumb {
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  cursor: pointer;
+  margin-top: var(--ts-range-thumb-offset);
+
+}
+
+.ts-banner-generator-app .ts-range-row input[type="range"]::-webkit-slider-thumb,
+.ts-range-row input[type="range"]::-webkit-slider-thumb {
+  width: var(--ts-range-thumb);
+  height: var(--ts-range-thumb);
+  cursor: pointer;
+  margin-top: var(--ts-range-thumb-offset);
+
+}
+
+/* Unscoped duplicate removed — was overriding input.ts-range for Pattern Generator; use §6f slider + .ts-range-row from forms */

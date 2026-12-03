@@ -483,7 +483,5 @@ For any new component, verify it inherits the system:
 - [ ] Accessible: labels, ARIA where needed, keyboard navigation works.
 - [ ] Component works in both default presets (dark + light).
 - [ ] Mobile width ≥ touch target (44px).
-- [ ] Re-anchor first, consume second (RULING 9: set `--ts-this-bg`
-      BEFORE consuming any `--ts-this-bg-*` derivative).
 
-11/11 = component joins the library. < 11/11 = fix before merging.
+10/10 = component joins the library. < 10/10 = fix before merging.
