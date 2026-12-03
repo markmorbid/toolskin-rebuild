@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-density="comfortable">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Toolskin · Mobile App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- <link rel="stylesheet" href="../toolskin.css"> -->
+    <link rel="stylesheet" href="https://satsea.io/toolskin-showcase/assets/css/toolskin.css">
+    <!-- THESE STYLES WERE ALREADY ADDED AND SCOPED ON THE  ORE SS SHEET <link rel="stylesheet" href="../toolskin-extras.css">-->
+    <style> 
+      /* Lime accent — same tokens, just H/S/L swap */
+:root {
+  --ts-accent-h: 88;
+  --ts-accent-s: 76%;
+  --ts-accent-l: 54%;
+}
+
+body {
+  background:
+    radial-gradient(60% 50% at 30% 30%, color-mix(in srgb, var(--ts-accent) 14%, transparent), transparent 60%),
+    var(--ts-bg-body);
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 24px;
+  font-family: var(--ts-font-body);
+}
+
+/* =========================================================
+TOOLSKIN MOBILE APP — FULL PRODUCTION BUILD
+Source: user-provided base + override block (authoritative)
+Scope: .ts-mobile-app
+========================================================= */
+/* =========================
+1. ROOT + TOKENS
+========================= */
+:where(:root) :is(.ts-mobile-app, .stage) {
+  --ts-accent-h: 88;
+  --ts-accent-s: 76%;
+  --ts-accent-l: 54%;
+  --status-h: 50px;
+  --tabbar-h: 100px;
+  --ui-radius: var(--ts-radius-lg);
+  --ui-btn-radius: var(--ts-radius-md);
+  --phone-radius: var(--ts-radius-xl);
+  --ui-pad: 18px;
+  --ui-pad-neg: calc(var(--ui-pad) * -1);
+  --ui-gap: calc(var(--ui-pad) * 0.5);
+  --ui-icon-size: 38px;
+  --ui-tab-size: 45px;
+  --ui-tab-fs: calc(var(--ui-tab-size) * 0.5);
+}
+
+/* =========================
+2. APP ROOT
+========================= */
+
+/* =========================
+3. LAYOUT
+========================= */
+.ts-mobile-app,
+.stage {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  max-width: 1280px;
+  width: 100%;
+}
+
+.ts-mobile-app,
+.stage {
+
+  /* =========================
+  4. BLURB
+  ========================= */
+  & .blurb {
+    color: var(--ts-text-secondary);
+
+    & .eyebrow {
+      font-family: var(--ts-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ts-accent);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+
+      &::before {
+        content: '';
+        width: var(--ui-icon-size);
+        height: 1px;
+        background: var(--ts-accent);
+      }
+    }
+
+
+    & h1 {
+      font-family: var(--ts-font-display);
+      font-size: clamp(32px, 4vw, 44px);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      margin: 0 0 var(--ui-gap);
+      color: var(--ts-text-primary);
+      font-weight: 600;
+
+      & em {
+        font-style: italic;
+        color: var(--ts-accent);
+        font-weight: 600;
+      }
+    }
+
+    & p {
+      font-size: 15px;
+      line-height: 1.55;
+      max-width: 36ch;
+      margin: 0 0 var(--ui-pad);
+    }
+
+    & .keyline {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--ui-gap) var(--ui-pad);
+      font-family: var(--ts-font-mono);
+      font-size: 11px;
+
+      & .k {
+        color: var(--ts-text-muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      & .v {
+        color: var(--ts-text-primary);
+      }
+    }
+  }
+
+    /* =========================
+     5. DEVICE
+    ========================= */
+    & .phone {
+
+        background: var(--ts-this-bg);
+        --ts-this-bg: var(--ts-bg-body);
+        width: 360px;
+        height: 740px;
+        margin: 0 auto;
+        border-radius: var(--phone-radius);
+        padding: var(--ui-pad);
+        box-shadow: 0 0 0 2px var(--ts-bg-1),
+                    0 0 0 3px var(--ts-bg-2),
+                    0 60px 90px -30px rgba(0, 0, 0, 0.7),
+                    0 0 100px -20px color-mix(in srgb, var(--ts-accent) 50%, transparent);
+        position: relative;
+        outline: 1px solid var(--ts-this-bg-border);
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: var(--ui-pad);
+          left: 50%;
+          transform: translateX(-50%);
+          width: 110px;
+          height: var(--ui-icon-size);
+          background: #000;
+          border-radius: var(--phone-radius);
+          z-index: 5;
+        }
+      }
+
+  & .screen {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--ui-radius);
+    overflow: hidden;
+    background: var(--ts-bg-body);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    scrollbar-width: none;
+  }
+
+  /* =========================
+   6. STATUS
+   ========================= */
+ & .status {
+  --ts-this-bg: var(--ts-bg-body);
+  background-color: var(--ts-this-bg);
+  height: var(--status-h);
+  padding: var(--ui-gap) var(--ui-pad) 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--ts-font-mono);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--ts-text-secondary);
+  z-index: 6;
+  position: sticky;
+  inset: 0;
+  bottom: auto;
+
+
+    & .icons {
+      display: flex;
+      gap: var(--ts-sp-2);
+      align-items: center;
+  
+      & svg {
+        font-size: inherit;
+        width: 1em;
+        height: 1em;
+      }
+    }
+  }
+
+  /* =========================
+  7. APP
+  ========================= */
+  & .app {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: none;
+    gap: var(--ui-gap);
+    padding-top: var(--status-h);
+    padding-top: var(--ui-pad);
+    padding-inline: var(--ui-gap);
+    padding-bottom: calc(var(--tabbar-h) + var(--ui-gap));
+
+    /* =========================
+    8. HEADER
+    ========================= */
+    & .app-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: var(--ui-gap);
+
+      & .greet small {
+        font-family: var(--ts-font-mono);
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ts-text-muted);
+        margin-bottom: 4px;
+        display: block;
+      }
+
+      & .greet h2 {
+        font-family: var(--ts-font-display);
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0;
+        color: var(--ts-text-primary);
+
+        & em {
+          color: var(--ts-accent);
+          font-style: italic;
+        }
+      }
+
+      & .av {
+        width: var(--ui-icon-size);
+        height: var(--ui-icon-size);
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--ts-accent), color-mix(in srgb, var(--ts-accent) 60%, var(--ts-info)));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 13px;
+        color: var(--ts-on-accent);
+      }
+    }
+  }
+
+  /* =========================
+  10. CHIPS (SCROLL FIX)
+  ========================= */
+  & .chips {
+    display: flex;
+    gap: var(--ui-gap);
+    overflow-x: auto;
+    min-height: fit-content;
+    scroll-behavior: smooth;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    overscroll-behavior-x: contain;
+    padding-block: var(--ui-pad);
+    padding-inline: var(--ui-pad);
+    margin: 0 var(--ui-pad-neg);
+    /* 1. Locks the scroll behavior so it doesn't leak to the page body */
+    scroll-padding: 0 var(--ui-pad);
+    /* 2. Sets up horizontal snapping on the parent container wrapper */
+    scroll-snap-type: x mandatory;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    & .chip {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--ts-bg-1);
+      border: 1px solid var(--ts-border-0);
+      font-family: var(--ts-font-mono);
+      font-size: 11px;
+      color: var(--ts-text-secondary);
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      
+      &.active {
+        background: color-mix(in srgb, var(--ts-accent) 15%, var(--ts-bg-1));
+        border-color: var(--ts-border-accent);
+        color: var(--ts-accent);
+      }
+
+      & .ic {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--ts-bg-2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: var(--ts-text-primary);
+      }
+      &.active .ic {
+        background: var(--ts-accent);
+        color: var(--ts-on-accent);
+      }
+
+    }
+
+  }
+
+
+
+  /* =========================
+   12. TABBAR
+  ========================= */
+  & .tabbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+     background: var(--ts-this-bg-dim-3);
+     --ts-this-bg: var(--ts-bg-0);
+    backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--ts-this-bg-border);
+    border-radius: var(--ui-radius);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    padding: 0 var(--ui-gap);
+    position: absolute;
+    height: var(--tabbar-h);
+
+    & .tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--ts-sp-0);
+      padding: var(--ts-sp-0);
+      cursor: pointer;
+      font-size: var(--ui-tab-fs);
+
+      & .gl {
+        color: var(--ts-text-muted);
+        font-size: 1.1em;
+
+      }
+
+      & .lb {
+        font-family: var(--ts-font-mono);
+        font-size: .5em;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ts-text-muted);
+      }
+
+      &.active .gl,
+      &.active .lb {
+        color: var(--ts-accent);
+      }
+
+      &.fab {
+        background: var(--ts-accent);
+        border-radius: var(--ui-btn-radius);
+        width: var(--ui-tab-size);
+        height: var(--ui-tab-size);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        margin: 0 auto;
+
+        & .gl {
+          color: var(--ts-on-accent);
+          font-weight: 700;
+        }
+
+        & .lb {
+          display: none;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+
+  .ts-mobile-app,
+  .stage {
+    grid-template-columns: 1fr;
+    gap: var(--ui-pad);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    opacity: .4;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+
+  100% {
+    opacity: .4;
+    transform: scale(1);
+  }
+}
+
+
+/*recover emergency override to dedupe and replace statuic values convert to nested css and fix the nesting and missing rules*/
+
+
+  /* =========================
+    11. LIST
+  ========================= */
+   .sec-h {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+
+    & h3 {
+      font-family: var(--ts-font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--ts-text-primary);
+    }
+
+    & a {
+      font-family: var(--ts-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ts-accent);
+      text-decoration: none;
+    }
+
+  }
+
+  /* List */
+   .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+   .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    & .badge {
+      width: var(--ui-icon-size);
+      height: var(--ui-icon-size);
+      border-radius: var(--ui-radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ts-font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      flex: 0 0 var(--ui-icon-size);
+
+      &.b1 {
+        background: color-mix(in srgb, var(--ts-accent) 16%, transparent);
+        color: var(--ts-accent);
+      }
+
+      &.b2 {
+        background: color-mix(in srgb, var(--ts-info) 18%, transparent);
+        color: var(--ts-info);
+      }
+
+      &.b3 {
+        background: color-mix(in srgb, var(--ts-warning) 18%, transparent);
+        color: var(--ts-warning);
+      }
+
+      &.b4 {
+        background: color-mix(in srgb, var(--ts-success) 18%, transparent);
+        color: var(--ts-success);
+      }
+    }
+
+    & .body {
+      flex: 1;
+      min-width: 0;
+
+      & .t {
+        font-size: 13.5px;
+        color: var(--ts-text-primary);
+        font-weight: 500;
+        line-height: 1.3;
+      }
+
+      & .s {
+        font-family: var(--ts-font-mono);
+        font-size: 10px;
+        color: var(--ts-text-muted);
+        margin-top: 2px;
+        letter-spacing: 0.06em;
+      }
+    }
+
+    & .num {
+      font-family: var(--ts-font-display);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ts-text-primary);
+      letter-spacing: -0.01em;
+
+      &.up {
+        color: var(--ts-success);
+      }
+
+      &.dn {
+        color: var(--ts-danger);
+      }
+    }
+
+
+  }
+
+
+/*
+
+.app {
+  flex: 1 1 0%;
+  padding: 18px 22px 100px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.app-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.app-head .greet small {
+  font-family: var(--ts-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ts-text-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.app-head .greet h2 {
+  font-family: var(--ts-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0px;
+  color: var(--ts-text-primary);
+}
+
+.app-head .greet h2 em {
+  font-style: italic;
+  color: var(--ts-accent);
+  font-weight: 600;
+}
+
+.app-head .av {
+  width: var(--ui-icon-size);
+  height: var(--ui-icon-size);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ts-accent), color-mix(in srgb, var(--ts-accent) 60%, var(--ts-info)));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ts-font-display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ts-on-accent);
+}
+*/
+ /* =========================
+     9. HERO CARD
+    ========================= */
+
+.ts-mobile-app .hero-card {
+  border-radius: var(--ui-radius);
+  padding: var(--ui-pad);
+  background: radial-gradient(80% 100% at 100% 0%, color-mix(in srgb, var(--ts-accent) 50%, transparent), transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--ts-accent) 16%, var(--ts-bg-1)), var(--ts-bg-1));
+  border: 1px solid var(--ts-border-subtle);
+
+    & .lab {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--ts-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--ts-text-primary) 80%, var(--ts-accent));
+      display: flex;
+      gap: var(--ui-gap);
+      align-items: center;
+      margin-bottom: var(--ui-gap);
+    }
+    & .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ts-accent);
+      animation: pulse 2s infinite;
+    }
+
+    & .v {
+      font-size: 28px;
+      font-weight: 700;
+      & small {
+        font-size: 12px;
+      }
+    }
+
+
+    & .delta {
+      font-size: 12px;
+    }
+
+    & .actions {
+      display: flex;
+      gap: var(--ui-gap);
+      margin-top: 12px;
+
+      & button {
+         flex: 1 1 0%;
+        padding: var(--ui-gap);
+        border-radius: var(--ui-btn-radius);
+        border: 0px;
+        --ts-this-bg: var(--ts-bg-body);
+        border: 1px solid var(--ts-this-bg-border);
+        font-family: var(--ts-font-mono);
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        border-radius: var(--ui-btn-radius);
+
+          &:not(.alt:hover),
+          &.alt:hover {
+          background: var(--ts-this-bg);
+            color: var(--ts-accent);
+
+          }
+
+          &.alt:not(:hover),
+          &:not(:hover) {
+            opacity: 0.7;
+             background: var(--ts-this-bg-dim-3);
+            color: var(--ts-text-primary);
+          }
+
+          &:hover{
+              --ts-this-bg-border: var(--ts-this-bg-border-focus);
+            opacity: 1;
+
+          }
+      }
+
+     
+    }
+  }
+
+
+
+
+.sec-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+
+   h3 {
+    font-family: var(--ts-font-display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0px;
+    color: var(--ts-text-primary);
+  }
+
+   a {
+    font-family: var(--ts-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ts-accent);
+    text-decoration: none;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--ts-bg-0);
+  border: 1px solid var(--ts-border-0);
+  border-radius: var(--ui-radius);
+
+   .badge {
+    width: var(--ui-icon-size);
+    height: var(--ui-icon-size);
+    aspect-ratio: 1;
+    border-radius: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--ts-font-mono);
+    font-weight: 700;
+    font-size: 14px;
+    flex: 0 0 var(--ui-icon-size);
+     &.b1 {
+      background: color-mix(in srgb, var(--ts-accent) 16%, transparent);
+      color: var(--ts-accent);
+    }
+
+     &.b2 {
+      background: color-mix(in srgb, var(--ts-info) 18%, transparent);
+      color: var(--ts-info);
+    }
+
+     &.b3 {
+      background: color-mix(in srgb, var(--ts-warning) 18%, transparent);
+      color: var(--ts-warning);
+    }
+
+     &.b4 {
+      background: color-mix(in srgb, var(--ts-success) 18%, transparent);
+      color: var(--ts-success);
+    }
+  }
+
+   .body {
+    flex: 1 1 0%;
+    min-width: 0px;
+     & .t {
+      font-size: 13.5px;
+      color: var(--ts-text-primary);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+     & .s {
+      font-family: var(--ts-font-mono);
+      font-size: 10px;
+      color: var(--ts-text-muted);
+      margin-top: 2px;
+      letter-spacing: 0.06em;
+    }
+  }
+
+
+   .num {
+    font-family: var(--ts-font-display);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ts-text-primary);
+    letter-spacing: -0.01em;
+
+     &.up {
+      color: var(--ts-success);
+    }
+
+     &.dn {
+      color: var(--ts-danger);
+    }
+  }
+
+}
+
+
+
+
+.chips {
+
+
+
+}
+
+
+.screen {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--phone-radius);
+  overflow: hidden;
+ --ts-this-bg: var(--ts-bg-body);
+  background-color: var(--ts-this-bg);
+    display: flex;
+  flex-direction: column;
+  position: relative;
+  scrollbar-width: none;
+
+}
+
+.status {
+
+}
+
+    </style>
+  </head>
+
+  <body class="ts-main ts-showcase ts-landing" data-screen-label="03 Mobile App">
+    <div class="ts-mobile-app stage">
+      <!-- LEFT BLURB -->
+      <div class="blurb">
+        <div class="eyebrow">§ Mobile · 360pt frame</div>
+        <h1>Same tokens. <em>Different</em> universe.</h1>
+        <p>This screen pulls every color, type, radius, surface, and motion value from the same Toolskin token engine that powers the dashboard and marketing site. Just a different accent HSL.</p>
+        <div class="keyline">
+          <div class="k">Accent</div>
+          <div class="v">hsl(88, 76%, 54%)</div>
+          <div class="k">Surface</div>
+          <div class="v">bg-0 / bg-1 / bg-2</div>
+          <div class="k">Radii</div>
+          <div class="v">12 / 16 / 22 / 24</div>
+          <div class="k">Type</div>
+          <div class="v">PP Editorial · IBM Mono</div>
+          <div class="k">Glow</div>
+          <div class="v">var(--ts-shadow-glow)</div>
+        </div>
+      </div>
+      <!-- PHONE -->
+      <div class="phone">
+        <div class="screen">
+          <div class="status">
+            <span>9:41</span>
+            <div class="icons">
+              <svg viewBox="0 0 18 12" fill="currentColor">
+                <rect x="0" y="8" width="3" height="4" rx="0.5" />
+                <rect x="4" y="6" width="3" height="6" rx="0.5" />
+                <rect x="8" y="3" width="3" height="9" rx="0.5" />
+                <rect x="12" y="0" width="3" height="12" rx="0.5" />
+              </svg>
+              <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M2 7c4-4 10-4 14 0 M5 10c2-2 4-2 8 0 M9 13l0.1 0.1" />
+              </svg>
+              <svg viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="1.2">
+                <rect x="0.5" y="1" width="22" height="12" rx="2.5" />
+                <rect x="2" y="2.5" width="17" height="9" rx="1.2" fill="currentColor" />
+                <rect x="24" y="5" width="2" height="4" rx="0.5" fill="currentColor" />
+              </svg>
+            </div>
+          </div>
+          <div class="app">
+            <div class="app-head">
+              <div class="greet">
+                <small>Tuesday · April 14</small>
+                <h2>Hi, <em>Marcus</em>.</h2>
+              </div>
+              <div class="av">MV</div>
+            </div>
+            <!-- HERO BALANCE CARD -->
+            <div class="hero-card">
+              <div class="lab"><span class="dot"></span> LIVE BALANCE · USD</div>
+              <div class="v">$48,392<small>.18</small></div>
+              <div class="delta">▲ $1,204 (+2.55%) today</div>
+              <div class="actions">
+                <button>↗ Send</button>
+                <button class="alt">⊕ Add</button>
+                <button class="alt">⤓ Swap</button>
+              </div>
+            </div>
+            <!-- CHIPS -->
+            <div class="chips">
+              <div class="chip active">
+                <div class="ic">◉</div>All assets
+              </div>
+              <div class="chip">
+                <div class="ic">$</div>Cash
+              </div>
+              <div class="chip">
+                <div class="ic">≡</div>Bonds
+              </div>
+              <div class="chip">
+                <div class="ic">▲</div>Stocks
+              </div>
+              <div class="chip">
+                <div class="ic">◈</div>Crypto
+              </div>
+            </div>
+            <!-- HOLDINGS -->
+            <div class="sec-h">
+              <h3>Holdings</h3>
+              <a href="#">View all →</a>
+            </div>
+            <div class="list">
+              <div class="row">
+                <div class="badge b1">A</div>
+                <div class="body">
+                  <div class="t">Anthropic Series E</div>
+                  <div class="s">Private · 142 sh</div>
+                </div>
+                <div class="num up">+8.4%</div>
+              </div>
+              <div class="row">
+                <div class="badge b2">N</div>
+                <div class="body">
+                  <div class="t">Nvidia · NVDA</div>
+                  <div class="s">Equity · 38 sh</div>
+                </div>
+                <div class="num up">+2.1%</div>
+              </div>
+              <div class="row">
+                <div class="badge b3">T</div>
+                <div class="body">
+                  <div class="t">Treasury 10Y</div>
+                  <div class="s">Bond · $12k face</div>
+                </div>
+                <div class="num">+0.3%</div>
+              </div>
+              <div class="row">
+                <div class="badge b4">S</div>
+                <div class="body">
+                  <div class="t">USDC stablecoin</div>
+                  <div class="s">Crypto · 4,200 USDC</div>
+                </div>
+                <div class="num dn">−0.0%</div>
+              </div>
+            </div>
+            <!-- ACTIVITY -->
+            <div class="sec-h">
+              <h3>Activity</h3>
+              <a href="#">All →</a>
+            </div>
+            <div class="list">
+              <div class="row">
+                <div class="badge b1">↗</div>
+                <div class="body">
+                  <div class="t">Sent to Lina Park</div>
+                  <div class="s">12:42 · April 14</div>
+                </div>
+                <div class="num">−$240</div>
+              </div>
+              <div class="row">
+                <div class="badge b4">⊕</div>
+                <div class="body">
+                  <div class="t">Deposit · ACH</div>
+                  <div class="s">09:00 · April 14</div>
+                </div>
+                <div class="num up">+$2,000</div>
+              </div>
+            </div>
+          </div>
+          <!-- TAB BAR -->
+          <div class="tabbar">
+            <div class="tab active">
+              <div class="gl">▤</div>
+              <div class="lb">Home</div>
+            </div>
+            <div class="tab">
+              <div class="gl">↗</div>
+              <div class="lb">Send</div>
+            </div>
+            <div class="tab fab">
+              <div class="gl">+</div>
+            </div>
+            <div class="tab">
+              <div class="gl">∎</div>
+              <div class="lb">Stats</div>
+            </div>
+            <div class="tab">
+              <div class="gl">⚙</div>
+              <div class="lb">More</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- RIGHT TOKENS -->
+      <div class="blurb">
+        <div class="eyebrow">§ What's reused</div>
+        <h1>Zero <em>mobile</em> CSS rewrites.</h1>
+        <p>The phone chrome above is hand-drawn, but every interior element — chip, row, hero card, tab bar — is just composed Toolskin primitives. Touch targets snap to density. Glow uses the same accent token.</p>
+        <div class="keyline">
+          <div class="k">Touch min</div>
+          <div class="v">44pt (a11y)</div>
+          <div class="k">Card radius</div>
+          <div class="v">--ts-radius-lg</div>
+          <div class="k">Glass blur</div>
+          <div class="v">backdrop-filter</div>
+          <div class="k">Status pills</div>
+          <div class="v">success/warning</div>
+          <div class="k">Avatar grad</div>
+          <div class="v">accent → info</div>
+        </div>
+      </div>
+    </div>
+  </body>
+
+</html>

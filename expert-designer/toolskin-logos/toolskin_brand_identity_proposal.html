@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toolskin — Brand Identity Proposal v1.0</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root,:root *{
+  --ts-orange:#FF5500;
+  --ts-amber:#FF8C00;
+  --ts-dark:#0c0d0f;
+  --ts-surface1:#14161a;
+  --ts-surface2:#1c1e24;
+  --ts-surface3:#23262e;
+  --ts-border:rgba(255,255,255,0.07);
+  --ts-text:#e8e9ea;
+  --ts-muted:rgba(232,233,234,0.45);
+  --font:'Space Grotesk',-apple-system,sans-serif;
+  --mono:'JetBrains Mono',-apple-system,sans-serif;
+}
+html,body{background:var(--ts-dark);color:var(--ts-text);font-family:var(--font);line-height:1.5;min-height:100vh}
+
+/* NAV */
+.nav{font-family:var(--mono);display:flex;gap:4px;padding:16px 20px 0;border-bottom:1px solid var(--ts-border);flex-wrap:wrap;position:sticky;top:0;background:var(--ts-dark);z-index:100}
+.nav-btn{font-family:var(--mono);padding:8px 14px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:none;border:none;color:var(--ts-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.nav-btn.active{color:var(--ts-orange);border-color:var(--ts-orange)}
+.nav-btn:hover:not(.active){color:var(--ts-text)}
+
+/* SECTIONS */
+.section{font-family:var(--mono);display:none;padding:28px 20px 32px;animation:fadeIn .25s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.section-label{font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ts-orange);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--ts-border)}
+
+h2{font-family:var(--font);font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+h3{font-family:var(--font);font-size:15px;font-weight:600;margin-bottom:10px;color:var(--ts-text)}
+p.body{font-family:var(--mono);font-size:14px;color:var(--ts-muted);line-height:1.65;margin-bottom:16px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px}
+.card{background:var(--ts-surface1);border:1px solid var(--ts-border);border-radius:10px;padding:20px}
+.card.featured{border-color:rgba(255,85,0,.35);background:rgba(255,85,0,.04)}
+.card-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ts-muted);margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.badge-orange{background:rgba(255,85,0,.15);color:var(--ts-orange);border:1px solid rgba(255,85,0,.25)}
+.select-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;background:var(--ts-surface3);border:1px solid var(--ts-border);color:var(--ts-muted);cursor:pointer;transition:all .18s;margin-top:12px}
+.select-btn:hover{border-color:var(--ts-orange);color:var(--ts-orange);background:rgba(255,85,0,.06)}
+.select-btn.chosen{border-color:var(--ts-orange);color:var(--ts-orange);background:rgba(255,85,0,.1)}
+
+svg.logomark{display:block}
+.logo-wrap{background:var(--ts-surface2);border-radius:8px;padding:24px;display:flex;align-items:center;justify-content:center;min-height:120px;margin-bottom:12px}
+.logo-wrap.dark-bg{background:#080a0c}
+.logo-wrap.light-bg{background:#f0f0f0}
+
+.swatch-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.swatch{font-family:var(--font);height:44px;border-radius:6px;flex:1;min-width:44px;display:flex;align-items:flex-end;padding:4px 6px;font-size:9px;font-weight:700;letter-spacing:.06em}
+.swatch-label{font-family:var(--mono);font-size:11px;color:var(--ts-muted);margin-bottom:8px}
+
+.type-sample{font-family:var(--font)padding:16px 0;border-bottom:1px solid var(--ts-border)}
+.type-sample:last-child{border-bottom:none}
+.type-meta{font-family:var(--mono);font-size:10px;color:var(--ts-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+
+.usage-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.usage-card{background:var(--ts-surface1);border:1px solid var(--ts-border);border-radius:10px;overflow:hidden}
+.usage-preview{font-family:var(--mono);height:100px;display:flex;align-items:center;justify-content:center;background:var(--ts-dark);padding:16px}
+.usage-info{font-family:var(--mono);padding:12px 14px}
+.usage-title{font-family:var(--font);font-size:12px;font-weight:600;margin-bottom:3px}
+.usage-desc{font-size:11px;color:var(--ts-muted)}
+
+.personality-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.trait-card{background:var(--ts-surface1);border:1px solid var(--ts-border);border-radius:8px;padding:16px}
+.trait-title{font-family:var(--font);font-size:13px;font-weight:700;margin-bottom:4px}
+.trait-body{font-family:var(--mono);font-size:12px;color:var(--ts-muted)}
+.trait-icon{font-size:20px;margin-bottom:8px}
+
+.token-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ts-border);font-size:12px}
+.token-row:last-child{border:none}
+.token-name{font-family:var(--font);color:var(--ts-orange);flex:1}
+.token-val{font-family:var(--mono);color:var(--ts-muted);font-size:11px}
+
+.divider{height:1px;background:var(--ts-border);margin:20px 0}
+
+.verdict{font-family:var(--mono);background:rgba(255,85,0,.06);border:1px solid rgba(255,85,0,.2);border-radius:10px;padding:18px 20px;margin-top:20px}
+.verdict h3{font-family:var(--font);color:var(--ts-orange);margin-bottom:8px}
+
+@media(max-width:600px){
+  .grid2,.grid3,.usage-grid,.personality-grid{grid-template-columns:1fr}
+  .nav{gap:2px}
+  .nav-btn{padding:6px 10px;font-size:10px}
+}
+svg.logomark,
+svg.logomark text:not(:last-of-type,:only-child),
+svg.logomark text[font-weight="700"],
+svg.logomark text:not(:last-child,:only-child) {
+    font-family: var(--font);
+    font-size: 1.08rem;
+    font-weight: 900;
+    letter-spacing: -0.01rem;
+
+}
+svg.logomark,
+svg.logomark text:last-of-type:not(:only-child,[font-weight="700"]),
+svg.logomark text:last-child:not(:only-child,[font-weight="700"]){
+    font-family: var(--mono);
+    font-size: 73%;
+    letter-spacing: 0.05rem;
+}
+
+svg.logomark rect {
+rx: 4.3; /* Sets the horizontal radius */
+  ry: 4.3; /* Sets the vertical radius */
+}
+div:has(>svg.logomark){
+
+    height: var(--ts-logo-height);
+    --ts-logo-inner-h:calc(var(--ts-logo-height)*.75);
+    --ts-logo-height: 250px;
+ --ts-logo-hbars-width-lg: calc(var(--ts-logo-hbars-width)*1.1);
+    --ts-logo-hbars-width: calc(var(--ts-logo-inner-h)*.35);
+    --ts-logo-hbars-width-sm: calc(var(--ts-logo-hbars-width)*.75);
+        --ts-logo-hbars-height: calc(var(--ts-logo-hbars-width-sm)*.35);
+    --ts-logo-hbars-height-sm: calc(var(--ts-logo-hbars-height)*.75);
+    --ts-logo-hbars-gap: calc(var(--ts-logo-hbars-height)*.75);
+    --ts-logo-center: calc((val(--ts-logo-inner-h)*.5) / 1px);
+}
+
+div:has(>svg.logomark) >svg.logomark{
+    height: var(--ts-logo-inner-h);
+    width: auto;
+    aspect-ratio: 4/3;
+    overflow: visible;
+    display: flex;
+}
+
+
+
+        div[style*="background:#FF5500"]:has(>svg.logomark) svg.logomark{
+
+   rect {
+        height: var(--ts-logo-hbars-height-sm)!important;
+        width: var(--ts-logo-hbars-width)!important;
+    }
+     rect{
+ 
+       y: var(--ts-logo-center)!important;
+    }
+    rect:first-of-type{
+ 
+       y: calc((var(--ts-logo-center) + var(--ts-logo-hbars-gap))/1px)!important;
+    }
+    rect:nth-child(3){
+ 
+       y: calc((var(--ts-logo-center) + var(--ts-logo-hbars-gap)*2)/1px)!important;
+    }
+          rect:nth-child(3){
+ 
+       y: calc((var(--ts-logo-center) + var(--ts-logo-hbars-gap)*3)/1px)!important;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="show('brief',this)">Brief</button>
+  <button class="nav-btn" onclick="show('logo',this)">Logo Concepts</button>
+  <button class="nav-btn" onclick="show('direction',this)">Chosen Direction</button>
+  <button class="nav-btn" onclick="show('color',this)">Color System</button>
+  <button class="nav-btn" onclick="show('type',this)">Typography</button>
+  <button class="nav-btn" onclick="show('voice',this)">Voice & Traits</button>
+  <button class="nav-btn" onclick="show('usage',this)">Usage</button>
+  <button class="nav-btn" onclick="show('tokens',this)">Token Bridge</button>
+</div>
+
+<!-- 1 — BRIEF -->
+<div class="section active" id="s-brief">
+  <div class="section-label">Brand Brief</div>
+  <h2>Toolskin — Identity Foundation</h2>
+  <p class="body">Toolskin is a CSS design system built for precision engineers and pragmatic developers. It isn't a pretty component library — it's infrastructure with aesthetics. The brand identity must communicate: <strong style="color:var(--ts-text)">engineered control, raw accuracy, zero decoration overhead</strong>.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label">Target Audience</div>
+      <p class="body" style="margin:0;font-size:13px">WordPress power users · Toolpanel / automation engineers · UI framework builders · SatSea product users. <strong style="color:var(--ts-text)">Technically fluent, opinionated, impatient with fluff.</strong></p>
+    </div>
+    <div class="card">
+      <div class="card-label">Tone Directive</div>
+      <p class="body" style="margin:0;font-size:13px"><strong style="color:var(--ts-text)">Industrial-precision meets aggressive orange.</strong> Like a professional tool with a sharp edge — a Stanley blade, not a Swiss watch. Dark-first. No soft gradients. Token-driven everything.</p>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <div class="card-label">What to Feel</div>
+      <p class="body" style="font-size:12px;margin:0">Control. Reliability. A tool that <em>does exactly what you tell it</em>. The orange says: energy, not decoration.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">What to Drop</div>
+      <p class="body" style="font-size:12px;margin:0">The current gear SVG. Generic. No concept. No connection to "skin", "tool", or the token-driven philosophy.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">What to Keep</div>
+      <p class="body" style="font-size:12px;margin:0"><code style="color:var(--ts-orange);font-size:11px">#FF5500</code> orange. Dark surfaces. The raw, utilitarian energy of the current showcase aesthetic.</p>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="card-label" style="margin-bottom:12px">Design Direction Selected</div>
+  <p class="body">After analysing the showcase, the codebase structure, the token architecture, and the audience — one direction wins decisively. <strong style="color:var(--ts-orange)">Industrial Precision</strong>: geometric mark built from the logic of CSS layers, strict grid, zero organic curves. Orange as the only warmth. A wordmark that's as much a code snippet as it is a brand.</p>
+</div>
+
+<!-- 2 — LOGO CONCEPTS -->
+<div class="section" id="s-logo">
+  <div class="section-label">Logo Concepts — 3 Directions</div>
+  <p class="body">Three structurally different ideas. Each is a coherent system, not a sketch. Pick one — it becomes the master mark.</p>
+
+  <div class="card featured" style="margin-bottom:16px">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+      <div>
+        <div class="card-label">Concept A — Recommended</div>
+        <h3 style="font-size:17px">The Layer Stack</h3>
+        <p class="body" style="margin:0;font-size:13px;max-width:360px">Three stacked horizontal bars, offset left like CSS cascade layers. The middle bar is orange. Reads as: depth, system, token hierarchy. Works at 16px favicon size.</p>
+      </div>
+      <span class="badge badge-orange">★ Recommended</span>
+    </div>
+    <div class="grid3" style="margin-bottom:0">
+      <div>
+        <div class="logo-wrap dark-bg">
+          <svg class="logomark" width="160" height="56" viewBox="0 0 160 56">
+            <rect x="0" y="0" width="100" height="12" rx="2" fill="#e8e9ea"/>
+            <rect x="16" y="22" width="100" height="12" rx="2" fill="#FF5500"/>
+            <rect x="8" y="44" width="100" height="12" rx="2" fill="rgba(232,233,234,0.3)"/>
+            <text x="116" y="10" font-size="10" font-weight="700" fill="#e8e9ea" font-family="system-ui,sans-serif" letter-spacing=".06em">TOOL</text>
+            <text x="116" y="24" font-size="10" font-weight="700" fill="#FF5500" font-family="system-ui,sans-serif" letter-spacing=".06em">SKIN</text>
+          </svg>
+        </div>
+        <div class="swatch-label">Dark background</div>
+      </div>
+      <div>
+        <div class="logo-wrap light-bg">
+          <svg class="logomark" width="160" height="56" viewBox="0 0 160 56">
+            <rect x="0" y="0" width="100" height="12" rx="2" fill="#1a1c20"/>
+            <rect x="16" y="22" width="100" height="12" rx="2" fill="#FF5500"/>
+            <rect x="8" y="44" width="100" height="12" rx="2" fill="rgba(26,28,32,0.25)"/>
+            <text x="116" y="10" font-size="10" font-weight="700" fill="#1a1c20" font-family="system-ui,sans-serif" letter-spacing=".06em">TOOL</text>
+            <text x="116" y="24" font-size="10" font-weight="700" fill="#FF5500" font-family="system-ui,sans-serif" letter-spacing=".06em">SKIN</text>
+          </svg>
+        </div>
+        <div class="swatch-label">Light background</div>
+      </div>
+      <div>
+        <div class="logo-wrap" style="background:#FF5500">
+          <svg class="logomark" width="160" height="56" viewBox="0 0 160 56">
+            <rect x="0" y="0" width="100" height="12" rx="2" fill="#fff"/>
+            <rect x="16" y="22" width="100" height="12" rx="2" fill="rgba(0,0,0,0.2)"/>
+            <rect x="8" y="44" width="100" height="12" rx="2" fill="rgba(255,255,255,0.4)"/>
+            <text x="116" y="10" font-size="10" font-weight="700" fill="#fff" font-family="system-ui,sans-serif" letter-spacing=".06em">TOOL</text>
+            <text x="116" y="24" font-size="10" font-weight="700" fill="rgba(0,0,0,0.5)" font-family="system-ui,sans-serif" letter-spacing=".06em">SKIN</text>
+          </svg>
+        </div>
+        <div class="swatch-label">On-brand orange</div>
+      </div>
+    </div>
+    <button class="select-btn chosen" id="btn-a" onclick="selectConcept('a')">✓ Select Concept A</button>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div style="margin-bottom:16px">
+      <div class="card-label">Concept B</div>
+      <h3 style="font-size:17px">The TS Monogram</h3>
+      <p class="body" style="margin:0;font-size:13px;max-width:360px">A geometric TS ligature where the T-crossbar slides into the S. References both the class prefix <code style="color:var(--ts-orange)">.ts-</code> and a "skin layer". Paired with a condensed wordmark.</p>
+    </div>
+    <div class="grid3" style="margin-bottom:0">
+      <div>
+        <div class="logo-wrap dark-bg">
+          <svg class="logomark" width="160" height="56" viewBox="0 0 160 56">
+            <rect x="6" y="4" width="38" height="7" rx="1.5" fill="#FF5500"/>
+            <rect x="18" y="4" width="8" height="42" rx="1.5" fill="#e8e9ea"/>
+            <path d="M44 4 h18 a6 6 0 0 1 6 6 v8 a6 6 0 0 1 -6 6 h-12 a6 6 0 0 0 -6 6 v8 a6 6 0 0 0 6 6 h18" fill="none" stroke="#FF5500" stroke-width="7" stroke-linecap="round"/>
+            <text x="82" y="22" font-size="11" font-weight="800" fill="#e8e9ea" font-family="system-ui,sans-serif" letter-spacing="-.01em">TOOLSKIN</text>
+            <text x="82" y="36" font-size="9" font-weight="400" fill="rgba(232,233,234,0.4)" font-family="system-ui,sans-serif" letter-spacing=".1em">DESIGN SYSTEM</text>
+          </svg>
+        </div>
+        <div class="swatch-label">Dark background</div>
+      </div>
+      <div>
+        <div class="logo-wrap light-bg">
+          <svg class="logomark" width="160" height="56" viewBox="0 0 160 56">
+            <rect x="6" y="4" width="38" height="7" rx="1.5" fill="#FF5500"/>
+            <rect x="18" y="4" width="8" height="42" rx="1.5" fill="#1a1c20"/>
+            <path d="M44 4 h18 a6 6 0 0 1 6 6 v8 a6 6 0 0 1 -6 6 h-12 a6 6 0 0 0 -6 6 v8 a6 6 0 0 0 6 6 h18" fill="none" stroke="#FF5500" stroke-width="7" stroke-linecap="round"/>
+            <text x="82" y="22" font-size="11" font-weight="800" fill="#1a1c20" font-family="system-ui,sans-serif" letter-spacing="-.01em">TOOLSKIN</text>
+            <text x="82" y="36" font-size="9" font-weight="400" fill="rgba(26,28,32,0.4)" font-family="system-ui,sans-serif" letter-spacing=".1em">DESIGN SYSTEM</text>
+          </svg>
+        </div>
+        <div class="swatch-label">Light background</div>
+      </div>
+      <div>
+        <div class="logo-wrap" style="background:#111213">
+          <svg class="logomark" width="80" height="56" viewBox="0 0 56 56">
+            <rect x="4" y="6" width="48" height="8" rx="2" fill="#FF5500"/>
+            <rect x="24" y="6" width="8" height="42" rx="2" fill="#e8e9ea"/>
+          </svg>
+        </div>
+        <div class="swatch-label">Mark only (icon)</div>
+      </div>
+    </div>
+    <button class="select-btn" id="btn-b" onclick="selectConcept('b')">Select Concept B</button>
+  </div>
+
+  <div class="card" style="margin-bottom:0">
+    <div style="margin-bottom:16px">
+      <div class="card-label">Concept C</div>
+      <h3 style="font-size:17px">The Token Diamond</h3>
+      <p class="body" style="margin:0;font-size:13px;max-width:360px">A rotated square (diamond) with an inner accent square — references the CSS custom property <code style="color:var(--ts-orange)">◆</code> token structure. Outer = computed, inner = primitive. Surgical and minimal.</p>
+    </div>
+    <div class="grid3" style="margin-bottom:0">
+      <div>
+        <div class="logo-wrap dark-bg">
+          <svg class="logomark" width="160" height="56" viewBox="0 0 160 56">
+            <rect x="8" y="6" width="42" height="42" rx="4" fill="none" stroke="#e8e9ea" stroke-width="2" transform="rotate(45 29 27)"/>
+            <rect x="19" y="17" width="20" height="20" rx="2" fill="#FF5500" transform="rotate(45 29 27)"/>
+            <text x="64" y="22" font-size="12" font-weight="800" fill="#e8e9ea" font-family="system-ui,sans-serif" letter-spacing=".04em">TOOL<tspan fill="#FF5500">SKIN</tspan></text>
+            <text x="64" y="37" font-size="8" font-weight="600" fill="rgba(232,233,234,0.35)" font-family="system-ui,sans-serif" letter-spacing=".12em">v1.0.0</text>
+          </svg>
+        </div>
+        <div class="swatch-label">Dark background</div>
+      </div>
+      <div>
+        <div class="logo-wrap light-bg">
+          <svg class="logomark" width="160" height="56" viewBox="0 0 160 56">
+            <rect x="8" y="6" width="42" height="42" rx="4" fill="none" stroke="#1a1c20" stroke-width="2" transform="rotate(45 29 27)"/>
+            <rect x="19" y="17" width="20" height="20" rx="2" fill="#FF5500" transform="rotate(45 29 27)"/>
+            <text x="64" y="22" font-size="12" font-weight="800" fill="#1a1c20" font-family="system-ui,sans-serif" letter-spacing=".04em">TOOL<tspan fill="#FF5500">SKIN</tspan></text>
+            <text x="64" y="37" font-size="8" font-weight="600" fill="rgba(26,28,32,0.35)" font-family="system-ui,sans-serif" letter-spacing=".12em">v1.0.0</text>
+          </svg>
+        </div>
+        <div class="swatch-label">Light background</div>
+      </div>
+      <div>
+        <div class="logo-wrap" style="background:#111213">
+          <svg class="logomark" width="80" height="56" viewBox="0 0 56 56">
+            <rect x="8" y="6" width="42" height="42" rx="4" fill="none" stroke="rgba(232,233,234,0.25)" stroke-width="2" transform="rotate(45 29 27)"/>
+            <rect x="19" y="17" width="20" height="20" rx="2" fill="#FF5500" transform="rotate(45 29 27)"/>
+          </svg>
+        </div>
+        <div class="swatch-label">Mark only (icon)</div>
+      </div>
+    </div>
+    <button class="select-btn" id="btn-c" onclick="selectConcept('c')">Select Concept C</button>
+  </div>
+</div>
+
+<!-- 3 — CHOSEN DIRECTION -->
+<div class="section" id="s-direction">
+  <div class="section-label">Chosen Direction — Concept A: The Layer Stack</div>
+  <p class="body">Full logo system built out. The mark is three horizontal bars of declining width, staggered to the right — a direct visual metaphor for CSS cascade layers and the token hierarchy (Primitive → Computed → Component). The orange bar is always the middle layer: the computed engine, the living part.</p>
+
+  <div class="card featured" style="margin-bottom:20px">
+    <div class="card-label">Master Mark — Full Lockup</div>
+    <div class="logo-wrap dark-bg" style="min-height:160px">
+      <svg class="logomark" width="340" height="88" viewBox="0 0 340 88">
+        <rect x="0" y="0" width="68" height="16" rx="3" fill="#e8e9ea"/>
+        <rect x="10" y="36" width="68" height="16" rx="3" fill="#FF5500"/>
+        <rect x="5" y="72" width="68" height="16" rx="3" fill="rgba(232,233,234,0.22)"/>
+        <line x1="3" y1="16" x2="3" y2="72" stroke="rgba(255,85,0,0.2)" stroke-width="1"/>
+        <text x="92" y="44" font-size="32" font-weight="800" fill="#e8e9ea" font-family="system-ui,sans-serif" letter-spacing="-.025em" dominant-baseline="middle">TOOL<tspan fill="#FF5500">SKIN</tspan></text>
+        <text x="93" y="72" font-size="10" font-weight="600" fill="rgba(232,233,234,0.35)" font-family="system-ui,sans-serif" letter-spacing=".14em" dominant-baseline="middle">DESIGN SYSTEM · v1.0.0</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="grid3" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-label">Icon Mark (32px)</div>
+      <div class="logo-wrap dark-bg" style="min-height:80px">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <rect x="0" y="0" width="22" height="8" rx="2" fill="#e8e9ea"/>
+          <rect x="4" y="12" width="22" height="8" rx="2" fill="#FF5500"/>
+          <rect x="2" y="24" width="22" height="8" rx="2" fill="rgba(232,233,234,0.3)"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Icon Mark (16px)</div>
+      <div class="logo-wrap dark-bg" style="min-height:80px">
+        <svg width="16" height="16" viewBox="0 0 16 16">
+          <rect x="0" y="0" width="11" height="4" rx="1" fill="#e8e9ea"/>
+          <rect x="2" y="6" width="11" height="4" rx="1" fill="#FF5500"/>
+          <rect x="1" y="12" width="11" height="4" rx="1" fill="rgba(232,233,234,0.3)"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Wordmark only</div>
+      <div class="logo-wrap dark-bg" style="min-height:80px">
+        <svg width="160" height="32" viewBox="0 0 160 32">
+          <text x="0" y="22" font-size="22" font-weight="800" fill="#e8e9ea" font-family="system-ui,sans-serif" letter-spacing="-.02em">TOOL<tspan fill="#FF5500">SKIN</tspan></text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-label">Why This Works</div>
+    <div class="grid3" style="margin-bottom:0">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--ts-text);margin-bottom:4px">Conceptual depth</div>
+        <p style="font-size:11px;color:var(--ts-muted)">3 bars = 3 token layers (primitive, computed, component). The offset = cascade specificity. Designed engineers will decode it immediately.</p>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--ts-text);margin-bottom:4px">Scales to favicon</div>
+        <p style="font-size:11px;color:var(--ts-muted)">The mark works at 16×16px with no degradation. 3 solid bars are readable at any size. No fine detail to lose.</p>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--ts-text);margin-bottom:4px">Orange stays the hero</div>
+        <p style="font-size:11px;color:var(--ts-muted)">The middle bar is always orange — the "active layer," the engine. This preserves the orange DNA from the current system without making it a logo blob.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Clear Space Rule</div>
+    <p class="body" style="font-size:12px;margin-bottom:0">Minimum clear space = height of the orange bar (middle bar) on all four sides. Never place other logos or busy elements within this zone. Minimum digital size: 80px wide lockup, 16px icon mark.</p>
+  </div>
+</div>
+
+<!-- 4 — COLOR -->
+<div class="section" id="s-color">
+  <div class="section-label">Color System</div>
+  <p class="body">Built entirely on the existing <code style="color:var(--ts-orange)">--ts-accent-h/s/l</code> engine. One primary, two neutrals, three functional. Dark-first. Every swatch maps to a Toolskin token.</p>
+
+  <h3>Primary — Orange Fire</h3>
+  <div class="swatch-row" style="margin-bottom:4px">
+    <div class="swatch" style="background:#FF8C00;color:rgba(0,0,0,0.5)">800</div>
+    <div class="swatch" style="background:#FF6B00;color:rgba(0,0,0,0.5)">600</div>
+    <div class="swatch" style="background:#FF5500;color:rgba(0,0,0,0.6)">500 ★</div>
+    <div class="swatch" style="background:#E03C00;color:rgba(255,255,255,0.8)">400</div>
+    <div class="swatch" style="background:#B32C00;color:rgba(255,255,255,0.8)">300</div>
+    <div class="swatch" style="background:rgba(255,85,0,0.2);color:#FF5500;font-size:8px">dim</div>
+    <div class="swatch" style="background:rgba(255,85,0,0.07);color:#FF5500;font-size:8px">ghost</div>
+  </div>
+  <div class="swatch-label" style="margin-bottom:20px">HSL(18, 100%, 52%) → --ts-accent-h:18  --ts-accent-s:100%  --ts-accent-l:52%</div>
+
+  <h3>Surface Neutrals — Onyx Scale</h3>
+  <div class="swatch-row" style="margin-bottom:4px">
+    <div class="swatch" style="background:#0c0d0f;color:rgba(255,255,255,0.3);font-size:8px">body</div>
+    <div class="swatch" style="background:#14161a;color:rgba(255,255,255,0.3);font-size:8px">bg-0</div>
+    <div class="swatch" style="background:#1c1e24;color:rgba(255,255,255,0.3);font-size:8px">bg-1</div>
+    <div class="swatch" style="background:#23262e;color:rgba(255,255,255,0.4);font-size:8px">bg-2</div>
+    <div class="swatch" style="background:#2d3038;color:rgba(255,255,255,0.5);font-size:8px">bg-3</div>
+    <div class="swatch" style="background:#363942;color:rgba(255,255,255,0.6);font-size:8px">bg-4</div>
+    <div class="swatch" style="background:#42454f;color:rgba(255,255,255,0.7);font-size:8px">bg-5</div>
+  </div>
+  <div class="swatch-label" style="margin-bottom:20px">--ts-bg-body through --ts-bg-5 · Cool-dark, slightly blue-shifted neutrals</div>
+
+  <h3>Text Scale</h3>
+  <div class="swatch-row" style="margin-bottom:4px">
+    <div class="swatch" style="background:#e8e9ea;color:#0c0d0f">Primary</div>
+    <div class="swatch" style="background:rgba(232,233,234,0.65);color:#0c0d0f;font-size:9px">Secondary</div>
+    <div class="swatch" style="background:rgba(232,233,234,0.4);color:#0c0d0f;font-size:9px">Muted</div>
+    <div class="swatch" style="background:#FF5500;color:rgba(0,0,0,0.6)">Accent</div>
+  </div>
+  <div class="swatch-label" style="margin-bottom:20px">--ts-text-primary / -secondary / -muted / -accent</div>
+
+  <h3>Semantic / Status</h3>
+  <div class="swatch-row">
+    <div class="swatch" style="background:#22c55e;color:rgba(0,0,0,0.6);font-size:9px">Success</div>
+    <div class="swatch" style="background:#f59e0b;color:rgba(0,0,0,0.6);font-size:9px">Warning</div>
+    <div class="swatch" style="background:#ef4444;color:rgba(0,0,0,0.6);font-size:9px">Danger</div>
+    <div class="swatch" style="background:#3b82f6;color:rgba(0,0,0,0.6);font-size:9px">Info</div>
+  </div>
+</div>
+
+<!-- 5 — TYPOGRAPHY -->
+<div class="section" id="s-type">
+  <div class="section-label">Typography System</div>
+  <p class="body">Two typefaces. One for display authority, one for UI precision. Both are variable fonts — single file, infinite control — which aligns with the Toolskin one-stylesheet philosophy.</p>
+
+  <div class="grid2" style="margin-bottom:20px">
+    <div class="card featured">
+      <div class="card-label">Display / Headings</div>
+      <h3>Geist — Vercel</h3>
+      <p class="body" style="font-size:12px">Variable grotesque. Extremely tight at heavy weights, engineered for technical UI. Free open-source. Feels like code even when it's prose. Letter-spacing at −0.03em for hero sizes.</p>
+      <a href="https://vercel.com/font" style="font-size:11px;color:var(--ts-orange)">vercel.com/font →</a>
+    </div>
+    <div class="card">
+      <div class="card-label">Body / UI</div>
+      <h3>IBM Plex Sans — IBM</h3>
+      <p class="body" style="font-size:12px">The engineer's typeface. Deliberately technical, slightly rigid. Exceptional at small UI sizes. Monospaced companion (IBM Plex Mono) already used for code tokens. Free, Google Fonts.</p>
+      <a href="https://fonts.google.com/specimen/IBM+Plex+Sans" style="font-size:11px;color:var(--ts-orange)">Google Fonts →</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Type Scale</div>
+    <div class="type-sample">
+      <div class="type-meta">Display XL — 52px / -0.03em / 700</div>
+      <div style="font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.05">TOOLSKIN <span style="color:var(--ts-orange)">v1</span></div>
+    </div>
+    <div class="type-sample">
+      <div class="type-meta">H1 — 32px / -0.02em / 700</div>
+      <div style="font-size:26px;font-weight:700;letter-spacing:-.02em">Design System · Token Architecture</div>
+    </div>
+    <div class="type-sample">
+      <div class="type-meta">H2 — 22px / -0.015em / 600</div>
+      <div style="font-size:20px;font-weight:600;letter-spacing:-.015em">Surface & Color Tokens</div>
+    </div>
+    <div class="type-sample">
+      <div class="type-meta">H3 — 16px / 0 / 600</div>
+      <div style="font-size:15px;font-weight:600">Component Configuration</div>
+    </div>
+    <div class="type-sample">
+      <div class="type-meta">Body — 14px / 0 / 400 / 1.65 leading</div>
+      <div style="font-size:14px;color:rgba(232,233,234,0.65);line-height:1.65">Token-driven CSS design system built for WordPress, web applications, and UI toolkits. One stylesheet. Infinite control.</div>
+    </div>
+    <div class="type-sample">
+      <div class="type-meta">Label / Caption — 11px / +0.08em / 600 uppercase</div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ts-orange)">Design System · v1.0.0 · 2026</div>
+    </div>
+    <div class="type-sample">
+      <div class="type-meta">Code / Mono — IBM Plex Mono 13px</div>
+      <div style="font-size:13px;font-family:monospace;color:rgba(232,233,234,0.7)"><span style="color:#FF5500">--ts-accent-h</span>: 18; <span style="color:rgba(232,233,234,0.4)">/* orange fire */</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 6 — VOICE -->
+<div class="section" id="s-voice">
+  <div class="section-label">Brand Voice & Personality</div>
+  <p class="body">Toolskin speaks like a precision tool's documentation — never flowery, never dumbed-down. Confident. Terse. The tone that ships code at 2am.</p>
+
+  <div class="personality-grid">
+    <div class="trait-card">
+      <div class="trait-icon">⚙</div>
+      <div class="trait-title">Engineered</div>
+      <div class="trait-body">Every word justified. No filler. Copy reads like tokens: purposeful, scoped, hierarchical.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">▲</div>
+      <div class="trait-title">Precise</div>
+      <div class="trait-body">Exact variable names. Exact pixel values. No "roughly" or "sort of." Confidence is the default register.</div>
+    </div>
+    <div class="trait-card" style="border-color:rgba(255,85,0,.25);background:rgba(255,85,0,.04)">
+      <div class="trait-icon" style="color:var(--ts-orange)">◈</div>
+      <div class="trait-title" style="color:var(--ts-orange)">Direct</div>
+      <div class="trait-body">No soft openers. No "feel free to." Statements &gt; suggestions. The orange bar is energy without noise.</div>
+    </div>
+    <div class="trait-card">
+      <div class="trait-icon">⌗</div>
+      <div class="trait-title">Systematic</div>
+      <div class="trait-body">Everything connects to a token. Brand copy uses the same logic as code: consistent naming, predictable structure.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Voice Examples</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:#ef4444;letter-spacing:.08em;margin-bottom:8px">✕ NOT THIS</div>
+        <p style="font-size:12px;color:var(--ts-muted);font-style:italic">"A beautifully crafted design system that helps you build amazing interfaces with ease."</p>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:#22c55e;letter-spacing:.08em;margin-bottom:8px">✓ THIS</div>
+        <p style="font-size:12px;color:var(--ts-text)">"One stylesheet. Token-driven. Dark default. Zero framework dependencies."</p>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:#ef4444;letter-spacing:.08em;margin-bottom:8px">✕ NOT THIS</div>
+        <p style="font-size:12px;color:var(--ts-muted);font-style:italic">"Feel free to explore our components and discover what resonates with your vision."</p>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:#22c55e;letter-spacing:.08em;margin-bottom:8px">✓ THIS</div>
+        <p style="font-size:12px;color:var(--ts-text)">"Change <code style="color:var(--ts-orange)">--ts-accent-h</code>. Everything updates."</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="card-label" style="margin-bottom:12px">Brand Tagline Options</div>
+  <div class="grid3">
+    <div class="card featured">
+      <div class="card-label">Primary</div>
+      <p style="font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--ts-text)">"One engine.<br>Every surface."</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Alt A</div>
+      <p style="font-size:15px;font-weight:700;letter-spacing:-.01em">"The layer under everything."</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Alt B</div>
+      <p style="font-size:15px;font-weight:700;letter-spacing:-.01em">"Skin your tools.<br>Ship the rest."</p>
+    </div>
+  </div>
+</div>
+
+<!-- 7 — USAGE -->
+<div class="section" id="s-usage">
+  <div class="section-label">Brand in Use</div>
+  <p class="body">How the mark, color, and type behave across surfaces — from browser favicon to docs header to social card.</p>
+
+  <div class="usage-grid" style="margin-bottom:16px">
+    <div class="usage-card">
+      <div class="usage-preview" style="gap:12px">
+        <div style="background:#1c1e24;border-radius:6px 6px 0 0;padding:6px 12px;display:flex;align-items:center;gap:6px;font-size:10px;color:rgba(232,233,234,0.5);min-width:120px">
+          <svg width="12" height="12" viewBox="0 0 16 16">
+            <rect x="0" y="0" width="11" height="4" rx="1" fill="#e8e9ea"/>
+            <rect x="2" y="6" width="11" height="4" rx="1" fill="#FF5500"/>
+            <rect x="1" y="12" width="11" height="4" rx="1" fill="rgba(232,233,234,0.3)"/>
+          </svg>
+          Toolskin
+        </div>
+      </div>
+      <div class="usage-info">
+        <div class="usage-title">Favicon / Browser Tab</div>
+        <div class="usage-desc">3-bar icon mark at 16px. Orange bar always centered.</div>
+      </div>
+    </div>
+    <div class="usage-card">
+      <div class="usage-preview">
+        <svg width="200" height="56" viewBox="0 0 200 56">
+          <rect x="0" y="0" width="44" height="10" rx="2" fill="#e8e9ea"/>
+          <rect x="7" y="22" width="44" height="10" rx="2" fill="#FF5500"/>
+          <rect x="3" y="44" width="44" height="10" rx="2" fill="rgba(232,233,234,0.2)"/>
+          <text x="58" y="30" font-size="20" font-weight="800" fill="#e8e9ea" font-family="system-ui" letter-spacing="-.02em" dominant-baseline="middle">TOOL<tspan fill="#FF5500">SKIN</tspan></text>
+        </svg>
+      </div>
+      <div class="usage-info">
+        <div class="usage-title">Showcase / Docs Header</div>
+        <div class="usage-desc">Full lockup. Mark + wordmark. Replaces the existing hero text.</div>
+      </div>
+    </div>
+    <div class="usage-card">
+      <div class="usage-preview" style="background:#111213">
+        <div style="background:var(--ts-surface1);border:1px solid var(--ts-border);border-radius:8px;padding:14px 18px;min-width:180px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <svg width="18" height="18" viewBox="0 0 16 16">
+              <rect x="0" y="0" width="11" height="4" rx="1" fill="#e8e9ea"/>
+              <rect x="2" y="6" width="11" height="4" rx="1" fill="#FF5500"/>
+              <rect x="1" y="12" width="11" height="4" rx="1" fill="rgba(232,233,234,0.3)"/>
+            </svg>
+            <span style="font-size:12px;font-weight:700;letter-spacing:.02em">TOOLSKIN</span>
+          </div>
+          <div style="font-size:9px;color:var(--ts-muted);margin-bottom:6px">--ts-accent-h: 18</div>
+          <div style="height:4px;border-radius:2px;background:var(--ts-surface3);overflow:hidden">
+            <div style="height:100%;width:65%;background:#FF5500;border-radius:2px"></div>
+          </div>
+        </div>
+      </div>
+      <div class="usage-info">
+        <div class="usage-title">Toolpanel / UI Panel</div>
+        <div class="usage-desc">Icon mark + wordmark compact. Panels use the 3-bar icon as visual anchor.</div>
+      </div>
+    </div>
+    <div class="usage-card">
+      <div class="usage-preview" style="background:#0a0a0a">
+        <div style="background:#0c0d0f;border:1px solid rgba(255,85,0,.15);border-radius:10px;padding:16px 20px;min-width:200px">
+          <div style="font-size:8px;font-weight:700;letter-spacing:.12em;color:var(--ts-orange);margin-bottom:8px">TOOLSKIN DESIGN SYSTEM</div>
+          <div style="font-size:16px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px">One engine.<br>Every surface.</div>
+          <div style="font-size:9px;color:var(--ts-muted)">satsea.io/toolskin-showcase</div>
+          <div style="margin-top:10px;display:flex;gap:4px">
+            <div style="height:3px;background:#FF5500;border-radius:2px;width:50px"></div>
+            <div style="height:3px;background:rgba(255,255,255,0.12);border-radius:2px;width:30px"></div>
+            <div style="height:3px;background:rgba(255,255,255,0.07);border-radius:2px;width:40px"></div>
+          </div>
+        </div>
+      </div>
+      <div class="usage-info">
+        <div class="usage-title">Open Graph / Social Card</div>
+        <div class="usage-desc">Dark bg, orange accent, wordmark, tagline, 3-bar decorative element.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Do / Don't</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:12px">
+      <div>
+        <div style="color:#22c55e;font-weight:700;margin-bottom:8px;font-size:11px">✓ DO</div>
+        <ul style="color:var(--ts-muted);padding-left:14px;display:flex;flex-direction:column;gap:6px">
+          <li>Use the orange bar as the sole accent — don't add a second accent color</li>
+          <li>Always maintain the stagger offset in the 3-bar mark</li>
+          <li>Use TOOL + SKIN as a split wordmark (never TOOLSKIN as one weight)</li>
+          <li>Keep the mark dark-first; invert only when necessary</li>
+        </ul>
+      </div>
+      <div>
+        <div style="color:#ef4444;font-weight:700;margin-bottom:8px;font-size:11px">✕ DON'T</div>
+        <ul style="color:var(--ts-muted);padding-left:14px;display:flex;flex-direction:column;gap:6px">
+          <li>Rotate, skew, or add gradients to the logo mark</li>
+          <li>Use the old gear SVG — it's been retired</li>
+          <li>Place the logo on busy textured backgrounds without a clear zone</li>
+          <li>Use orange body copy — only headings, accents, and the orange wordmark half</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 8 — TOKEN BRIDGE -->
+<div class="section" id="s-tokens">
+  <div class="section-label">Brand → Token Bridge</div>
+  <p class="body">Every brand decision maps directly to an existing Toolskin token. No new variables. No new overhead. Drop-in brand consistency.</p>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-label">Core Brand Tokens</div>
+    <div class="token-row"><span class="token-name">--ts-accent-h</span><span class="token-val">18 → orange hue (18°)</span></div>
+    <div class="token-row"><span class="token-name">--ts-accent-s</span><span class="token-val">100% → full saturation</span></div>
+    <div class="token-row"><span class="token-name">--ts-accent-l</span><span class="token-val">52% → mid-bright energy</span></div>
+    <div class="token-row"><span class="token-name">--ts-accent</span><span class="token-val">hsl(18,100%,52%) → #FF5500</span></div>
+    <div class="token-row"><span class="token-name">--ts-bg-body</span><span class="token-val">#0c0d0f → brand dark canvas</span></div>
+    <div class="token-row"><span class="token-name">--ts-text-primary</span><span class="token-val">#e8e9ea → near-white, not pure white</span></div>
+    <div class="token-row"><span class="token-name">--ts-font-display</span><span class="token-val">'Geist', system-ui → hero typography</span></div>
+    <div class="token-row"><span class="token-name">--ts-font-body</span><span class="token-val">'IBM Plex Sans', system-ui → UI copy</span></div>
+    <div class="token-row"><span class="token-name">--ts-font-mono</span><span class="token-val">'IBM Plex Mono', monospace → code / tokens</span></div>
+    <div class="token-row"><span class="token-name">--ts-radius-base</span><span class="token-val">10px → brand corner softness</span></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-label">WordPress Bridge (customized.css — no change needed)</div>
+    <div class="token-row"><span class="token-name">--maincolor</span><span class="token-val">var(--ts-accent) → already mapped</span></div>
+    <div class="token-row"><span class="token-name">--orange</span><span class="token-val">var(--ts-accent) → already mapped</span></div>
+    <div class="token-row"><span class="token-name">--mainfont</span><span class="token-val">var(--ts-font-body) → update to IBM Plex Sans</span></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-label">Suggested toolskin.css additions (brand layer)</div>
+    <pre style="font-size:11px;font-family:monospace;color:rgba(232,233,234,0.7);line-height:1.7;overflow-x:auto"><code><span style="color:rgba(232,233,234,0.3)">/* Brand identity layer */</span>
+<span style="color:#FF5500">--ts-brand-name</span>: 'Toolskin';
+<span style="color:#FF5500">--ts-brand-version</span>: 'v1.0.0';
+<span style="color:#FF5500">--ts-font-display</span>: 'Geist', system-ui, sans-serif;
+<span style="color:#FF5500">--ts-logo-bar-1</span>: var(--ts-text-primary);
+<span style="color:#FF5500">--ts-logo-bar-2</span>: var(--ts-accent);    <span style="color:rgba(232,233,234,0.3)">/* engine layer */</span>
+<span style="color:#FF5500">--ts-logo-bar-3</span>: color-mix(in srgb, var(--ts-text-primary) 22%, transparent);</code></pre>
+  </div>
+
+  <div class="verdict">
+    <h3>Implementation Path</h3>
+    <p class="body" style="margin-bottom:8px;font-size:13px">1. Add the 3 new <code style="color:var(--ts-orange)">--ts-logo-bar-*</code> variables to the brand section of <code>toolskin.css</code>.<br>
+    2. Replace the gear SVG in the showcase <code>&lt;head&gt;</code> favicon and the hero with the 3-bar SVG mark.<br>
+    3. Load Geist + IBM Plex Sans via Google Fonts or self-hosted in <code>extra-styles.css</code>.<br>
+    4. Update the <code>--ts-font-display</code> assignment in <code>toolskin.css</code>.<br>
+    5. Replace the hero TOOLSKIN text treatment with the split-weight wordmark.</p>
+    <p style="font-size:12px;color:var(--ts-muted)">Everything else — color, surfaces, dark mode, radius — is already in place. The brand is <em>already</em> in the tokens. This proposal just names it and draws it.</p>
+  </div>
+</div>
+
+<script>
+function show(tab, btn) {
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active')});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('s-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+var chosen = 'a';
+function selectConcept(id) {
+  ['a','b','c'].forEach(function(x){
+    var btn = document.getElementById('btn-' + x);
+    if(btn){ btn.classList.remove('chosen'); btn.textContent = 'Select Concept ' + x.toUpperCase(); }
+  });
+  chosen = id;
+  var b = document.getElementById('btn-' + id);
+  if(b){ b.classList.add('chosen'); b.textContent = '✓ Concept ' + id.toUpperCase() + ' Selected'; }
+}
+</script>
+</body>
+</html>
