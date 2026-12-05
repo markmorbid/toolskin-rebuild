@@ -1,9 +1,94 @@
-# Webdeck Player — handoff package (2026-11-28)
 
-- `repo/` — the working tree (extracted from the original zip) with the plan, the spec and `HANDOFF.codex-handoff-webdeck-toolskin-v3-polish.md`. Not yet under git: Task 0 of the plan runs `git init`.
-- `toolskin-attachments/` — the Toolskin files to vendor: `toolskin.js` (v2.0.0) and `toolskin.css` (v1.0.0). Plan Task 1 copies them to `repo/vendor/toolskin/`.
-- `tree-index/` — rebuilt file index of the zip (CSV, JSON, MD).
+![header](https://user-images.githubusercontent.com/72354794/211170247-af9a802e-73f2-429c-a697-6edd49c24006.png)
 
-Start with `repo/HANDOFF.codex-handoff-webdeck-toolskin-v3-polish.md`, then `repo/docs/superpowers/plans/2026-11-28-webdeck-toolskin-v3-polish.md`.
+# Webdeck Player
+*Cool music for your cool website!*
 
-Not included: `repo/yss-userscript-repo/yt-api-keys.txt` (excluded; probably holds API keys).
+The **Webdeck Player** is a player for Youtube playlists coded entirely in Javascript and intended for personal websites. Use it for showing your amazing music taste to your visitors!
+
+**Live demo**: https://webdeckplayer.neocities.org
+
+![GitHub release (latest by date)](https://img.shields.io/github/v/release/cristiancfm/webdeck-player)
+![GitHub all releases](https://img.shields.io/github/downloads/cristiancfm/webdeck-player/total)
+![GitHub](https://img.shields.io/github/license/cristiancfm/webdeck-player)
+
+
+## Features
+- Play Youtube videos saved in playlists
+- Integrated video controls (play, pause, volume, shuffling, etc.)
+- Playlist selector - select between your defined playlists
+- Themes - customize the player with the included themes or create your own!
+- Very easy to use
+- Written in pure modern Javascript - no weird stuff!
+- Lightweight
+- aesthetic™
+
+
+## Downloads
+Releases section: https://github.com/cristiancfm/webdeck-player/releases
+
+## Instructions
+*(read these instructions also on the [website](https://webdeckplayer.neocities.org))*
+
+Getting started with the Webdeck Player is very simple. Follow this tutorial and you'll get your copy of the player running in a few minutes!
+
+
+### Installing the player
+1. Go to the Releases section of the Github repository and download the latest version available. You should get a `webdeck-player-v.X.X.X.zip` file.
+2. Unzip the file and put the `webdeck-player` folder into your website root folder.
+
+3. a. **Run the player on a separate browser window (recommended)**
+  - The player is designed to work inside a container of 600x250 pixels. You can make the player open in a new browser window - it will look great and visitors can navigate the rest of your site while keeping the player running! To do it, place a tag like the following in your site:  
+`<button onclick="window.open('/webdeck-player/index.html', 'Web Deck Player', 'height=250, width=600')">Open Web Deck Player</button>`  
+This code creates a button that will open a window with the specified height and width containing the player.
+
+3. b. **Run the player inside an iframe**
+  - You can also run the player inside a page of your site using an iframe tag. To do it, you can write the following tag in the HTML of your page:  
+`<iframe src="/webdeck-player/index.html" height="250" width="600"></iframe>`  
+
+### Adding playlists
+
+Use **Manage playlists...** in the playlist selector. See [Manage playlists without editing JavaScript](#manage-playlists-without-editing-javascript).
+
+### Adding themes
+
+To add a new theme to the player, copy its folder to the themes folder. Then, open the `script.js` file and add it to the list following the instructions.
+
+### Creating a new theme
+
+Themes are just a collection of resources (like images or fonts) and a CSS file to modify the player appearance. You just need basic knowledge about CSS to start! Create a new theme following these steps:
+
+1. Inside the `webdeck-player` folder, locate the themes folder and open it.
+2. Choose a theme folder as a base, for example, the default theme. You can modify any other theme.
+3. Duplicate your chosen folder and rename it. For example, call it `my-theme`.
+4. Add your new theme to the `script.js` file following the instructions inside it.
+5. Inside your theme folder, open the `webdeck-player.css` file and modify it to your liking. You can also change the fonts and the images. **Do not rename any image.** Their paths are used in the `script.js` file. The `about.txt` file is for adding a description about the theme and your name.
+
+## About
+Created by Chris. Licensed under the MIT License. Some components of the software such as fonts were created by others. In these cases, attribution was given for their work.
+
+
+## Toolskin integration
+
+This fork uses Toolskin from [vendor/toolskin/](vendor/toolskin/) (version pins in [VERSION](vendor/toolskin/VERSION)). Open this fork's [index.html](index.html) via a local HTTP server, or run [RUN-PLAYER.bat](RUN-PLAYER.bat) on Windows. The Toolskin V3 theme is selected by default; V1 and V2 remain selectable. YouTube playback requires external network access. The planning documents in [docs/superpowers/](docs/superpowers/) are historical; the running code and tests take precedence.
+
+
+## Manage playlists without editing JavaScript
+
+Open the playlist selector, then choose **Manage playlists...**. Paste a YouTube
+playlist URL, a video URL, a comma-separated list of video IDs, or an inline URL
+such as `https://www.youtube.com/embed/FIRST_ID?playlist=SECOND_ID,THIRD_ID`.
+Use one `ID | Title` per line to save titles for offline display. **Load once**
+keeps a playlist in memory until the page reloads. **Save & load** keeps it in
+this browser's local storage if available. Export JSON or CSV and import it on
+another browser or origin. A plain CSV with `video_id,title` also works.
+A remote playlist link alone does not supply offline titles; import the tracks
+and their titles for that. Playing videos requires an internet connection and
+videos that allow embedding.
+
+Open `index.html` as a local file to manage playlists and see saved titles.
+For embedded playback use an ordinary HTTP(S) page, for example GitHub Pages or
+any static site. Your site does not need to share YouTube's domain. YouTube
+requires a referrer or equivalent client identification (embed error 153);
+a browser `file://` page is not a reliable playback source. Do not disable the
+referrer for the embed. Localhost is optional if the files are hosted elsewhere.

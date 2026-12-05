@@ -1,0 +1,4 @@
+TOOLSKIN V2 — Webdeck Player theme
+Built on the Toolskin Design System (toolskin.css + runtime).
+Auto-applies component classes via toolskin-bridge.js.
+Accent: neon green on dark chrome. Font Awesome transport icons.

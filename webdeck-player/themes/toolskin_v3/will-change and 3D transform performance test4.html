@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="Compositor policy benchmark: compare will-change and translate3d strategies under identical requestAnimationFrame workloads.">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <title>Real-world compositing matrix</title>
+      <style>
+        /* =====================================================================
+           0 · REGISTRATION — makes --ts-this-bg a real, animatable color
+           ===================================================================== */
+        @property --ts-this-bg {
+          syntax: "<color>";
+          inherits: true;
+          initial-value: #111214; /* mirrors --ts-bg-0 */
+        }
+
+        @layer ts.config, ts.system, ts.surface, ts.base, ts.components;
+
+        /* =====================================================================
+           1 · CONFIG — the only knobs
+           ===================================================================== */
+        @layer ts.config {
+          :root {
+            color-scheme: dark;
+
+            /* color engine */
+            --ts-accent-h: 18;
+            --ts-accent-s: 100%;
+            --ts-accent-l: 52%;
+
+            /* type */
+            --ts-fs-base: 12px;
+            --ts-font-scale: 1;
+            --ts-lh: 1.35;
+
+            /* space · radius · control size */
+            --ts-sp-base: 4px;
+            --ts-sp-density: 1;
+            --ts-sp-rhythm: 1;
+            --ts-sp-ratio: 1.25;
+            --ts-radius-base: 6px;
+            --ts-radius-scale: 1;
+            --ts-btn-base: 42;
+            --ts-btn-scale: 1;
+
+            /* test cards */
+            --ts-card-base: 120px;
+            --ts-card-span-x: 4;
+            --ts-card-span-y: 2;
+
+            /* motion */
+            --ts-dur-fast: 140ms;
+            --ts-dur-base: 220ms;
+            --ts-ease-out: cubic-bezier(.22, .8, .3, 1);
+            --ts-disabled-alpha: .55;
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            :root { --ts-dur-fast: 0ms; --ts-dur-base: 0ms; }
+          }
+        }
+
+        /* =====================================================================
+           2 · SYSTEM — primitives + this-bg-independent tokens (resolved once)
+           ===================================================================== */
+        @layer ts.system {
+          :root {
+            /* Tier 1 · primitives — neutral surface stack */
+            --ts-accent: hsl(var(--ts-accent-h), var(--ts-accent-s), var(--ts-accent-l));
+            --ts-accent-dim: color-mix(in srgb, var(--ts-accent), transparent 82%);
+            --ts-success: hsl(142, 76%, 36%);
+            --ts-bg-body: #0c0d0f;
+            --ts-bg-0: #111214;
+            --ts-bg-1: #17181b;
+            --ts-bg-2: #1f2024;
+            --ts-text-primary: #e8e9ea;
+            --ts-text-secondary: #9ea0a5;
+            --ts-font-display: "Space Grotesk", system-ui, sans-serif;
+            --ts-font-body: "Space Grotesk", system-ui, sans-serif;
+            --ts-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+            /* icons — mask shapes; color comes from currentColor */
+            --ts-select-chevron-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='currentcolor' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            --ts-icon-svg-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.8 2.8L10 3' stroke='black' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            --ts-icon-svg-xmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' aria-hidden='true'%3E%3Cpath d='M5 5l14 14M19 5 5 19' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+
+            /* type scale */
+            --ts-fs: calc(var(--ts-fs-base) * var(--ts-font-scale));
+            --ts-fs-2xs: calc(var(--ts-fs) * 0.79);
+            --ts-fs-xs: calc(var(--ts-fs) * 0.889);
+            --ts-fs-md: var(--ts-fs);
+            --ts-fs-lg: calc(var(--ts-fs) * 1.1);
+            --ts-fs-2xl: calc(var(--ts-fs) * 1.602);
+            --ts-fs-3xl: calc(var(--ts-fs) * 1.802);
+            --ts-fs-4xl: calc(var(--ts-fs) * 2.027);
+            --ts-fs-h3: clamp(var(--ts-fs-2xl), 2.5vw, var(--ts-fs-3xl));
+            --ts-label-ls: 0.08em;
+
+            /* spacing scale */
+            --ts-sp: var(--ts-sp-base);
+            --ts-sp-unit: calc(var(--ts-sp-base) * var(--ts-sp-density));
+            --ts-sp-0: 0px;
+            --ts-sp-px: 1px;
+            --ts-sp-1: var(--ts-sp-unit);
+            --ts-sp-2: calc(var(--ts-sp-unit) * 2);
+            --ts-sp-3: calc(var(--ts-sp-unit) * 3);
+            --ts-sp-4: calc(var(--ts-sp-unit) * 4);
+            --ts-sp-5: calc(var(--ts-sp-unit) * 5);
+            --ts-sp-6: calc(var(--ts-sp-unit) * 6);
+            --ts-sp-7: calc(var(--ts-sp-unit) * 7);
+            --ts-sp-8: calc(var(--ts-sp-unit) * 8);
+            --ts-sp-9: calc(var(--ts-sp-unit) * 9);
+            --ts-sp-10: calc(var(--ts-sp-unit) * 12 * var(--ts-sp-rhythm));
+            --ts-sp-11: calc(var(--ts-sp-10) * var(--ts-sp-ratio));
+            --ts-sp-12: calc(var(--ts-sp-11) * var(--ts-sp-ratio));
+            --ts-sp-13: calc(var(--ts-sp-12) * var(--ts-sp-ratio));
+            --ts-sp-14: calc(var(--ts-sp-13) * var(--ts-sp-ratio));
+            --ts-sp-15: calc(var(--ts-sp-14) * var(--ts-sp-ratio));
+            --ts-sp-16: calc(var(--ts-sp-15) * var(--ts-sp-ratio));
+            --ts-pd-nest-reduction: 2px;
+
+            /* radius scale */
+            --ts-radius: calc(var(--ts-radius-base) * var(--ts-radius-scale));
+            --ts-radius-2xs: calc(var(--ts-radius) * 0.3);
+            --ts-radius-xs: calc(var(--ts-radius) * 0.6);
+            --ts-radius-sm: calc(var(--ts-radius) * 0.87);
+            --ts-radius-md: var(--ts-radius);
+            --ts-radius-lg: calc(var(--ts-radius) * 1.15);
+            --ts-radius-xl: calc(var(--ts-radius) * 2);
+            --ts-radius-2xl: calc(var(--ts-radius) * 1.5);
+            --ts-radius-full: 9999px;
+            --ts-radius-nest-reduction: 2px;
+
+            /* derivative sizing */
+            --ts-btn-h-ratio: 1;
+            --ts-btn-pad-x-ratio: 0.45;
+            --ts-btn-pad-y-ratio: 0.3;
+            --ts-btn-size: calc(var(--ts-btn-base) * var(--ts-btn-scale));
+            --ts-btn-h: calc(var(--ts-btn-size) * var(--ts-btn-h-ratio) * 1px);
+            --ts-btn-pad-x: calc(var(--ts-btn-h) * var(--ts-btn-pad-x-ratio));
+            --ts-btn-pad-y: calc(var(--ts-btn-pad-x) * var(--ts-btn-pad-y-ratio));
+            --ts-btn-gap: calc(var(--ts-btn-pad-y) * var(--ts-btn-pad-x-ratio));
+            --ts-btn-fs-ratio: 0.28;
+            --ts-btn-fs: calc(var(--ts-btn-h) * var(--ts-btn-fs-ratio));
+            --ts-btn-fw: 500;
+            --ts-btn-ls: 0.05em;
+            --ts-btn-radius: var(--ts-radius-xs);
+            --ts-btn-dur: var(--ts-dur-base);
+            --ts-btn-base-transition: background var(--ts-dur-fast) var(--ts-ease-out), border-color var(--ts-dur-fast) var(--ts-ease-out), color var(--ts-dur-fast) var(--ts-ease-out), box-shadow var(--ts-dur-fast) var(--ts-ease-out);
+
+            --ts-input-size: var(--ts-btn-h);
+            --ts-input-h-ratio: 1;
+            --ts-input-h: calc(var(--ts-input-size) * var(--ts-input-h-ratio));
+            --ts-input-fs-ratio: 0.32;
+            --ts-input-fs: calc(var(--ts-input-h) * var(--ts-input-fs-ratio));
+            --ts-input-icon-ratio: 1;
+            --ts-input-icon-size: calc(var(--ts-input-fs) * var(--ts-input-icon-ratio));
+            --ts-input-pad-x-ratio: 0.345;
+            --ts-input-pad-x: calc(var(--ts-input-h) * var(--ts-input-pad-x-ratio));
+            --ts-input-gap-ratio: 0.75;
+            --ts-input-gap: calc(var(--ts-input-pad-x) * var(--ts-input-gap-ratio));
+            --ts-input-radius: var(--ts-btn-radius);
+            --ts-input-transition: var(--ts-btn-base-transition);
+
+            --ts-select-fs-ratio: 1;
+            --ts-select-fs: calc(var(--ts-input-fs) * var(--ts-select-fs-ratio));
+            --ts-select-option-h-ratio: .95;
+            --ts-select-option-h: calc(var(--ts-input-h) * var(--ts-select-option-h-ratio));
+            --ts-select-pad: 0 var(--ts-input-pad-x) 0 var(--ts-input-pad-x);
+
+            /* container rhythm */
+            --ts-box-pad: calc(var(--ts-input-h) * .42);
+            --ts-box-gap: calc(var(--ts-input-h) * .33);
+            --ts-box-gap-xs: calc(var(--ts-box-gap) * .3);
+            --ts-box-gap-sm: calc(var(--ts-box-gap) * .5);
+            --ts-box-gap-md: calc(var(--ts-box-gap) * .65);
+            --ts-box-radius: var(--ts-radius-xl);
+            --ts-box-radius-inner: calc(var(--ts-box-radius) - var(--ts-radius-nest-reduction));
+            --ts-field-min: calc(var(--ts-input-h) * 3.5);
+            --ts-backdrop-blur: blur(calc(var(--ts-sp-1) * 1.25));
+
+            /* Tier 2 · system — contrast-bearing values unchanged */
+            --ts-mix-perc: 18%;
+            --ts-mix-perc-hover: 25%;
+            --ts-mix-perc-active: 50%;
+            --ts-on-surface-threshold: 0.75;
+            --ts-this-bg-grad-angle: 42deg;
+            --ts-this-bg-grad-bright-pct: 6%;
+            --ts-this-bg-grad-dark-pct: 20%;
+            --ts-accent-bright: color-mix(in srgb, var(--ts-accent), #ffffff 8%);
+            --ts-accent-dark: color-mix(in srgb, var(--ts-accent), #000000 10%);
+            --ts-text-accent: color-mix(in srgb, var(--ts-accent), var(--ts-text-primary) 20%);
+            --ts-text-primary-dim-2: color-mix(in srgb, var(--ts-text-primary), transparent 40%);
+            --ts-this-bg-focus-outline: var(--ts-accent);
+            --ts-this-bg-focus: color-mix(in srgb, var(--ts-this-bg-focus-outline), transparent 85%);
+            --ts-input-color: color-mix(in srgb, var(--ts-text-primary), transparent 52%);
+            --ts-input-color-focus: var(--ts-text-primary);
+
+            /* Toolskin section glow, placed away from body text */
+            --ts-page-glow: radial-gradient(ellipse 60% 45% at 100% 0%, var(--ts-accent-dim), transparent 70%);
+
+            --ts-this-bg: var(--ts-bg-body);
+          }
+        }
+
+        /* =====================================================================
+           3 · SURFACE ROOTS — only elements that SET --ts-this-bg re-derive
+           ===================================================================== */
+        @layer ts.surface {
+          :where(:root, #setup, #setup > details, #status, #stage-shell, #stage, button, option:checked) {
+            --ts-this-bg-dim: color-mix(in srgb, var(--ts-this-bg), transparent 12%);
+            --ts-this-bg-dim-2: color-mix(in srgb, var(--ts-this-bg), transparent 25%);
+            --ts-this-bg-bright: color-mix(in srgb, var(--ts-this-bg), #ffffff var(--ts-this-bg-grad-bright-pct));
+            --ts-this-bg-bright-1: color-mix(in srgb, var(--ts-this-bg), #ffffff 4%);
+            --ts-this-bg-dark: color-mix(in srgb, var(--ts-this-bg), #000000 var(--ts-this-bg-grad-dark-pct));
+            --ts-this-bg-dark-2: color-mix(in srgb, var(--ts-this-bg), #000000 50%);
+            --ts-this-bg-grad-1: linear-gradient(var(--ts-this-bg-grad-angle), var(--ts-this-bg-bright), var(--ts-this-bg-dark), var(--ts-this-bg));
+            --ts-this-bg-border: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) var(--ts-mix-perc));
+            --ts-this-bg-border-hover: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) calc(var(--ts-mix-perc-hover) * 1.5));
+            --ts-this-bg-border-active: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent) var(--ts-mix-perc-active));
+            --ts-this-bg-border-focus: color-mix(in srgb, var(--ts-this-bg-dim), var(--ts-accent) var(--ts-mix-perc-active));
+            --ts-this-bg-hover: color-mix(in srgb, var(--ts-this-bg) var(--ts-mix-perc-hover), var(--ts-text-primary) calc(var(--ts-mix-perc-hover) * .25));
+            --ts-on-surface: oklch(from var(--ts-this-bg) clamp(0.05, (var(--ts-on-surface-threshold) - l) * 999, 0.95) 0 0);
+          }
+        }
+
+        /* =====================================================================
+           4 · BASE
+           ===================================================================== */
+        @layer ts.base {
+          *, ::before, ::after { box-sizing: border-box; }
+
+          :root {
+            font: var(--ts-fs-lg)/var(--ts-lh) var(--ts-font-body);
+            color: var(--ts-text-primary);
+            background: var(--ts-page-glow), var(--ts-this-bg);
+            accent-color: var(--ts-accent);
+          }
+
+          body { margin: 0; padding: var(--ts-box-pad); }
+
+          :focus-visible {
+            outline: calc(var(--ts-sp-px) * 2) solid var(--ts-this-bg-focus-outline);
+            outline-offset: calc(var(--ts-sp-px) * 2);
+          }
+
+          header {
+            display: grid;
+            gap: var(--ts-box-gap-md);
+            padding: var(--ts-box-pad) var(--ts-box-pad) var(--ts-box-gap);
+
+            & h1 { margin: 0; font-family: var(--ts-font-display); font-size: var(--ts-fs-h3); color: var(--ts-text-accent); }
+            & p { margin: 0; max-width: 80ch; color: var(--ts-text-secondary); }
+          }
+
+          main { display: grid; gap: var(--ts-box-gap); }
+
+          label {
+            display: grid;
+            gap: var(--ts-box-gap-xs);
+            font-size: var(--ts-fs-md);
+            color: var(--ts-text-secondary);
+          }
+
+          /* results — micro-label headers + mono values */
+          table {
+            inline-size: 100%;
+            border-collapse: collapse;
+            font-variant-numeric: tabular-nums;
+
+            & :is(th, td) {
+              padding: var(--ts-box-gap-sm);
+              border-block-end: var(--ts-sp-px) solid var(--ts-this-bg-border);
+              text-align: end;
+              white-space: nowrap;
+              &:first-child { text-align: start; }
+            }
+            & th {
+              font-size: var(--ts-fs-xs);
+              font-weight: 600;
+              letter-spacing: var(--ts-label-ls);
+              text-transform: uppercase;
+              color: var(--ts-text-secondary);
+            }
+            & td { font-family: var(--ts-font-mono); font-size: var(--ts-fs-md); }
+          }
+        }
+
+        /* =====================================================================
+           5 · COMPONENTS
+           ===================================================================== */
+        @layer ts.components {
+
+          /* ── Setup panel ── */
+          #setup {
+            --ts-this-bg: var(--ts-bg-1);
+            display: grid;
+            gap: var(--ts-box-gap);
+            padding: var(--ts-box-pad);
+            background: var(--ts-this-bg-grad-1);
+            border: var(--ts-sp-px) solid var(--ts-this-bg-border);
+            border-radius: var(--ts-box-radius);
+            box-shadow: inset 0 var(--ts-sp-px) 0 var(--ts-this-bg-border-hover);
+
+            /* primary row: Elements · Scene · Mechanism · Run */
+            & > div {
+              display: grid;
+              grid-template-columns:
+                minmax(calc(var(--ts-field-min) * .8), .6fr)
+                minmax(var(--ts-field-min), 1fr)
+                minmax(var(--ts-field-min), 1.2fr)
+                minmax(calc(var(--ts-field-min) * .9), .7fr);
+              align-items: end;
+              gap: var(--ts-box-gap);
+
+              & label { font-size: var(--ts-fs-lg); font-weight: 700; color: var(--ts-text-primary); }
+
+              @media (width < 60rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+              @media (width < 32rem) { grid-template-columns: 1fr; }
+            }
+
+            /* secondary settings — recessed well, micro-label tier */
+            & > details {
+              --ts-this-bg: var(--ts-bg-0);
+              background: var(--ts-this-bg);
+              border: var(--ts-sp-px) solid var(--ts-this-bg-border);
+              border-radius: var(--ts-box-radius-inner);
+
+              & > summary {
+                padding: var(--ts-box-gap-md) var(--ts-input-pad-x);
+                font-size: var(--ts-fs-md);
+                color: var(--ts-text-secondary);
+                cursor: pointer;
+                user-select: none;
+                transition: var(--ts-input-transition);
+                &:hover { color: var(--ts-text-primary); }
+              }
+              & > div {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(var(--ts-field-min), 1fr));
+                gap: var(--ts-box-gap-md);
+                padding: 0 var(--ts-input-pad-x) var(--ts-input-pad-x);
+
+                & label {
+                  font-size: var(--ts-fs-xs);
+                  font-weight: 600;
+                  letter-spacing: var(--ts-label-ls);
+                  text-transform: uppercase;
+                }
+              }
+            }
+          }
+
+          /* ── Fields ── */
+          select, input {
+            --ts-input-bg: var(--ts-this-bg-dim-2);
+            --ts-input-bg-hover: var(--ts-this-bg-hover);
+            --ts-input-bg-focus: var(--ts-this-bg-focus);
+            --ts-input-border: var(--ts-this-bg-border);
+            --ts-input-border-hover: var(--ts-this-bg-border-hover);
+            --ts-input-border-focus: var(--ts-this-bg-border-focus);
+            --ts-input-border-active: var(--ts-input-border-focus);
+
+            min-block-size: var(--ts-input-h);
+            min-inline-size: 0;
+            padding: var(--ts-select-pad);
+            font: var(--ts-btn-fw) var(--ts-input-fs) var(--ts-font-body);
+            letter-spacing: normal;
+            text-transform: none;
+            color: var(--ts-input-color);
+            background: var(--ts-input-bg);
+            border: var(--ts-sp-px) solid var(--ts-input-border);
+            border-radius: var(--ts-input-radius);
+            transition: var(--ts-input-transition);
+
+            &:hover {
+              --ts-input-bg: var(--ts-input-bg-hover);
+              --ts-input-border: var(--ts-input-border-hover);
+            }
+            &:is(:focus-visible, :open) {
+              --ts-input-bg: var(--ts-input-bg-hover);
+              --ts-input-border: var(--ts-input-border-active);
+              --ts-input-color: var(--ts-input-color-focus);
+            }
+          }
+
+          input { cursor: text; }
+
+          /* ── Customizable select ── */
+          select {
+            --ts-select-dropdown-bg: var(--ts-this-bg-dark-2);
+            --ts-select-dropdown-bg-dim: color-mix(in srgb, var(--ts-select-dropdown-bg), transparent 28%);
+
+            appearance: base-select;
+            display: flex;
+            align-items: center;
+            gap: var(--ts-input-gap);
+            cursor: pointer;
+
+            &::picker-icon {
+              --ts-this-icon-svg: var(--ts-select-chevron-svg);
+              content: "";
+              inline-size: var(--ts-input-icon-size);
+              block-size: var(--ts-input-icon-size);
+              background-color: currentColor;
+              mask: var(--ts-this-icon-svg) center / contain no-repeat;
+              rotate: -90deg;
+              transition: rotate var(--ts-dur-base) var(--ts-ease-out);
+            }
+            &:open::picker-icon { rotate: 0deg; color: var(--ts-text-accent); }
+
+            &::picker(select) {
+              appearance: base-select;
+              margin-block: var(--ts-box-gap-xs);
+              padding: 0;
+              font-size: var(--ts-select-fs);
+              background: var(--ts-select-dropdown-bg-dim);
+              backdrop-filter: var(--ts-backdrop-blur);
+              border: var(--ts-input-border-w, var(--ts-sp-px)) solid var(--ts-this-bg-border);
+              border-radius: var(--ts-input-radius);
+              scrollbar-width: thin;
+              scrollbar-color: var(--ts-this-bg-border) transparent;
+            }
+
+            & option {
+              --ts-option-bg: transparent;
+              --ts-option-bg-focus: var(--ts-input-bg-focus);
+
+              display: flex;
+              align-items: center;
+              min-block-size: var(--ts-select-option-h);
+              padding-inline: var(--ts-input-pad-x);
+              color: var(--ts-input-color);
+              background: var(--ts-option-bg);
+              transition: var(--ts-input-transition);
+              cursor: pointer;
+
+              & + option { border-block-start: var(--ts-sp-px) solid var(--ts-this-bg-border); }
+
+              &::checkmark {
+                --ts-this-icon-svg: var(--ts-icon-svg-check);
+                content: "";
+                inline-size: var(--ts-input-icon-size);
+                block-size: var(--ts-input-icon-size);
+                margin-inline-end: var(--ts-input-gap);
+                background-color: currentColor;
+                mask: var(--ts-this-icon-svg) center / contain no-repeat;
+              }
+              &:not(:checked)::checkmark {
+                --ts-this-icon-svg: var(--ts-icon-svg-xmark);
+                /* visibility: visible;  ← uncomment to show the x on unselected options */
+              }
+
+              &:is(:hover, :focus-visible) {
+                --ts-option-bg: var(--ts-option-bg-focus);
+                color: var(--ts-text-accent);
+              }
+              &:checked {
+                --ts-this-bg: var(--ts-accent);
+                --ts-option-bg: var(--ts-this-bg-dark-2);
+                --ts-option-bg-hover: var(--ts-this-bg-dark);
+                color: var(--ts-on-surface);
+              }
+              &:checked:hover { --ts-option-bg: var(--ts-option-bg-hover); }
+            }
+          }
+
+          /* ── Button ── */
+          button {
+            --ts-this-bg: var(--ts-accent);
+            --ts-btn-bg: var(--ts-this-bg);
+            --ts-btn-border: var(--ts-this-bg-border);
+            --ts-btn-border-hover: var(--ts-this-bg-border-hover);
+            --ts-btn-border-active: var(--ts-this-bg-border-active);
+            --ts-btn-color: var(--ts-on-surface);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--ts-btn-gap);
+            block-size: var(--ts-btn-h);
+            min-inline-size: var(--ts-btn-h);
+            padding: var(--ts-btn-pad-y) var(--ts-btn-pad-x);
+            font: var(--ts-btn-fw) var(--ts-btn-fs) var(--ts-font-display);
+            letter-spacing: var(--ts-btn-ls);
+            text-transform: uppercase;
+            color: var(--ts-btn-color);
+            background: var(--ts-btn-bg);
+            border: var(--ts-sp-px) solid var(--ts-btn-border);
+            border-radius: var(--ts-btn-radius);
+            cursor: pointer;
+            transition: var(--ts-btn-base-transition), --ts-this-bg var(--ts-btn-dur) var(--ts-ease-out);
+
+            &:hover    { --ts-this-bg: var(--ts-accent-bright); --ts-btn-border: var(--ts-btn-border-hover); }
+            &:active   { --ts-this-bg: var(--ts-accent-dark);   --ts-btn-border: var(--ts-btn-border-active); }
+            &:disabled { cursor: wait; opacity: var(--ts-disabled-alpha); }
+          }
+
+          /* ── Results ── */
+          #results-panel {
+            display: grid;
+            gap: var(--ts-box-gap-sm);
+            padding-inline: var(--ts-box-pad);
+
+            & > h2 {
+              margin: 0;
+              font-size: var(--ts-fs-xs);
+              font-weight: 600;
+              letter-spacing: var(--ts-label-ls);
+              text-transform: uppercase;
+              color: var(--ts-text-secondary);
+            }
+
+            /* keyboard-scrollable region: the table scrolls, not the page (1.4.10) */
+            & > div { overflow-x: auto; }
+
+            /* empty state — the engine's tbody.replaceChildren() removes it on first run */
+            & td[colspan] {
+              text-align: start;
+              white-space: normal;
+              font-family: var(--ts-font-body);
+              color: var(--ts-text-secondary);
+            }
+
+            & > details {
+              & > summary {
+                inline-size: fit-content;
+                font-size: var(--ts-fs-md);
+                color: var(--ts-text-secondary);
+                cursor: pointer;
+                transition: var(--ts-input-transition);
+                &:hover { 
+                  color: var(--ts-text-primary); 
+                }
+              }
+              & > p {
+                margin: var(--ts-box-gap-sm) 0 0;
+                max-width: unset;
+                font-size: var(--ts-fs-md);
+                color: var(--ts-text-secondary);
+              }
+            }
+          }
+
+          /* ── Stage panel: status strip docked on the stage shell ── */
+          #stage-panel { display: grid; }
+
+          #status {
+            --ts-this-bg: var(--ts-bg-0);
+            --ts-status-dot: var(--ts-success);
+            --ts-status-dot-size: calc(var(--ts-sp-1) * 2);
+            --ts-status-dot-ring: calc(var(--ts-sp-1) * .75);
+
+            display: flex;
+            align-items: center;
+            gap: var(--ts-box-gap-sm);
+            min-block-size: calc(var(--ts-input-h) * .85);
+            padding-inline: var(--ts-input-pad-x);
+            font-family: var(--ts-font-mono);
+            font-size: var(--ts-fs-md);
+            color: var(--ts-text-secondary);
+            background: var(--ts-this-bg);
+            border: var(--ts-sp-px) solid var(--ts-this-bg-border);
+            border-block-end: 0;
+            border-start-start-radius: var(--ts-box-radius-inner);
+            border-start-end-radius: var(--ts-box-radius-inner);
+
+            /* static on purpose: nothing animates while a run is being measured */
+            &::before {
+              content: "";
+              flex: none;
+              inline-size: var(--ts-status-dot-size);
+              block-size: var(--ts-status-dot-size);
+              border-radius: var(--ts-radius-full);
+              background: var(--ts-status-dot);
+              box-shadow: 0 0 0 var(--ts-status-dot-ring) color-mix(in srgb, var(--ts-status-dot), transparent 75%);
+            }
+          }
+          /* running = the engine disables #run */
+          #setup:has(#run:disabled) ~ #stage-panel > #status { --ts-status-dot: var(--ts-accent); }
+
+          /* =================================================================
+             STAGE — UI layer only. The engine writes transform/opacity (measured)
+             and left/top (ignored: grid items aren't positioned).
+             ================================================================= */
+          #stage-shell {
+            --ts-this-bg: var(--ts-bg-0);
+            container: stage / inline-size;
+            overflow: auto;
+            border: var(--ts-sp-px) solid var(--ts-this-bg-border);
+            border-radius: 0 0 var(--ts-box-radius-inner) var(--ts-box-radius-inner);
+            background:
+              radial-gradient(circle, var(--ts-this-bg-border) var(--ts-sp-px), transparent calc(var(--ts-sp-px) * 1.5))
+                0 0 / var(--ts-sp-6) var(--ts-sp-6),
+              var(--ts-this-bg);
+          }
+
+          /* #stage re-anchors this-bg to the card surface: its derivatives ARE the card tokens */
+          #stage {
+            --ts-this-bg: var(--ts-bg-2);
+
+            /* geometry — all from --ts-card-base */
+            --ts-card-size: var(--ts-card-base);
+            --ts-card-pad: calc(var(--ts-card-size) * .1);
+            --ts-card-gap: var(--ts-card-pad);
+            --ts-card-bar-w: calc(var(--ts-card-pad) * .25);
+            --ts-card-svg: calc(var(--ts-card-size) * .9);
+            --ts-card-dot-cell: calc(var(--ts-card-size) * .28);
+            --ts-card-radius: var(--ts-radius-xl);
+            --ts-stage-pad: calc(var(--ts-card-size) * .4);
+            --ts-skeleton-step: 20%;
+
+            /* skin */
+            --ts-card-bg: linear-gradient(160deg, var(--ts-this-bg-bright), var(--ts-this-bg) 40%, var(--ts-this-bg-dark));
+            --ts-card-border: var(--ts-this-bg-border);
+            --ts-card-edge: var(--ts-this-bg-border-hover);
+            --ts-card-border-featured: color-mix(in srgb, var(--ts-this-bg-border), var(--ts-accent) 35%);
+            --ts-card-glow: radial-gradient(circle at 85% 0%, var(--ts-accent-dim), transparent 55%);
+            --ts-card-bar: linear-gradient(var(--ts-accent-bright), var(--ts-accent-dark));
+            --ts-card-ink: var(--ts-text-primary);
+            --ts-card-ink-dim: var(--ts-text-secondary);
+            --ts-card-rule: var(--ts-this-bg-border-hover);
+            --ts-card-dot: var(--ts-accent);
+
+            display: grid;
+            grid-template-columns: repeat(auto-fill, var(--ts-card-size));
+            grid-auto-rows: var(--ts-card-size);
+            grid-auto-flow: row dense;
+            gap: var(--ts-card-gap);
+            justify-content: center;
+            align-content: start;
+            padding: var(--ts-stage-pad);
+            background: none;
+            overflow: hidden;
+            contain: layout paint style;
+
+            /* neutralize the engine's inline 1400×900 without !important */
+            max-inline-size: 100%;
+            min-block-size: max-content;
+            max-block-size: max-content;
+          }
+
+          /* stress-dot scene: dots are the only childless targets */
+          #stage:has(> :empty) {
+            grid-template-columns: repeat(auto-fill, var(--ts-card-dot-cell));
+            grid-auto-rows: var(--ts-card-dot-cell);
+            gap: 0;
+          }
+          #stage > :empty {
+            place-self: center;
+            /* the file's only !important: the engine paints dots inline;
+               this is the sole way to retheme them without touching the JS */
+            background: var(--ts-card-dot) !important;
+          }
+
+          /* ── Card base — :where() keeps it below the variants ── */
+          #stage > :where(:not(:empty)) {
+            display: grid;
+            overflow: hidden;
+            padding: var(--ts-card-pad);
+            color: var(--ts-card-ink);
+            background: var(--ts-card-bg);
+            border: var(--ts-sp-px) solid var(--ts-card-border);
+            border-radius: var(--ts-card-radius);
+            box-shadow: inset 0 var(--ts-sp-px) 0 var(--ts-card-edge);
+
+            & > div {
+              display: grid;
+              gap: calc(var(--ts-card-pad) * .4);
+              align-self: end;
+              & > i { block-size: var(--ts-sp-px); background: var(--ts-card-rule); }
+              & > i:nth-child(2) { inline-size: calc(100% - var(--ts-skeleton-step)); }
+              & > i:nth-child(3) { inline-size: calc(100% - var(--ts-skeleton-step) * 2); }
+            }
+          }
+
+          /* ── Small card · accent-bar variant ── */
+          #stage > :has(> b) {
+            grid-template-columns: var(--ts-card-bar-w) minmax(0, 1fr);
+            grid-template-rows: auto auto 1fr;
+            column-gap: calc(var(--ts-card-pad) * .75);
+            padding-inline-start: calc(var(--ts-card-pad) * .75);
+            font-size: var(--ts-fs-xs);
+
+            &::before {
+              content: "";
+              grid-area: 1 / 1 / -1 / 2;
+              border-radius: var(--ts-radius-full);
+              background: var(--ts-card-bar);
+            }
+            & > * { grid-column: 2; min-inline-size: 0; }
+            & > b { font-size: var(--ts-fs-md); font-weight: 600; }
+            & > span { margin-block-start: calc(var(--ts-card-pad) * .25); color: var(--ts-card-ink-dim); }
+          }
+
+          /* ── Panel · featured-lite variant ── */
+          #stage > :has(> h2) {
+            grid-column: span var(--ts-card-span-x);
+            grid-row: span var(--ts-card-span-y);
+            grid-template-columns: minmax(0, 1fr) var(--ts-card-svg);
+            grid-template-rows: auto auto 1fr;
+            column-gap: var(--ts-card-pad);
+            padding: calc(var(--ts-card-pad) * 1.75);
+            background: var(--ts-card-glow), var(--ts-card-bg);
+            border-color: var(--ts-card-border-featured);
+
+            & > :not(svg) { grid-column: 1; }
+            & > h2 { margin: 0; font-family: var(--ts-font-display); font-size: var(--ts-fs-2xl); font-weight: 600; }
+            & > p { margin: calc(var(--ts-card-pad) * .5) 0 0; font-size: var(--ts-fs-md); color: var(--ts-card-ink-dim); }
+            & > svg {
+              grid-area: 1 / 2 / -1 / 3;
+              align-self: end;
+              inline-size: var(--ts-card-svg);
+              block-size: var(--ts-card-svg);
+              & > * { stroke: var(--ts-card-ink-dim); }
+              & > path { stroke: var(--ts-text-accent); }
+            }
+          }
+
+          /* narrow stage: panel takes the full row (container queries can't read tokens) */
+          @container stage (width < 40rem) {
+            #stage > :has(> h2) { grid-column: 1 / -1; }
+          }
+        }
+
+
+        /*additional dev console user patches and fixes to integrate*/
+        :root :is(summary, details) {
+          --ts-accordion-h: var(--ts-btn-h);
+          /* Estado por defecto (Cerrado) */
+          --current_left_icon: var(--angle_icon);
+          --current_right_icon: var(--arrow_char);
+          --current_bg: var(--ts-this-bg-dark);
+          --current_bg-hover: color-mix(in srgb, var(--ts-this-bg), transparent 10%);
+          --current_bg-active: var(--ts-accent);
+          /* Definición de Tokens Base */
+          --arrow_char: "\f054";
+          --angle_icon: "\f07b";
+          --chevron_down: "\f078";
+          --arrow_icon-fs: var(--ts-fs-lg);
+          --current_border: color-mix(in srgb, var(--current_bg, var(--ts-this-bg)), var(--ts-on-surface) 15%);
+          --current_color: color-mix(in srgb, var(--ts-on-surface), transparent 55%);
+          --current_color-hover: color-mix(in srgb, var(--ts-on-surface), transparent 5%);
+          --ts-on-surface: oklch(from var(--current_bg, var(--ts-this-bg)) clamp(0.05, (var(--ts-on-surface-threshold) - l) * 999, 0.99) 0 0);
+          --current_color-active: var(--ts-on-surface);
+          --current_radius: calc(var(--ts-radius-md) * 1.25);
+          --ts-on-surface-threshold: 0.68;
+      }
+
+      details {
+          --ts-accordion-h: var(--ts-btn-h);
+          --ts-this-bg: var(--ts-bg-1);
+          background: var(--current_bg);
+          border-radius: var(--current_radius);
+          border: 1px solid var(--current_border);
+          display: flex;
+          flex-direction: column;
+          flex-wrap: nowrap;
+          font-size: var(--ts-btn-fs);
+          font-weight: 300;
+          line-height: 1;
+          gap: 0;
+          cursor: pointer;
+          padding: 0;
+          /* Padding movido al estado abierto para fluidez */
+          align-items: stretch;
+          justify-content: center;
+          flex: 1 1 100%;
+
+          &:not([open]) {
+              overflow: hidden;
+          }
+
+          /* 
+            * LOGICA DE INTERCAMBIO (TOKEN SWAP) PARA ESTADO ABIERTO 
+            * Al abrir, reasignamos las variables y todo el diseño se actualiza en cascada
+            */
+          &[open] {
+              --current_right_icon: var(--chevron_down);
+              cursor: initial;
+              box-shadow: none;
+              overflow: hidden;
+
+              & > summary:is(:first-of-type, : first-child) + p:is(:last-of-type, :last-child) {
+                  padding: 20px;
+                  margin: 0;
+                  line-height: 1.5;
+              }
+          }
+
+          & summary {
+              color: var(--current_color);
+              background: var(--current_bg);
+              cursor: pointer;
+              font-size: var(--ts-fs-md);
+              font-weight: 500;
+              text-transform: uppercase;
+              transition-delay: 0s, 0s, 0s;
+              transition-duration: 150ms;
+              transition-property: background-color, color, border-color;
+              list-style: none;
+              /* Layout del summary (texto e iconos) */
+              display: flex;
+              flex-direction: row;
+              flex-wrap: nowrap;
+              gap: 15px;
+              padding: 15px;
+              padding-left: calc(var(--ts-accordion-h) + 15px);
+              position: relative;
+              height: var(--ts-accordion-h);
+              max-height: var(--ts-accordion-h);
+              box-sizing: border-box;
+              flex: 1 1 100%;
+              align-items: center;
+              justify-content: space-between;
+              width: 100%;
+              border-bottom: 0px solid var(--current_border);
+              background: var(--current_bg);
+              --ts-this-bg: var(--ts-bg-1);
+              outline: none !important;
+
+              &::-webkit-details-marker {
+                  display: none;
+              }
+
+              /* Icono Izquierdo (Caja separadora) */
+              &::before {
+                  font-family: "Font Awesome 6 Free";
+                  content: var(--current_left_icon);
+                  font-size: var(--arrow_icon-fs);
+                  font-weight: 600 !important;
+                  align-content: center;
+                  align-items: center;
+                  border-right: 1px solid var(--current_border);
+                  display: flex;
+                  flex-direction: column;
+                  flex-wrap: nowrap;
+                  justify-content: center;
+                  left: 0;
+                  bottom: 0;
+                  margin: 0;
+                  position: absolute;
+                  top: 0;
+                  width: var(--ts-accordion-h);
+                  max-width: var(--ts-accordion-h);
+                  transition: all 150ms ease;
+              }
+
+              /* Icono Derecho (Chevron/Flecha) */
+              &::after {
+                  font-family: "Font Awesome 6 Free";
+                  font-weight: 900;
+                  content: var(--current_right_icon);
+                  flex: 1 1 auto;
+                  font-size: var(--ts-fs-base);
+                  opacity: 1;
+                  order: 2;
+                  text-align: right;
+              }
+          }
+
+          /* Efecto Hover Inteligente (Aplicable a abierto y cerrado) */
+          &:is([open]) summary:hover {
+              --current_bg: var(--current_bg-hover);
+              --current_color: var(--current_color-hover);
+          }
+
+          &:not([open]):hover summary {
+              background: var(--current_bg-hover);
+              --current_color: var(--current_color-hover);
+          }
+
+          /* Ajustes específicos del Summary cuando el Details está abierto */
+          &[open] summary {
+              --current_bg: var(--ts-accent);
+              border-bottom-width: 1px;
+              /* padding-top: calc(var(--ts-accordion-h) + 30px); */
+              --current_color: var(--ts-on-accent);
+
+              &::before {
+                  border-color: var(--current_border);
+                  font-weight: 400;
+                  color: var(--current_color-active);
+              }
+          }
+
+          /* =========================================
+            ESTILOS DE CONTENIDO INTERNO (H3, H4, Listas)
+            ========================================= */
+          & h3 {
+              display: flex;
+              flex-direction: row;
+              flex-wrap: nowrap;
+              align-items: center;
+              justify-content: flex-start;
+              font-weight: 500;
+              text-transform: uppercase;
+              position: relative;
+              gap: 8px;
+
+              & > span,
+              & > span > span {
+                  display: flex;
+                  flex-direction: row;
+                  flex-wrap: nowrap;
+                  align-items: center;
+                  font-size: var(--ts-fs-md);
+                  line-height: 1;
+              }
+
+              & .ts-icon-added {
+                  color: var(--ts-accent);
+                  margin: 0;
+              }
+          }
+
+          & h4 {
+              align-items: center;
+              background: transparent;
+              border: none;
+              border-bottom: 1px solid var(--current_border);
+              border-radius: 0;
+              font-size: var(--ts-fs-md);
+              font-weight: 500;
+              margin-top: 10px;
+              padding: 10px 0;
+              position: relative;
+              text-transform: uppercase;
+          }
+
+          & ol,
+          & ul {
+              align-content: stretch;
+              align-items: stretch;
+              display: flex;
+              flex-direction: column;
+              flex-wrap: wrap;
+              font-size: inherit;
+              gap: 3px;
+              line-height: 1.75em;
+              margin: 8px 0 6px 0;
+              padding-left: 0;
+
+              & li {
+                  position: relative;
+                  padding-left: 20px;
+
+                  &::marker,
+                  &::before {
+                      color: var(--ts-accent);
+                      filter: brightness(1.2);
+                      left: 0;
+                      position: absolute;
+                  }
+              }
+          }
+      }
+
+      #setup {
+          & > details {
+              & > div {
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(var(--ts-field-min), 1fr));
+                  gap: var(--ts-box-gap-md);
+                  padding: var(--ts-input-pad-x) var(--ts-input-pad-x);
+                  display: flex;
+                  flex-direction: row;
+                  flex-wrap: wrap;
+
+                  & label {
+                      font-size: var(--ts-fs-xs);
+                      font-weight: 600;
+                      letter-spacing: var(--ts-label-ls);
+                      text-transform: uppercase;
+                      flex: 1 1 auto;
+                  }
+              }
+          }
+      }
+
+      header {
+          & p {
+              margin: 0;
+              max-width: unset!important;
+              color: var(--ts-text-secondary);
+          }
+      }
+
+      #setup {
+          --ts-this-bg: var(--ts-bg-0);
+          display: grid;
+          gap: var(--ts-box-gap);
+          padding: var(--ts-box-pad);
+          background: var(--ts-this-bg-dim-2);
+          border: var(--ts-sp-px) solid var(--ts-this-bg-border);
+          border-radius: var(--ts-box-radius);
+          box-shadow: none;
+          --ts-this-bg-grad: linear-gradient(var(--ts-this-bg-grad-angle), var(--ts-this-bg), var(--ts-this-bg-bright), var(--ts-this-bg-dark), var(--ts-this-bg));
+          --ts-this-bg-grad-bright-pct: 2%;
+          --ts-this-bg-grad-dark-pct: 13%;
+      }
+
+      :root {
+          --ts-card-radius: var(--ts-radius-md);
+          --ts-box-pad: calc(var(--ts-input-h) * .6);
+      }
+
+      select {
+          & option {
+              &:not(:checked)::checkmark {
+                  --ts-this-icon-svg: var(--ts-icon-svg-xmark);
+                  visibility: visible;
+              }
+          }
+      }
+
+      #stage {
+          --ts-this-bg: var(--ts-bg-1);
+          --ts-card-size: var(--ts-card-base);
+          --ts-card-pad: calc(var(--ts-card-size) * .1);
+          --ts-card-gap: calc(var(--ts-card-pad) * .5);
+          --ts-card-bar-w: calc(var(--ts-card-pad) * .25);
+          --ts-card-svg: calc(var(--ts-card-size) * .9);
+          --ts-card-dot-cell: calc(var(--ts-card-size) * .18);
+          --ts-card-radius: var(--ts-radius-md);
+          --ts-stage-pad: calc(var(--ts-card-size) * .5);
+          --ts-skeleton-step: 20%;
+          --ts-card-bg: linear-gradient(180deg, var(--ts-this-bg-bright), var(--ts-this-bg), var(--ts-this-bg-dark));
+          --ts-card-border: var(--ts-this-bg-border);
+          --ts-card-edge: var(--ts-this-bg-border-hover);
+          --ts-card-border-featured: color-mix(in srgb, var(--ts-this-bg-border), var(--ts-accent) 35%);
+          --ts-card-glow: radial-gradient(circle at 85% 0%, var(--ts-accent-dim), transparent 55%);
+          --ts-card-bar: linear-gradient(var(--ts-accent-bright), var(--ts-accent-dark));
+          --ts-card-ink: var(--ts-text-primary);
+          --ts-card-ink-dim: var(--ts-text-secondary);
+          --ts-card-rule: var(--ts-this-bg-border-hover);
+          --ts-card-dot: var(--ts-accent);
+          display: grid;
+          grid-template-columns: repeat(auto-fill, var(--ts-card-size));
+          grid-auto-rows: var(--ts-card-size);
+          grid-auto-flow: row dense;
+          gap: var(--ts-card-gap);
+          justify-content: center;
+          align-content: start;
+          padding: var(--ts-stage-pad);
+          background: none;
+          overflow: hidden;
+          contain: layout paint style;
+          max-inline-size: 100%;
+          min-block-size: max-content;
+          max-block-size: max-content;
+      }
+
+      #stage > :has(> b) {
+          grid-template-columns: var(--ts-card-bar-w) minmax(0, 1fr);
+          grid-template-rows: auto auto 1fr;
+          column-gap: var(--ts-card-gap);
+          padding-inline-start: var(--ts-card-gap);
+          font-size: var(--ts-fs-xs);
+
+          &::before {
+              content: "";
+              grid-area: 1 / 1 / -1 / 2;
+              border-radius: var(--ts-radius-full);
+              background: var(--ts-card-bar);
+          }
+      }
+
+      #stage > :where(:not(:empty)) {
+          display: grid;
+          overflow: hidden;
+          padding: var(--ts-card-pad);
+          color: var(--ts-card-ink);
+          background: var(--ts-card-bg);
+          border: var(--ts-sp-px) solid var(--ts-card-border);
+          border-radius: var(--ts-card-radius);
+          box-shadow: inset 0 0 0 var(--ts-card-edge);
+      }
+
+      #stage > :has(> h2) {
+          grid-column: span var(--ts-card-span-x);
+          grid-row: span var(--ts-card-span-y);
+          grid-template-columns: minmax(0, 1fr) var(--ts-card-svg);
+          grid-template-rows: auto auto 1fr;
+          column-gap: var(--ts-card-gap);
+          padding: calc(var(--ts-card-pad) * 1.75);
+          background: var(--ts-card-glow), var(--ts-card-bg);
+          border-color: var(--ts-card-border-featured);
+
+          & > svg {
+              grid-area: 1 / 2 / -1 / 3;
+              align-self: end;
+              inline-size: var(--ts-card-svg);
+              block-size: var(--ts-card-svg);
+              color: var(--ts-card-ink-dim);
+
+              circle {
+                  cx: 50;
+                  cy: 50;
+                  r: 36;
+                  fill: none;
+                  stroke: currentcolor;
+                  stroke-width: 2px;
+                  color: inherit;
+              }
+
+              path {
+                  d: path("M 8 62 C 40 0 60 90 90 40");
+                  fill: none;
+                  stroke: var(--ts-accent);
+                  stroke-width: 3px;
+              }
+          }
+      }
+
+
+/* ── Spinner (input + stacked chevrons on the right, YSS-style) ─── */
+:where(.ts-ui-spinner):has(button,input, div>button),
+:where(:root .ts-ui-spinner):is(div, *, :hover,:active,:focus),
+:where(:root) :is(.ts-ui-spinner, .ts-ui-spinner *){
+  --ts-input-bg: var(--ts-btn-bg, var(--ts-this-bg));
+  --ts-input-bg-hover: var(--ts-btn-bg-hover,var(--ts-this-bg-hover));
+  --ts-input-bg-active: var(--ts-btn-bg-active,var(--ts-this-bg-active));
+  --ts-input-bg-focus: var(--ts-btn-bg-focus,var(--ts-this-bg-focus));
+  --ts-input-border: var(--ts-btn-border, var(--ts-this-bg-border));
+  --ts-input-border-hover: var(--ts-btn-border-hover);
+  --ts-input-border-active: var(--ts-btn-border-active);
+  --ts-input-border-focus: var(--ts-btn-border-focus);
+  --ts-input-color: var(--ts-btn-color);
+  --ts-input-color-hover: var(--ts-btn-color-hover);
+  --ts-input-color-focus: var(--ts-btn-color-focus);
+  --ts-input-color-active: var(--ts-btn-color-active);
+}
+.ts-ui-spinner, 
+div:has(>input[type='number']):has(>div>button+button) {
+--ts-input-bg: var(--ts-btn-bg, var(--ts-this-bg));
+  --ts-input-bg-hover: var(--ts-btn-bg-hover);
+  --ts-input-bg-active: var(--ts-btn-bg-active);
+  --ts-input-bg-focus: var(--ts-btn-bg-focus);
+  --ts-input-border: var(--ts-btn-border, var(--ts-this-bg-border));
+  --ts-input-border-hover: var(--ts-btn-border-hover);
+  --ts-input-border-active: var(--ts-btn-border-active);
+  --ts-input-border-focus: var(--ts-btn-border-focus);
+  --ts-input-color: var(--ts-btn-color);
+  --ts-input-color-hover: var(--ts-btn-color-hover);
+  --ts-input-color-focus: var(--ts-btn-color-focus);
+  --ts-input-color-active: var(--ts-btn-color-active);
+  --ts-this-bg: var(--ts-bg-0);
+
+  display: inline-flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-width: fit-content;
+  max-width: 100%;
+  border-radius: var(--ts-radius-md);
+  border: 1px solid var(--ts-input-border);
+  overflow: hidden; 
+  background: var(--ts-input-bg);
+  color: var(--ts-input-color);
+  font-size: var(--ts-fs-sm);
+
+  &:hover {
+      --ts-input-bg: var(--ts-this-bg-dark);
+      --ts-input-color: var(--ts-input-color-hover);
+    }
+
+  & input[type='number'],
+  & .ts-input {
+    flex: 1;
+    min-width: 2.5rem;
+    width: auto;
+    border: none;
+    outline: none;
+    text-align: center;
+    background: transparent;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    -webkit-appearance: textfield;
+    color: inherit;
+    font-size: inherit;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      margin: 0;
+    }
+  }
+  & div:has(>button+button),
+  & .ts-ui-spinner__controls,
+  & .ts-ui-spinner__btns {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    border-left: 1px solid var(--ts-input-border);
+  
+    background: inherit;
+    --ts-this-bg: inherit;
+    color: inherit;
+    height: auto;
+
+  }
+
+  & .ts-ui-spinner__dec,
+  & .ts-ui-spinner__inc,
+  & div:is(:has(>button+button),.ts-ui-spinner__controls,.ts-ui-spinner__btns) > button,
+  & .ts-ui-number-btn{
+    flex: 1;
+    border: 0px solid;
+    border-color: var(--ts-input-border);
+    outline: none;
+
+    background: var(--ts-input-bg, var(--ts-btn-bg));
+
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.65rem;
+    line-height: 1;
+    padding: 0;
+    border-radius: 0;
+
+    &:hover {
+      --ts-input-bg: var(--ts-input-bg-hover, var(--ts-btn-bg-hover))!important;
+      --ts-input-color: var(--ts-input-color-hover);
+    }
+    &:focus,&:active {
+      --ts-input-bg: var(--ts-input-bg-focus);
+      --ts-input-color: var(--ts-input-color-focus);
+    }
+  }
+
+
+  & .ts-ui-spinner__dec+.ts-ui-spinner__inc,
+  & .ts-ui-spinner__inc+.ts-ui-spinner__dec,
+  & .ts-ui-spinner__controls button + button {
+    border-top-width: 1px;
+  }
+}
+
+
+
+
+
+    </style>
+  </head>
+  <body>
+    <main id="ts-main" class="ts-main">
+     <header class="ts-header">
+      <div class="ts-container">
+            <h1 class="ts-h1 ts-title">Real-world compositor policy matrix</h1>
+            <p class="ts-lead">This page isolates browser rendering policy: every mode uses the same requestAnimationFrame driver and identical values. Choose a real-world size mix or stress dots, then set any element population from 1 to 5000.</p>
+        </div>
+     </header>
+      <section class="ts-section" id="setup" aria-label="Test setup">
+        <div class="ts-container">
+          <label><span>Elements</span>
+                <input class="ts-input" id="count" type="number" value="28" min="1" max="5000" step="1">
+          </label>
+          <label><span>Scene</span>
+            <select id="scene">
+              <option value="mixed" data-count="28">Mixed real-world sizes</option>
+              <option value="small" data-count="36">100px text cards</option>
+              <option value="large" data-count="6">500x300 text/SVG panels</option>
+              <option value="mass" data-count="850">18px stress dots</option>
+            </select>
+          </label>
+          <label><span>Mechanism</span>
+            <select id="mechanism">
+              <option value="2d">2D / no hint</option>
+              <option value="wc-transform">will-change: transform</option>
+              <option value="wc-transform-opacity">will-change: transform, opacity</option>
+              <option value="3d">translate3d / no hint</option>
+              <option value="3d-wc">translate3d + will-change</option>
+            </select>
+          </label>
+          <button id="run" type="button" class="ts-btn" data-icon="fa-solid fa-play"><i class="fa-solid fa-play ts-icon" aria-hidden="true"></i><span>Run test</span></button>
+        </div>
+        <details>
+          <summary>More test settings</summary>
+          <div>
+            <label>Transform<select id="scenario">
+                <option value="translate">translate only</option>
+                <option value="scale">scale only</option>
+                <option value="rotate">rotate only</option>
+                <option value="translate-scale">translate + scale</option>
+                <option value="translate-rotate">translate + rotate</option>
+                <option value="mixed" selected>translate + scale + rotate</option>
+              </select></label>
+            <label>Lifecycle<select id="lifecycle">
+                <option value="same-tick">same tick, then cleanup</option>
+                <option value="prewarm">200ms prewarm, then cleanup</option>
+                <option value="persistent">persistent through post window</option>
+              </select></label>
+            <label>Opacity<select id="opacity">
+                <option value="0">do not animate opacity</option>
+                <option value="1">animate opacity too</option>
+              </select></label>
+            <label><span>Duration (ms)</span>
+                 <input class="ts-input" id="duration" type="number" value="1600" min="300" step="100">
+            </label>
+            <label><span>Samples</span>
+                 <input class="ts-input" id="samples" type="number" value="3" min="1" max="20">
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section class="ts-section" id="results-panel" aria-labelledby="results-title">
+        <h2 id="results-title">Results</h2>
+        <div role="region" aria-labelledby="results-title" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Run</th>
+                <th scope="col">Average FPS</th>
+                <th scope="col">Average ms per frame</th>
+                <th scope="col">95% of frames within</th>
+                <th scope="col">Worst frame</th>
+                <th scope="col">Missed frames</th>
+                <th scope="col">Time to first render</th>
+                <th scope="col">WC left on</th>
+                <th scope="col">3D left on</th>
+              </tr>
+            </thead>
+            <tbody id="results">
+              <tr><td colspan="9">No runs yet. Choose a setup above and press Run test.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details>
+          <summary>How to read the results</summary>
+          <p>Higher FPS is better; lower times and fewer missed frames are better. “95% of frames within” filters out the most extreme 5% of spikes, while “Worst frame” shows the largest spike. “Time to first render” measures from starting the test until the browser has had an opportunity to present the first transformed frame. All times are milliseconds. No library or build step is required.</p>
+        </details>
+      </section>
+
+      <section class="ts-section" id="stage-panel" aria-label="Test stage">
+        <div id="status" role="status">Ready.</div>
+        <div id="stage-shell">
+          <div id="stage" aria-hidden="true"></div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const stage = document.querySelector("#stage"), status = document.querySelector("#status"), tbody = document.querySelector("#results");
+        const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+        const frames = async n => { while (n--) await frame(); };
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+        const percentile = (values, p) => { const a = values.slice().sort((x,y) => x-y), at=(a.length-1)*p, lo=Math.floor(at), hi=Math.ceil(at); return a.length ? a[lo]+(a[hi]-a[lo])*(at-lo) : NaN };
+        const rng = seed => () => { let t=seed+=0x6D2B79F5; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296 };
+        async function refreshInterval() { const times=[]; for(let i=0;i<30;i++) times.push(await frame()); return percentile(times.slice(1).map((v,i)=>v-times[i]).filter(v=>v>1&&v<50),.2)||16.667 }
+        function markup(index, large) {
+          if (!large) return `<b>Card ${index+1}</b><span>Readable text</span><div class="lines"><i></i><i></i><i></i></div>`;
+          return `<h2>Product panel ${index+1}</h2><p>Real text, gradients, rounded clipping and thin SVG strokes keep raster quality visible without expensive visual effects.</p><div class="lines"><i></i><i></i><i></i></div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="none" stroke="white" stroke-width=".7"/><path d="M8 62C30 8 65 91 92 20" fill="none" stroke="white" stroke-width=".55"/></svg>`;
+        }
+        function buildScene(config) {
+          stage.replaceChildren(); stage.style.width=(config.stageWidth||1400)+"px"; stage.style.height=(config.stageHeight||900)+"px"; const random=rng(1337), targets=[], vectors=[];
+          const add = (large, x, y, index, dot=false) => {
+            const el=document.createElement("div"); el.className=dot?"target":"target "+(large?"large":"small");
+            if(dot){el.style.width=el.style.height="18px";el.style.borderRadius="5px";el.style.background="#77a7ff"} else el.innerHTML=markup(index,large);
+            el.style.left=x+"px";el.style.top=y+"px";stage.appendChild(el);targets.push(el);
+            vectors.push({x:(random()-.5)*(dot?180:100),y:(random()-.5)*(dot?130:70),rotation:(random()-.5)*30,scale:.76+random()*.52,opacity:.45+random()*.5});
+          };
+          const count=Math.max(1,Math.min(5000,+config.count||({mixed:28,small:36,large:6,mass:850}[config.scene]))), largeSpots=[[35,280],[560,280],[220,590],[745,590]];
+          if(config.scene==="mixed") {
+            const largeCount=count<7?0:Math.max(1,Math.round(count/7)), smallCount=count-largeCount;
+            for(let i=0;i<smallCount;i++) add(false,20+(i%12)*112,20+(Math.floor(i/12)%7)*112,i);
+            for(let i=0;i<largeCount;i++){const p=largeSpots[i%largeSpots.length],lap=Math.floor(i/largeSpots.length);add(true,p[0]+(lap%5)*3,p[1]+(lap%7)*3,i);}
+          }
+          else if(config.scene==="small") for(let i=0;i<count;i++) add(false,20+(i%12)*112,20+(Math.floor(i/12)%7)*112,i);
+          else if(config.scene==="large") for(let i=0;i<count;i++) add(true,20+(i%2)*540,20+(Math.floor(i/2)%3)*290,i);
+          else if(config.packAll) { const width=stage.clientWidth, height=stage.clientHeight, cols=Math.ceil(Math.sqrt(count*width/height)), rows=Math.ceil(count/cols), dx=(width-26)/Math.max(1,cols-1), dy=(height-26)/Math.max(1,rows-1); for(let i=0;i<count;i++) add(false,4+(i%cols)*dx,4+Math.floor(i/cols)*dy,i,true); }
+          else { const cols=40; for(let i=0;i<count;i++) add(false,12+(i%cols)*34,12+(Math.floor(i/cols)%26)*34,i,true); }
+          return {targets,vectors};
+        }
+        const usesWC = mechanism => mechanism.includes("wc") || mechanism.startsWith("wc-");
+        const uses3D = mechanism => mechanism.startsWith("3d");
+        function hintValue(mechanism) { return mechanism==="wc-transform-opacity" ? "transform, opacity" : "transform" }
+        function promote(targets, mechanism, on) { if(usesWC(mechanism)) targets.forEach(el=>el.style.willChange=on?hintValue(mechanism):""); }
+        function transform(v, scenario, mechanism, wave) {
+          const all=scenario==="mixed", x=(all||scenario.includes("translate"))?v.x*wave:0, y=(all||scenario.includes("translate"))?v.y*wave:0;
+          const scale=(all||scenario.includes("scale"))?1+(v.scale-1)*wave:1, rotation=(all||scenario.includes("rotate"))?v.rotation*wave:0;
+          return `${uses3D(mechanism)?`translate3d(${x}px,${y}px,0px)`:`translate(${x}px,${y}px)`} scale(${scale}) rotate(${rotation}deg)`;
+        }
+        async function runCase(config) {
+          const refresh=await refreshInterval(), scene=buildScene(config); await frames(4);
+          if(config.lifecycle==="prewarm") { promote(scene.targets,config.mechanism,true); if(uses3D(config.mechanism)) scene.targets.forEach(el=>el.style.transform="translate3d(0,0,0)"); await wait(config.prewarmMs||200); }
+          const times=[], started=performance.now(); let firstFrame;
+          if(config.lifecycle!=="prewarm") promote(scene.targets,config.mechanism,true);
+          await new Promise(resolve => {
+            const tick = time => {
+              firstFrame ??= time; times.push(time); const progress=Math.min(1,(time-firstFrame)/config.duration), wave=Math.sin(progress*Math.PI*2);
+              scene.targets.forEach((el,i)=>{ el.style.transform=transform(scene.vectors[i],config.scenario,config.mechanism,wave); if(config.opacity) el.style.opacity=1+(scene.vectors[i].opacity-1)*Math.abs(wave); });
+              progress<1?requestAnimationFrame(tick):resolve();
+            }; requestAnimationFrame(tick);
+          });
+          if(config.lifecycle!=="persistent") { promote(scene.targets,config.mechanism,false); scene.targets.forEach(el=>el.style.transform="translate(0px,0px) scale(1) rotate(0deg)"); }
+          await frames(5);
+          const deltas=times.slice(1).map((v,i)=>v-times[i]), missed=deltas.filter(v=>v>refresh*1.5).length/deltas.length*100;
+          const callbackDelay=firstFrame-started, firstTransformInterval=deltas[0]||0, onsetTotal=callbackDelay+firstTransformInterval;
+          const averageFrameTime=deltas.reduce((sum,value)=>sum+value,0)/deltas.length, averageFPS=1000/averageFrameTime;
+          return {config:{...config,count:scene.targets.length},refresh,averageFPS,averageFrameTime,p50:percentile(deltas,.5),p95:percentile(deltas,.95),p99:percentile(deltas,.99),max:Math.max(...deltas),missed,callbackDelay,firstTransformInterval,onsetTotal,startLatency:callbackDelay,retainedWillChange:scene.targets.filter(el=>el.style.willChange).length,retained3D:scene.targets.filter(el=>el.style.transform.includes("translate3d")).length};
+        }
+        async function runSelected() {
+          const value=id=>document.querySelector(`#${id}`).value;
+          const config={scene:value("scene"),count:+value("count")||1,scenario:value("scenario"),mechanism:value("mechanism"),lifecycle:value("lifecycle"),opacity:value("opacity")==="1",duration:+value("duration")||1600}, samples=+value("samples")||1;
+          tbody.replaceChildren(); document.querySelector("#run").disabled=true;
+          for(let i=0;i<samples;i++){ status.textContent=`Running ${i+1}/${samples}…`; const r=await runCase(config); const row=document.createElement("tr"); row.innerHTML=`<td>${i+1}</td><td>${r.averageFPS.toFixed(1)}</td><td>${r.averageFrameTime.toFixed(2)} ms</td><td>${r.p95.toFixed(2)} ms</td><td>${r.max.toFixed(2)} ms</td><td>${r.missed.toFixed(1)}%</td><td>${r.onsetTotal.toFixed(2)} ms</td><td>${r.retainedWillChange}</td><td>${r.retained3D}</td>`;tbody.appendChild(row);}
+          status.textContent="Complete.";document.querySelector("#run").disabled=false;
+        }
+        document.querySelector("#run").addEventListener("click",runSelected);
+        document.querySelector("#scene").addEventListener("change",event=>document.querySelector("#count").value=event.target.selectedOptions[0].dataset.count);
+        window.RealWorldBench={runCase};
+        buildScene({scene:"mixed",count:28});
+      })();
+    </script>
+  <script>
+    (function (global) {
+      'use strict';
+ 
+      /* ── Spinner (number stepper) ──────────────────────────────────── */
+      function TSUISpinner(el) {
+        if (!el || el.__tsUiSpinner) return;
+        el.__tsUiSpinner = true;
+        const input = el.querySelector('input[type="number"]');
+        const dec = el.querySelector('.ts-ui-spinner__dec');
+        const inc = el.querySelector('.ts-ui-spinner__inc');
+        if (!input) return;
+
+        function stepBy(dir) {
+          if (dir > 0) input.stepUp();
+          else input.stepDown();
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        if (dec) dec.addEventListener('click', () => stepBy(-1));
+        if (inc) inc.addEventListener('click', () => stepBy(1));
+      }
+
+
+      /* ── Auto-enhance standalone <input type="number"> (YSS-style chevrons) ─ */
+      function TSUIEnhanceNumberInput(input) {
+        if (!input || !(input instanceof HTMLInputElement) || input.type !== 'number') {
+          return input;
+        }
+        if (input.closest('.ts-ui-spinner') || input.closest('.ts-ui-spinner__controls')) {
+          return input.parentElement || input;
+        }
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'ts-ui-spinner__controls';
+        if (input.parentNode) input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const controls = document.createElement('div');
+        controls.className = 'ts-ui-spinner__controls';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'ts-ui-number-btn';
+        upBtn.setAttribute('aria-label', 'Increment');
+        upBtn.innerHTML = '<i class="fa-solid fa-chevron-up" aria-hidden="true"></i>';
+        upBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          input.stepUp();
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'ts-ui-number-btn';
+        downBtn.setAttribute('aria-label', 'Decrement');
+        downBtn.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+        downBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          input.stepDown();
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        controls.appendChild(upBtn);
+        controls.appendChild(downBtn);
+        wrapper.appendChild(controls);
+        return wrapper;
+      }
+
+      const _enhancedNumberInputs = new WeakSet();
+      let _numberInputObserver = null;
+
+      function TSUIEnhanceNumberInputsIn(root) {
+        const scope = root || document;
+        scope.querySelectorAll('input[type="number"]:not(.ts-ui-spinner__controls input)').forEach((input) => {
+          if (input.closest('.ts-ui-spinner')) return;
+          if (_enhancedNumberInputs.has(input)) return;
+          try {
+            TSUIEnhanceNumberInput(input);
+            _enhancedNumberInputs.add(input);
+          } catch (e) {
+            console.warn('ToolskinUIKit: number input enhance failed', e);
+          }
+        });
+      }
+
+      function TSUIEnsureNumberInputObserver() {
+        if (_numberInputObserver) return;
+        const target = document.body;
+        if (!target) return;
+        _numberInputObserver = new MutationObserver((mutations) => {
+          mutations.forEach((mutation) => {
+            mutation.addedNodes.forEach((node) => {
+              if (node.nodeType !== Node.ELEMENT_NODE) return;
+              if (node instanceof HTMLInputElement && node.type === 'number') {
+                if (!node.closest('.ts-ui-spinner') && !_enhancedNumberInputs.has(node)) {
+                  try {
+                    TSUIEnhanceNumberInput(node);
+                    _enhancedNumberInputs.add(node);
+                  } catch (_) {}
+                }
+              }
+              if (node.querySelectorAll) {
+                node
+                  .querySelectorAll('input[type="number"]:not(.ts-ui-spinner__controls input)')
+                  .forEach((input) => {
+                    if (input.closest('.ts-ui-spinner') || _enhancedNumberInputs.has(input)) return;
+                    try {
+                      TSUIEnhanceNumberInput(input);
+                      _enhancedNumberInputs.add(input);
+                    } catch (_) {}
+                  });
+              }
+            });
+          });
+        });
+        _numberInputObserver.observe(target, { childList: true, subtree: true });
+      }
+
+      /* ── Public API ────────────────────────────────────────────────── */
+      function init(scope) {
+        const root = scope || document;
+       /* root.querySelectorAll('.ts-ui-accordion, .ts-accordion').forEach(TSUIAccordion);
+        root.querySelectorAll('.ts-ui-select').forEach(TSUISelect);
+        root.querySelectorAll('.ts-ui-draggable').forEach((el) => TSUIDraggable(el));
+        root.querySelectorAll('.ts-ui-resizable').forEach(TSUIResizable);
+        root.querySelectorAll('.ts-ui-sortable').forEach(TSUISortable);
+        root.querySelectorAll('table.ts-ui-table--sortable').forEach(TSUITableSort);
+        root.querySelectorAll('.ts-ui-table-bulk-wrap').forEach(TSUITableBulk);
+        root.querySelectorAll('.ts-ui-masonry--v2').forEach(TSUMasonryGrid);*/
+        root.querySelectorAll('.ts-ui-spinner').forEach(TSUISpinner);
+        TSUIEnsureNumberInputObserver();
+        TSUIEnhanceNumberInputsIn(root);
+      }
+      global.ToolskinUIKit = {
+        init: init,
+       /* Accordion: TSUIAccordion,
+        AccordionFromSchema: TSUIAccordionFromSchema,
+        Select: TSUISelect,
+        Draggable: TSUIDraggable,
+        Resizable: TSUIResizable,
+        Sortable: TSUISortable,
+        Toast: TSUIToast,
+        TableSort: TSUITableSort,
+        TableBulk: TSUITableBulk,*/
+        Spinner: TSUISpinner,
+        EnhanceNumberInput: TSUIEnhanceNumberInput,
+        EnhanceNumberInputsIn: TSUIEnhanceNumberInputsIn,
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => init(document));
+      } else {
+        init(document);
+      }
+  })(typeof window !== 'undefined' ? window : this);
+  </script>
+  </body>
+</html>

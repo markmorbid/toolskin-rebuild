@@ -1,0 +1,1162 @@
+/*Current available draggable  fucntions on  toolskin ui kil js and css libraries. . noth needs poerfecting for  solid usage. */  
+
+/* --- Draggable (pointer + optional parent bounds) --- */
+function getTranslate(el) {
+  const st = el.style.transform;
+  if (st && st.indexOf('translate') === 0) {
+    const m = st.match(/translate\(([-0-9.]+)px,\s*([-0-9.]+)px\)/);
+    if (m) return { x: parseFloat(m[1]), y: parseFloat(m[2]) };
+  }
+  return { x: 0, y: 0 };
+}
+
+function clampElInsideParent(el, parent, pad) {
+  if (!parent) return;
+  const pr = parent.getBoundingClientRect();
+  const er = el.getBoundingClientRect();
+  const p = pad || 0;
+  let dx = 0;
+  let dy = 0;
+  if (er.left < pr.left + p) dx = pr.left + p - er.left;
+  if (er.top < pr.top + p) dy = pr.top + p - er.top;
+  if (er.right > pr.right - p) dx = pr.right - p - er.right;
+  if (er.bottom > pr.bottom - p) dy = pr.bottom - p - er.bottom;
+  if (dx === 0 && dy === 0) return;
+  const t = getTranslate(el);
+  el.style.transform = 'translate(' + (t.x + dx) + 'px,' + (t.y + dy) + 'px)';
+}
+
+/* --- Simple post-drag separation for sibling .ts-ui-draggable in the same parent. --- */
+
+function nudgeOutOfSiblings(el, parent, pad) {
+  if (!parent) return;
+  const p = pad || 0;
+  const siblings = [...parent.children].filter(
+    (n) => n !== el && n.classList && n.classList.contains('ts-ui-draggable')
+  );
+  for (let iter = 0; iter < 24; iter++) {
+    let er = el.getBoundingClientRect();
+    let hit = false;
+    for (const sib of siblings) {
+      const sr = sib.getBoundingClientRect();
+      if (er.right <= sr.left + p || er.left >= sr.right - p || er.bottom <= sr.top + p || er.top >= sr.bottom - p) {
+        continue;
+      }
+      hit = true;
+      const t = getTranslate(el);
+      const cx = (Math.min(er.right, sr.right) + Math.max(er.left, sr.left)) / 2;
+      const sx = (sr.left + sr.right) / 2;
+      const dx = cx < sx ? -Math.min(12, er.right - sr.left + p) : Math.min(12, sr.right - er.left + p);
+      const cy = (Math.min(er.bottom, sr.bottom) + Math.max(er.top, sr.top)) / 2;
+      const sy = (sr.top + sr.bottom) / 2;
+      const dy = cy < sy ? -Math.min(12, er.bottom - sr.top + p) : Math.min(12, sr.bottom - er.top + p);
+      el.style.transform = 'translate(' + (t.x + dx) + 'px,' + (t.y + dy) + 'px)';
+      clampElInsideParent(el, parent, pad);
+      break;
+    }
+    if (!hit) break;
+  }
+}
+
+function TSUIDraggable(el, opts) {
+  opts = opts || {};
+  if (!el || el.__tsUiDraggable) return;
+  el.__tsUiDraggable = true;
+  const handle = opts.handle ? el.querySelector(opts.handle) : el;
+  if (!handle) return;
+
+  const boundsMode = el.getAttribute('data-ts-ui-draggable-bounds');
+  const pad = parseFloat(el.getAttribute('data-ts-ui-draggable-padding') || '6') || 0;
+  const parent = boundsMode === 'parent' ? el.parentElement : null;
+
+  let pid = null;
+  let sx = 0;
+  let sy = 0;
+  let ox = 0;
+  let oy = 0;
+
+  if (!el.style.position) el.style.position = 'relative';
+
+  handle.style.touchAction = 'none';
+  handle.style.cursor = 'grab';
+
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    pid = e.pointerId;
+    handle.setPointerCapture(pid);
+    sx = e.clientX;
+    sy = e.clientY;
+    const p = getTranslate(el);
+    ox = p.x;
+    oy = p.y;
+    handle.style.cursor = 'grabbing';
+    el.classList.add('ts-ui-draggable--dragging');
+
+    function move(ev) {
+      if (ev.pointerId !== pid) return;
+      const dx = ev.clientX - sx;
+      const dy = ev.clientY - sy;
+      el.style.transform = 'translate(' + (ox + dx) + 'px,' + (oy + dy) + 'px)';
+      if (parent) clampElInsideParent(el, parent, pad);
+      const t2 = getTranslate(el);
+      ox = t2.x;
+      oy = t2.y;
+      sx = ev.clientX;
+      sy = ev.clientY;
+    }
+
+    function up(ev) {
+      if (ev.pointerId !== pid) return;
+      try {
+        handle.releasePointerCapture(pid);
+      } catch (_) {}
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      handle.style.cursor = 'grab';
+      el.classList.remove('ts-ui-draggable--dragging');
+      let p2 = getTranslate(el);
+      const overlapMode = el.getAttribute('data-ts-ui-draggable-overlap') || 'allow';
+      if (overlapMode === 'avoid' && parent) {
+        nudgeOutOfSiblings(el, parent, pad);
+        p2 = getTranslate(el);
+      }
+      el.dispatchEvent(
+        new CustomEvent('ts-ui:drag-end', { bubbles: true, detail: { x: p2.x, y: p2.y } })
+      );
+    }
+
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+}
+
+/*END OF Current available draggable  function */  
+
+
+/* --- Resizable (corner handle) --- */
+
+function TSUIResizable(el) {
+  if (!el || el.__tsUiResizable) return;
+  el.__tsUiResizable = true;
+  const h = el.querySelector('.ts-ui-resizable__handle');
+  if (!h) return;
+
+  let pid = null;
+  let sw = 0;
+  let sh = 0;
+  let sx = 0;
+  let sy = 0;
+
+  h.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    pid = e.pointerId;
+    h.setPointerCapture(pid);
+    const r = el.getBoundingClientRect();
+    sw = r.width;
+    sh = r.height;
+    sx = e.clientX;
+    sy = e.clientY;
+    el.classList.add('ts-ui-resizable--resizing');
+
+    function move(ev) {
+      if (ev.pointerId !== pid) return;
+      const dx = ev.clientX - sx;
+      const dy = ev.clientY - sy;
+      el.style.width = Math.max(120, sw + dx) + 'px';
+      el.style.height = Math.max(80, sh + dy) + 'px';
+    }
+
+    function up(ev) {
+      if (ev.pointerId !== pid) return;
+      h.releasePointerCapture(pid);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      el.classList.remove('ts-ui-resizable--resizing');
+    }
+
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+}
+
+/* --- Sortable list (pointer + ghost + FLIP displacement) --- */
+
+function TSUISortable(el) {
+  if (!el || el.__tsUiSortable) return;
+  el.__tsUiSortable = true;
+
+  const handleOnly = el.hasAttribute('data-ts-ui-sort-handle-only');
+  const handleSel  = el.getAttribute('data-ts-ui-sort-handle') || '.ts-ui-sortable__handle';
+  const dragSel    = el.getAttribute('data-ts-ui-sort-drag');
+
+  /* --- FLIP helper --
+     Snapshots every sibling's Y position before a DOM move,
+     then applies an inverse translateY that the CSS transition
+     animates back to 0 â†’ smooth displacement. --- */
+  function flipSnapshot(container, exclude) {
+    const map = new Map();
+    for (const child of container.children) {
+      if (child === exclude) continue;
+      map.set(child, child.getBoundingClientRect().top);
+    }
+    return map;
+  }
+
+  function flipAnimate(snapshot, container, exclude) {
+    for (const [child, oldTop] of snapshot) {
+      if (child === exclude || !child.isConnected) continue;
+      const newTop = child.getBoundingClientRect().top;
+      const delta  = oldTop - newTop;
+      if (Math.abs(delta) < 1) continue;
+      // Jump to old position, let CSS transition animate to 0
+      child.style.transform = `translateY(${delta}px)`;
+      // Force reflow so the browser registers the "from" position
+      child.offsetHeight; // eslint-disable-line no-unused-expressions
+      child.style.transform = '';
+    }
+  }
+
+  el.querySelectorAll(':scope > .ts-ui-sortable__item').forEach((item) => {
+    let dragHandle = item;
+    if (dragSel) {
+      dragHandle = item.querySelector(dragSel) || item;
+    } else if (handleOnly) {
+      dragHandle = item.querySelector(handleSel);
+    }
+    if (!dragHandle) return;
+
+    dragHandle.addEventListener('pointerdown', (e) => {
+      if (dragSel && !e.target.closest(dragSel)) return;
+      if (handleOnly && !dragSel && !e.target.closest(handleSel)) return;
+      if (e.button !== 0) return;
+      e.preventDefault();
+
+      const dragItem = item;
+      let pid = e.pointerId;
+      dragHandle.setPointerCapture(pid);
+
+      const rect = dragItem.getBoundingClientRect();
+      const offsetX = e.clientX - rect.left;
+      const offsetY = e.clientY - rect.top;
+
+      
+      /* --- Sorting mode class: enables displacement transitions via CSS --- */
+
+
+      el.classList.add('ts-ui-sortable--sorting');
+
+      
+      /* --- Placeholder --- */
+
+
+      const placeholder = document.createElement('div');
+      placeholder.className = 'ts-ui-sortable__placeholder';
+      placeholder.style.height = rect.height + 'px';
+      dragItem.parentNode.insertBefore(placeholder, dragItem);
+
+      
+      /* --- Ghost clone --- */
+
+
+      const ghost = dragItem.cloneNode(true);
+      if (ghost.id) ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+      ghost.classList.add('ts-ui-sortable__ghost');
+      ghost.classList.remove('ts-ui-sortable__item--source');
+      Object.assign(ghost.style, {
+        position: 'fixed',
+        left: rect.left + 'px',
+        top: rect.top + 'px',
+        width: rect.width + 'px',
+        margin: '0',
+        zIndex: '100000',
+        pointerEvents: 'none',
+        boxSizing: 'border-box',
+      });
+      document.body.appendChild(ghost);
+
+      
+      /* --- Collapse source item (CSS handles the visual collapse via --source class) --- */
+
+
+      dragItem.classList.add('ts-ui-sortable__item--source');
+
+      
+      /* --- Move placeholder with FLIP animation --- */
+
+
+      function movePlaceholder(clientY) {
+        const nodes = [...el.children].filter(
+          (n) =>
+            n !== dragItem &&
+            (n.classList.contains('ts-ui-sortable__item') ||
+             n.classList.contains('ts-ui-sortable__placeholder'))
+        );
+
+        // Find target position
+        let target = null;
+        for (let i = 0; i < nodes.length; i++) {
+          const node = nodes[i];
+          if (node === placeholder) continue;
+          const r   = node.getBoundingClientRect();
+          const mid = r.top + r.height / 2;
+          if (clientY < mid) { target = node; break; }
+        }
+
+        // Skip if placeholder is already in the right spot
+        const currentNext = placeholder.nextElementSibling;
+        if (target === currentNext) return;
+        if (!target && currentNext === null) return;
+
+        // FLIP: snapshot â†’ DOM move â†’ animate
+        const snap = flipSnapshot(el, dragItem);
+
+        if (target) {
+          el.insertBefore(placeholder, target);
+        } else {
+          el.appendChild(placeholder);
+        }
+
+        flipAnimate(snap, el, dragItem);
+      }
+
+      function move(ev) {
+        if (ev.pointerId !== pid) return;
+        ghost.style.left = ev.clientX - offsetX + 'px';
+        ghost.style.top  = ev.clientY - offsetY + 'px';
+        movePlaceholder(ev.clientY);
+      }
+
+      function up(ev) {
+        if (ev.pointerId !== pid) return;
+        try { dragHandle.releasePointerCapture(pid); } catch (_) {}
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+
+        ghost.remove();
+
+        if (placeholder && placeholder.parentNode) {
+          placeholder.parentNode.insertBefore(dragItem, placeholder);
+          placeholder.remove();
+        }
+
+        dragItem.classList.remove('ts-ui-sortable__item--source');
+        el.classList.remove('ts-ui-sortable--sorting');
+
+        // Clean up any lingering transforms from FLIP
+        for (const child of el.children) {
+          child.style.transform = '';
+        }
+
+        el.dispatchEvent(new CustomEvent('ts-ui:sort-end', { bubbles: true }));
+      }
+
+      move(e);
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+  });
+}
+
+
+
+
+/* ---- Sortable list (pointer + ghost + FLIP displacement) --- */
+
+
+function TSUISortable(el) {
+  if (!el || el.__tsUiSortable) return;
+  el.__tsUiSortable = true;
+
+  const handleOnly = el.hasAttribute('data-ts-ui-sort-handle-only');
+  const handleSel  = el.getAttribute('data-ts-ui-sort-handle') || '.ts-ui-sortable__handle';
+  const dragSel    = el.getAttribute('data-ts-ui-sort-drag');
+
+  /* ---- FLIP helper ----
+     Snapshots every sibling's Y position before a DOM move,
+     then applies an inverse translateY that the CSS transition
+     animates back to 0 â†’ smooth displacement. --- */
+
+
+  function flipSnapshot(container, exclude) {
+    const map = new Map();
+    for (const child of container.children) {
+      if (child === exclude) continue;
+      map.set(child, child.getBoundingClientRect().top);
+    }
+    return map;
+  }
+
+  function flipAnimate(snapshot, container, exclude) {
+    for (const [child, oldTop] of snapshot) {
+      if (child === exclude || !child.isConnected) continue;
+      const newTop = child.getBoundingClientRect().top;
+      const delta  = oldTop - newTop;
+      if (Math.abs(delta) < 1) continue;
+      // Jump to old position, let CSS transition animate to 0
+      child.style.transform = `translateY(${delta}px)`;
+      // Force reflow so the browser registers the "from" position
+      child.offsetHeight; // eslint-disable-line no-unused-expressions
+      child.style.transform = '';
+    }
+  }
+
+  el.querySelectorAll(':scope > .ts-ui-sortable__item').forEach((item) => {
+    let dragHandle = item;
+    if (dragSel) {
+      dragHandle = item.querySelector(dragSel) || item;
+    } else if (handleOnly) {
+      dragHandle = item.querySelector(handleSel);
+    }
+    if (!dragHandle) return;
+
+    dragHandle.addEventListener('pointerdown', (e) => {
+      if (dragSel && !e.target.closest(dragSel)) return;
+      if (handleOnly && !dragSel && !e.target.closest(handleSel)) return;
+      if (e.button !== 0) return;
+      e.preventDefault();
+
+      const dragItem = item;
+      let pid = e.pointerId;
+      dragHandle.setPointerCapture(pid);
+
+      const rect = dragItem.getBoundingClientRect();
+      const offsetX = e.clientX - rect.left;
+      const offsetY = e.clientY - rect.top;
+
+      
+      /* ---- Sorting mode class: enables displacement transitions via CSS ---- */
+
+      el.classList.add('ts-ui-sortable--sorting');
+
+      
+      /* ---- Placeholder ---- */
+
+      const placeholder = document.createElement('div');
+      placeholder.className = 'ts-ui-sortable__placeholder';
+      placeholder.style.height = rect.height + 'px';
+      dragItem.parentNode.insertBefore(placeholder, dragItem);
+
+      
+      /* ---- Ghost clone ---- */
+
+      const ghost = dragItem.cloneNode(true);
+      if (ghost.id) ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+      ghost.classList.add('ts-ui-sortable__ghost');
+      ghost.classList.remove('ts-ui-sortable__item--source');
+      Object.assign(ghost.style, {
+        position: 'fixed',
+        left: rect.left + 'px',
+        top: rect.top + 'px',
+        width: rect.width + 'px',
+        margin: '0',
+        zIndex: '100000',
+        pointerEvents: 'none',
+        boxSizing: 'border-box',
+      });
+      document.body.appendChild(ghost);
+
+      
+      /* ---- Collapse source item (CSS handles the visual collapse via --source class) ---- */
+
+      dragItem.classList.add('ts-ui-sortable__item--source');
+
+      
+      /* ---- Move placeholder with FLIP animation ---- */
+
+      function movePlaceholder(clientY) {
+        const nodes = [...el.children].filter(
+          (n) =>
+            n !== dragItem &&
+            (n.classList.contains('ts-ui-sortable__item') ||
+             n.classList.contains('ts-ui-sortable__placeholder'))
+        );
+
+        // Find target position
+        let target = null;
+        for (let i = 0; i < nodes.length; i++) {
+          const node = nodes[i];
+          if (node === placeholder) continue;
+          const r   = node.getBoundingClientRect();
+          const mid = r.top + r.height / 2;
+          if (clientY < mid) { target = node; break; }
+        }
+
+        // Skip if placeholder is already in the right spot
+        const currentNext = placeholder.nextElementSibling;
+        if (target === currentNext) return;
+        if (!target && currentNext === null) return;
+
+        // FLIP: snapshot â†’ DOM move â†’ animate
+        const snap = flipSnapshot(el, dragItem);
+
+        if (target) {
+          el.insertBefore(placeholder, target);
+        } else {
+          el.appendChild(placeholder);
+        }
+
+        flipAnimate(snap, el, dragItem);
+      }
+
+      function move(ev) {
+        if (ev.pointerId !== pid) return;
+        ghost.style.left = ev.clientX - offsetX + 'px';
+        ghost.style.top  = ev.clientY - offsetY + 'px';
+        movePlaceholder(ev.clientY);
+      }
+
+      function up(ev) {
+        if (ev.pointerId !== pid) return;
+        try { dragHandle.releasePointerCapture(pid); } catch (_) {}
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+
+        ghost.remove();
+
+        if (placeholder && placeholder.parentNode) {
+          placeholder.parentNode.insertBefore(dragItem, placeholder);
+          placeholder.remove();
+        }
+
+        dragItem.classList.remove('ts-ui-sortable__item--source');
+        el.classList.remove('ts-ui-sortable--sorting');
+
+        // Clean up any lingering transforms from FLIP
+        for (const child of el.children) {
+          child.style.transform = '';
+        }
+
+        el.dispatchEvent(new CustomEvent('ts-ui:sort-end', { bubbles: true }));
+      }
+
+      move(e);
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    });
+  });
+}
+
+
+
+
+ // --- Panel Draggable Functionality (Optimized with Side-Sticking) ---
+    function makeDraggable(el, handle, keyPosX, keyPosY) {
+        let isDragging = false;
+        let rafId = null;
+        let initialRect = null;
+        let initialMouseX = 0;
+        let currentMouseX = 0;
+        let initialMouseY = 0;
+        let currentMouseY = 0;
+        let isStuckToSide = false;
+        let stuckSide = null; // 'left' or 'right'
+        const SNAP_THRESHOLD = 50; // pixels from edge to trigger snap
+        const STICK_ZONE = 30; // pixels from edge to consider "stuck"
+
+        // Cache for panel dimensions (updated only when needed)
+        let cachedPanelWidth = 0;
+        let cachedPanelHeight = 0;
+        let cachedViewportWidth = 0;
+        let cachedViewportHeight = 0;
+        let savedWidth = null; // Store original width when sticking
+        let savedHeight = null; // Store original height when sticking
+
+        // Function to update cached dimensions
+        const updateCachedDimensions = () => {
+            const rect = el.getBoundingClientRect();
+            cachedPanelWidth = rect.width;
+            cachedPanelHeight = rect.height;
+            cachedViewportWidth = window.innerWidth;
+            cachedViewportHeight = window.innerHeight;
+        };
+
+        // Function to check if panel should stick to side
+        const checkSideStick = (left) => {
+            // Update dimensions if needed
+            if (cachedPanelWidth === 0) {
+                updateCachedDimensions();
+            }
+
+            const distanceToLeft = left;
+            const distanceToRight = cachedViewportWidth - left - cachedPanelWidth;
+
+            // Check if close enough to left edge (within stick zone)
+            if (distanceToLeft <= STICK_ZONE && distanceToLeft >= -10) {
+                return 'left';
+            }
+            // Check if close enough to right edge (within stick zone)
+            if (distanceToRight <= STICK_ZONE && distanceToRight >= -10) {
+                return 'right';
+            }
+            return null;
+        };
+
+        // Function to apply side-sticking
+        const applySideStick = (side) => {
+            if (el.classList.contains('collapsed')) return; // Don't stick if collapsed
+
+            isStuckToSide = true;
+            stuckSide = side;
+
+            // Save current dimensions if not already saved
+            if (savedWidth === null) {
+                savedWidth = cachedPanelWidth;
+                savedHeight = cachedPanelHeight;
+            }
+
+            // Get appropriate width based on mode - use min-width to ensure content fits
+            const isNoTextMode = el.classList.contains('yss-buttons-notext');
+            const computedStyle = window.getComputedStyle(el);
+            const minWidth = isNoTextMode ? '380px' : '650px';
+            // Allow width to grow if content needs more space, but respect max-width from CSS
+            const maxWidthFromCSS = computedStyle.maxWidth;
+            const maxWidth = maxWidthFromCSS && maxWidthFromCSS !== 'none' ? maxWidthFromCSS : (isNoTextMode ? '500px' : '800px');
+
+            // Apply side-stick styles
+            el.style.top = '0px';
+            el.style.bottom = '0px';
+            el.style.height = '100vh';
+            el.style.maxHeight = '100vh';
+            el.style.minWidth = minWidth;
+            el.style.width = 'auto'; // Allow width to be flexible
+            el.style.maxWidth = maxWidth;
+            el.style.transform = ''; // Clear any transform to prevent overflow
+            el.style.willChange = 'auto'; // Reset will-change
+
+            if (side === 'left') {
+                el.style.left = '0px';
+                el.style.right = 'auto';
+            } else {
+                el.style.right = '0px';
+                el.style.left = 'auto';
+            }
+
+            el.classList.add('stuck-to-side', `stuck-${side}`);
+
+            // Update cached dimensions after applying side-stick
+            updateCachedDimensions();
+        };
+
+        // Function to release from side-sticking
+        const releaseSideStick = () => {
+            if (!isStuckToSide) return;
+
+            isStuckToSide = false;
+            stuckSide = null;
+
+            // Restore saved dimensions or use defaults
+            if (savedWidth !== null) {
+                el.style.width = savedWidth + 'px';
+                el.style.minWidth = '';
+                savedWidth = null;
+            } else {
+                const isNoTextMode = el.classList.contains('yss-buttons-notext');
+                el.style.width = isNoTextMode ? '380px' : '650px';
+                el.style.minWidth = '';
+            }
+
+            if (savedHeight !== null) {
+                el.style.height = savedHeight + 'px';
+                savedHeight = null;
+            } else {
+                el.style.height = 'auto';
+            }
+
+            // Restore max-height from CSS (don't restrict resizing - only prevent overflow)
+            // Remove inline max-height to allow CSS and user resizing
+            el.style.maxHeight = '';
+            el.style.maxWidth = '';
+            el.style.bottom = 'auto';
+            el.style.right = 'auto';
+
+            el.classList.remove('stuck-to-side', 'stuck-left', 'stuck-right');
+
+            // Clear stuck state from storage
+            GM_setValue(keyPosX + '_stuck', '');
+        };
+
+        // Function to dynamically adjust panel height based on viewport position
+        // Only called when NOT stuck to side and NOT dragging
+        const adjustPanelHeight = (top, left) => {
+            // Skip if stuck to side or collapsed
+            if (isStuckToSide || el.classList.contains('collapsed')) return;
+
+            // Get current dimensions
+            const rect = el.getBoundingClientRect();
+            const currentPanelHeight = rect.height;
+
+            // Calculate available space from current position
+            const availableHeight = cachedViewportHeight - top;
+
+            // Get the panel's max-height from CSS (if set) - but don't restrict resizing
+            const computedStyle = window.getComputedStyle(el);
+            const maxHeightCSS = computedStyle.maxHeight;
+            let maxHeight = cachedViewportHeight - 20; // Default: viewport - 20px margin
+
+            // Parse CSS max-height if it's a calc() or percentage
+            if (maxHeightCSS && maxHeightCSS !== 'none') {
+                if (maxHeightCSS.includes('calc')) {
+                    maxHeight = cachedViewportHeight - 20;
+                } else if (maxHeightCSS.includes('vh')) {
+                    const vhValue = parseFloat(maxHeightCSS);
+                    maxHeight = (cachedViewportHeight * vhValue) / 100;
+                } else if (maxHeightCSS.includes('px')) {
+                    maxHeight = parseFloat(maxHeightCSS);
+                }
+            }
+
+            // Only prevent overflow, don't restrict resizing
+            // Only set max-height if panel would overflow viewport
+            // This allows user to resize freely, but prevents overflow
+            if (top + currentPanelHeight > cachedViewportHeight - 10) {
+                // Panel would overflow, set max-height to prevent overflow only
+                const constrainedHeight = Math.max(
+                    availableHeight - 10,
+                    200 // Minimum height
+                );
+                // Only set max-height if it's less than current height to prevent overflow
+                // Don't restrict if user is resizing to make it larger
+                if (currentPanelHeight > constrainedHeight) {
+                    el.style.maxHeight = constrainedHeight + 'px';
+                }
+            } else {
+                // Panel fits, remove inline max-height to allow free resizing
+                // CSS max-height will still apply from stylesheet
+                el.style.maxHeight = '';
+            }
+        };
+
+        // Optimized drag function using requestAnimationFrame
+        const performDrag = () => {
+            if (!isDragging) return;
+
+            const deltaX = currentMouseX - initialMouseX;
+            const deltaY = currentMouseY - initialMouseY;
+
+            // Calculate new position from initial rect
+            let newLeft = initialRect.left + deltaX;
+            let newTop = initialRect.top + deltaY;
+
+            // Update cached dimensions if viewport might have changed
+            if (cachedViewportWidth !== window.innerWidth || cachedViewportHeight !== window.innerHeight) {
+                updateCachedDimensions();
+            }
+
+            // Check if we should stick to a side (only check, don't apply yet)
+            const shouldStick = checkSideStick(newLeft);
+
+            // If we're in the stick zone, snap to the edge for visual feedback
+            if (shouldStick) {
+                if (shouldStick === 'left') {
+                    newLeft = 0;
+                } else {
+                    newLeft = cachedViewportWidth - cachedPanelWidth;
+                }
+            }
+
+            // Constrain to viewport bounds - ALWAYS constrain to prevent overflow
+            newLeft = Math.max(0, Math.min(newLeft, cachedViewportWidth - cachedPanelWidth));
+            newTop = Math.max(0, Math.min(newTop, cachedViewportHeight - cachedPanelHeight));
+
+            // Calculate transform deltas
+            let deltaTransformX = newLeft - initialRect.left;
+            let deltaTransformY = newTop - initialRect.top;
+
+            // Ensure transform doesn't cause overflow - constrain transform itself
+            const maxTransformX = cachedViewportWidth - initialRect.left;
+            const maxTransformY = cachedViewportHeight - initialRect.top;
+            const minTransformX = -initialRect.left;
+            const minTransformY = -initialRect.top;
+
+            deltaTransformX = Math.max(minTransformX, Math.min(deltaTransformX, maxTransformX));
+            deltaTransformY = Math.max(minTransformY, Math.min(deltaTransformY, maxTransformY));
+
+            // Apply position using transform for better performance (GPU accelerated)
+            el.style.transform = `translate(${deltaTransformX}px, ${deltaTransformY}px)`;
+            el.style.willChange = 'transform';
+
+            // DO NOT adjust height during drag to prevent flickering
+            // Height adjustments only happen after drag ends
+
+            // Continue animation loop
+            rafId = requestAnimationFrame(performDrag);
+        };
+
+        handle.onmousedown = (e) => {
+            // Prevent dragging from input elements inside the header if any
+            if (e.target !== handle && e.target !== handle.querySelector('.yss-header-title')) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Initialize drag state
+            isDragging = true;
+
+            // Check if we're currently stuck to a side
+            isStuckToSide = el.classList.contains('stuck-to-side');
+            if (isStuckToSide) {
+                stuckSide = el.classList.contains('stuck-left') ? 'left' : 'right';
+            }
+
+            // If stuck, release first to allow free dragging
+            if (isStuckToSide) {
+                releaseSideStick();
+                // Update dimensions after releasing
+                updateCachedDimensions();
+            }
+
+            initialRect = el.getBoundingClientRect();
+            initialMouseX = e.clientX;
+            initialMouseY = e.clientY;
+            currentMouseX = e.clientX;
+            currentMouseY = e.clientY;
+
+            // Cache initial dimensions
+            updateCachedDimensions();
+
+            // Unset right/bottom styles if they exist (for initial positioning)
+            if (el.style.right !== 'auto' || el.style.bottom !== 'auto') {
+                el.style.right = 'auto';
+                el.style.bottom = 'auto';
+            }
+
+            // Get current position (accounting for any existing transform)
+            const currentRect = el.getBoundingClientRect();
+            // Ensure position is within viewport before starting drag
+            const constrainedTop = Math.max(0, Math.min(currentRect.top, cachedViewportHeight - cachedPanelHeight));
+            const constrainedLeft = Math.max(0, Math.min(currentRect.left, cachedViewportWidth - cachedPanelWidth));
+
+            el.style.top = constrainedTop + 'px';
+            el.style.left = constrainedLeft + 'px';
+            el.style.transform = '';
+
+            // Update initialRect to the constrained position
+            initialRect = el.getBoundingClientRect();
+
+            // Add dragging class for CSS styling
+            el.classList.add('dragging');
+
+            // Use passive event listeners for better performance
+            document.addEventListener('mousemove', handleMouseMove, { passive: false });
+            document.addEventListener('mouseup', closeDragElement, { once: true });
+
+            // Start animation loop
+            rafId = requestAnimationFrame(performDrag);
+        };
+
+        const handleMouseMove = (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+            currentMouseX = e.clientX;
+            currentMouseY = e.clientY;
+        };
+
+        function closeDragElement() {
+            if (!isDragging) return;
+
+            isDragging = false;
+
+            // Cancel animation frame
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+
+            // Remove event listeners
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', closeDragElement);
+
+            // Remove dragging class
+            el.classList.remove('dragging');
+
+            // Get final position (transform is still applied)
+            const finalRect = el.getBoundingClientRect();
+            // Constrain final position to viewport to prevent overflow
+            const finalTop = Math.max(0, Math.min(finalRect.top, cachedViewportHeight - cachedPanelHeight));
+            const finalLeft = Math.max(0, Math.min(finalRect.left, cachedViewportWidth - cachedPanelWidth));
+
+            // Check if we should stick to side based on final position
+            const shouldStick = checkSideStick(finalLeft);
+
+            if (shouldStick) {
+                // Apply side-stick with smooth transition
+                requestAnimationFrame(() => {
+                    applySideStick(shouldStick);
+                    // Save position and stuck state
+                    GM_setValue(keyPosX, el.style.left || '0px');
+                    GM_setValue(keyPosY, el.style.top || '0px');
+                    GM_setValue(keyPosX + '_stuck', shouldStick);
+                });
+            } else {
+                // Release from side if we were stuck
+                if (isStuckToSide) {
+                    releaseSideStick();
+                }
+
+                // Convert transform back to top/left for persistence
+                el.style.transform = '';
+                el.style.willChange = 'auto';
+                el.style.top = finalTop + 'px';
+                el.style.left = finalLeft + 'px';
+
+                // Final height adjustment (after position is set, only if not stuck)
+                requestAnimationFrame(() => {
+                    if (!isStuckToSide) {
+                        const rect = el.getBoundingClientRect();
+                        adjustPanelHeight(rect.top, rect.left);
+                    }
+                });
+
+                // Save the final position using the provided GM keys
+                GM_setValue(keyPosX, el.style.left);
+                GM_setValue(keyPosY, el.style.top);
+                // Clear stuck state
+                GM_setValue(keyPosX + '_stuck', '');
+            }
+        }
+
+        // Restore stuck state on initialization
+        const restoreStuckState = () => {
+            const savedStuckSide = GM_getValue(keyPosX + '_stuck', '');
+            if (savedStuckSide === 'left' || savedStuckSide === 'right') {
+                updateCachedDimensions();
+                isStuckToSide = true;
+                stuckSide = savedStuckSide;
+                requestAnimationFrame(() => {
+                    applySideStick(savedStuckSide);
+                });
+            }
+        };
+
+        // Restore stuck state after a short delay to ensure DOM is ready
+        setTimeout(restoreStuckState, 100);
+
+        // Handle panel resize (CSS resize property)
+        let panelResizeObserver = null;
+        let panelResizeTimeout = null;
+
+        const handlePanelResize = () => {
+            if (isDragging || isStuckToSide) return;
+
+            clearTimeout(panelResizeTimeout);
+            panelResizeTimeout = setTimeout(() => {
+                updateCachedDimensions();
+                const rect = el.getBoundingClientRect();
+                // Only adjust max-height if it would overflow, don't restrict resizing
+                adjustPanelHeight(rect.top, rect.left);
+            }, 50);
+        };
+
+        // Use ResizeObserver to detect panel resize (from CSS resize property)
+        if (window.ResizeObserver) {
+            panelResizeObserver = new ResizeObserver(handlePanelResize);
+            panelResizeObserver.observe(el);
+        } else {
+            // Fallback: listen to mouseup after potential resize
+            let isResizing = false;
+            el.addEventListener('mousedown', (e) => {
+                // Check if click is on resize handle (bottom-right corner)
+                const rect = el.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+                const threshold = 20;
+                if (clickX > rect.width - threshold && clickY > rect.height - threshold) {
+                    isResizing = true;
+                }
+            });
+            document.addEventListener('mouseup', () => {
+                if (isResizing) {
+                    isResizing = false;
+                    handlePanelResize();
+                }
+            });
+        }
+
+        // Update cached dimensions on window resize
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if (!isDragging) {
+                    updateCachedDimensions();
+                    if (isStuckToSide) {
+                        // Reapply side-stick with new viewport dimensions
+                        applySideStick(stuckSide);
+                    } else {
+                        const rect = el.getBoundingClientRect();
+                        adjustPanelHeight(rect.top, rect.left);
+                    }
+                }
+            }, 100);
+        });
+    }
+
+
+
+     // --- Optimized Draggable Functionality (Shared for modals and other components) ---
+    // This is a simplified version of makeDraggable without height management
+    function td_makeDraggable(el, keyPosX, keyPosY) {
+        const handle = el.querySelector('.yss-modal-title');
+        if (!handle) return;
+
+        let isDragging = false;
+        let rafId = null;
+        let initialRect = null;
+        let initialMouseX = 0;
+        let currentMouseX = 0;
+        let initialMouseY = 0;
+        let currentMouseY = 0;
+
+        // Cache for dimensions
+        let cachedElWidth = 0;
+        let cachedElHeight = 0;
+        let cachedViewportWidth = 0;
+        let cachedViewportHeight = 0;
+
+        const updateCachedDimensions = () => {
+            const rect = el.getBoundingClientRect();
+            cachedElWidth = rect.width;
+            cachedElHeight = rect.height;
+            cachedViewportWidth = window.innerWidth;
+            cachedViewportHeight = window.innerHeight;
+        };
+
+        // Optimized drag function using requestAnimationFrame
+        const performDrag = () => {
+            if (!isDragging) return;
+
+            const deltaX = currentMouseX - initialMouseX;
+            const deltaY = currentMouseY - initialMouseY;
+
+            // Calculate new position from initial rect
+            let newLeft = initialRect.left + deltaX;
+            let newTop = initialRect.top + deltaY;
+
+            // Update cached dimensions if viewport might have changed
+            if (cachedViewportWidth !== window.innerWidth || cachedViewportHeight !== window.innerHeight) {
+                updateCachedDimensions();
+            }
+
+            // Constrain to viewport bounds
+            newLeft = Math.max(0, Math.min(newLeft, cachedViewportWidth - cachedElWidth));
+            newTop = Math.max(0, Math.min(newTop, cachedViewportHeight - cachedElHeight));
+
+            // Apply position using transform for better performance (GPU accelerated)
+            el.style.transform = `translate(${newLeft - initialRect.left}px, ${newTop - initialRect.top}px)`;
+            el.style.willChange = 'transform';
+
+            // Continue animation loop
+            rafId = requestAnimationFrame(performDrag);
+        };
+
+        handle.style.cursor = 'move';
+
+        handle.addEventListener('mousedown', (e) => {
+            // Prevent dragging from interactive elements
+            if (e.target.closest('button, input, textarea, select, a, label')) return;
+            const panel = e.currentTarget.closest('.yss-modal-content');
+            if (panel && panel.classList.contains('docked')) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Initialize drag state
+            isDragging = true;
+            initialRect = el.getBoundingClientRect();
+            initialMouseX = e.clientX;
+            initialMouseY = e.clientY;
+            currentMouseX = e.clientX;
+            currentMouseY = e.clientY;
+
+            // Cache initial dimensions
+            updateCachedDimensions();
+
+            // Unset right/bottom styles if they exist
+            if (el.style.right !== 'auto' || el.style.bottom !== 'auto') {
+                el.style.right = 'auto';
+                el.style.bottom = 'auto';
+            }
+
+            // Get current position (accounting for any existing transform)
+            const currentRect = el.getBoundingClientRect();
+            el.style.top = currentRect.top + 'px';
+            el.style.left = currentRect.left + 'px';
+            el.style.transform = '';
+
+            // Add dragging class for CSS styling
+            el.classList.add('dragging');
+            handle.style.cursor = 'grabbing';
+            document.body.style.userSelect = 'none';
+
+            // Use passive event listeners for better performance
+            document.addEventListener('mousemove', handleMouseMove, { passive: false });
+            document.addEventListener('mouseup', closeDragElement, { once: true });
+
+            // Start animation loop
+            rafId = requestAnimationFrame(performDrag);
+        });
+
+        const handleMouseMove = (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+            currentMouseX = e.clientX;
+            currentMouseY = e.clientY;
+        };
+
+        function closeDragElement() {
+            if (!isDragging) return;
+
+            isDragging = false;
+
+            // Cancel animation frame
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+
+            // Remove event listeners
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', closeDragElement);
+
+            // Remove dragging class
+            el.classList.remove('dragging');
+            handle.style.cursor = 'move';
+            document.body.style.userSelect = '';
+
+            // Get final position (transform is still applied)
+            const finalRect = el.getBoundingClientRect();
+            const finalTop = finalRect.top;
+            const finalLeft = finalRect.left;
+
+            // Convert transform back to top/left for persistence
+            el.style.transform = '';
+            el.style.willChange = 'auto';
+            el.style.top = finalTop + 'px';
+            el.style.left = finalLeft + 'px';
+
+            // Save the final position using the provided GM keys
+            GM_setValue(keyPosX, el.style.left);
+            GM_setValue(keyPosY, el.style.top);
+        }
+    }
+
+
+/*
+
+    ToolskinUIKit.init(document); // auto on DOMContentLoaded
+ToolskinUIKit.Toast.show('Saved', { type: 'success', title: 'Done' });
+ToolskinUIKit.Draggable(el, { handle: '.my-handle' });
+ToolskinUIKit.EnhanceNumberInput(inputEl);
+ToolskinUIKit.TableBulk(wrapEl);
+ToolskinUIKit.AccordionFromSchema(containerEl, {
+  multiple: true,
+  layout: 'separated',
+  toggle: 'plus',
+  items: [
+    { title: 'One', html: '<p>Rich HTML</p>', icon: 'fa-solid fa-star', open: true },
+    { title: 'Two', html: '…', open: false }
+  ]
+});
+
+*/

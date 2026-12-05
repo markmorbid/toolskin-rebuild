@@ -1,0 +1,9 @@
+TOOLSKIN V3 — Webdeck Player theme
+Built on Toolskin Design System (toolskin.css + runtime).
+Extends toolskin_v2 with:
+  - Seekbar + volume progress trail (via --ts-range-val CSS var)
+  - Slide-out playlist panel (popover="manual") with track list
+  - Responsive layout via container queries (@container wdp)
+  - 44px touch targets on transport buttons (Fitts's Law)
+  - Full token compliance — no raw hex/px magic numbers
+Accent: neon green on dark chrome. Font Awesome transport icons.

@@ -1,0 +1,120 @@
+/* Shared control layout; the selected Toolskin theme supplies the skin. */
+#player-info > :is(.wdp-theme-row, .wdp-playlist-wrap) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ts-player-gap, 4px);
+    min-inline-size: 0;
+}
+
+#player-info > .wdp-theme-row {
+    grid-row: 2;
+}
+
+#player-info > .wdp-playlist-wrap {
+    grid-row: 3;
+}
+
+#player-info :is(#themeSelector, #playlistSelector) {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: none;
+}
+
+#player-control-panel .wdp-volume-wrap {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--ts-player-gap, 4px);
+    min-inline-size: 0;
+}
+
+#player-control-panel #volumeBar {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: none;
+}
+
+@media (min-width: 561px) {
+    #player-control-panel > .wdp-controls-row {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--ts-player-gap, 4px);
+    }
+}
+
+@media (max-width: 560px) {
+    #player-control-panel .wdp-volume-wrap {
+        flex: 1 1 calc(3 * var(--ts-btn-h, 40px));
+    }
+}
+
+/* Library dialog does not add controls to the established player layout. */
+#wdp-playlist-manager {
+    color: var(--ts-text-primary, #e9eaf0);
+    background: var(--ts-bg-2, #18191d);
+    border: 1px solid var(--ts-border-1, #3d4149);
+    border-radius: var(--ts-radius-md, 10px);
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    padding: 1rem;
+    color-scheme: dark;
+}
+#wdp-playlist-manager::backdrop {
+    background: rgb(0 0 0 / .6);
+}
+#wdp-playlist-manager :is(label, input:not([type="file"]), select, textarea) {
+    display: block;
+    width: 100%;
+}
+#wdp-playlist-manager label {
+    margin-block: .65rem .25rem;
+}
+#wdp-playlist-manager :is(input:not([type="file"]), select, textarea, button) {
+    color: inherit;
+    background: var(--ts-bg-3, #24262c);
+    border: 1px solid var(--ts-border-1, #3d4149);
+    border-radius: var(--ts-radius-sm, 5px);
+    padding: .5rem .65rem;
+    font: inherit;
+}
+#wdp-playlist-manager :is(textarea, input:not([type="file"])) {
+    box-sizing: border-box;
+}
+#wdp-playlist-manager textarea {
+    resize: vertical;
+}
+#wdp-playlist-manager button:not(:disabled) {
+    cursor: pointer;
+}
+#wdp-playlist-manager :focus-visible {
+    outline: 2px solid var(--ts-accent, #f7931a);
+    outline-offset: 2px;
+}
+#wdp-playlist-manager :is(.wdp-manager-heading, .wdp-manager-actions) {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+}
+#wdp-playlist-manager .wdp-manager-heading {
+    justify-content: space-between;
+}
+#wdp-playlist-manager h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+#wdp-manager-help {
+    font-size: .85rem;
+    color: var(--ts-text-secondary, #b9bdc7);
+}
+#wdp-playlist-manager .wdp-manager-transfer {
+    border-top: 1px solid var(--ts-border-1, #3d4149);
+    margin-top: .8rem;
+    padding-top: .8rem;
+}
+#wdp-manager-message:empty {
+    display: none;
+}

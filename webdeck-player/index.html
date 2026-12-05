@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="referrer" content="strict-origin-when-cross-origin">
+        <meta name="author" content="Chris"/>
+        <meta name="description" content="Webdeck Player — Toolskin v3 theme"/>
+        <!-- The webdeck player is scoiped and  sized directly on the viewport and  root container., so its sized directly on the root. but it can be moved  to a  simple nested container via css). -->
+        <meta name="viewport" content="width=600, height=300"/>
+        <title>Toolskin Webdeck Player</title>
+<!-- 
+        <link rel="icon" href="./themes/toolskin_v3/favicon.ico" sizes="any">
+        <link rel="icon" href="./themes/toolskin_v3/favicon.ico" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="./themes/toolskin_v3/favicon.ico"> -->
+
+        <!--Early paing  Assets preload  of the required   dependencies beore anything else loads 
+        Must be loaded before anything else (fonts, icons, libraries, external sources).-->
+         <script src="./vendor/toolskin/toolskin-assets.js" defer></script> 
+        <!-- <script src="https://satsea.io/toolskin-rebuild/assets/js/toolskin-assets.js" defer></script> -->
+          <!-- Google Fonts - render-blocking (critical for body text) -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" />
+        <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" /></noscript>
+        <!--Preloader Boot scoped css block -->
+        <style id="ts-preloader-boot">
+            /* FOUC guard: body background locks to the dark default before external CSS parses.
+             Prevents white flash on cold loads. The external stylesheet overrides this once loaded. */
+
+
+           
+
+            html.ts-preloader-lock .ts-preloader,
+            .ts-preloader {
+            visibility: hidden !important;
+            pointer-events: none !important;
+            display: none !important;
+            }
+
+            /* Ensure preloader overlay paints before external CSS resolves.
+             Fallback background mirrors --ts-bg-body dark default. */
+            html.ts-preloader-lock .ts-preloader {
+            opacity: 0 !important;
+            visibility: none !important;
+            pointer-events: auto !important;
+            background-color: #0c0d0f !important;
+            display: none !important;
+
+            }
+
+            /* Hide sidebar during preloader (it's outside #ts-main) */
+            html.ts-preloader-lock .ts-oce-panel.ts-oce--open,
+            html.ts-preloader-lock #ts-debug-root,
+            html.ts-preloader-lock .ts-oce-panel.ts-oce--open .ts-oce-fab {
+            opacity: 0 !important;
+            z-index: -20 !important;
+
+            pointer-events: none !important;
+            }
+
+      
+        </style>
+        <!--Preloader Lock + Font Preload + Toolskin config -->
+        <script>
+           //document.documentElement.classList.add('ts-preloader-lock');
+         
+          // Font-gate: reveal preloader text only after the two fonts it uses are loaded.
+          // Uses document.fonts.load() for specific families (resolves fast, doesn't wait for FA).
+          Promise.all([document.fonts.load('600 1em "Space Grotesk"'), document.fonts.load('400 1em "JetBrains Mono"') ]).then(function () {document.documentElement.classList.add('ts-fonts-ready'); }); 
+        </script>
+
+        <!-- Toolskin Core JS (local or hosted)-->
+        <!-- <script src="./themes/toolskin_v3/toolskin.js" defer></script> -->
+        <script src="./vendor/toolskin/toolskin.js" defer></script>
+
+
+        <!-- Toolskin Core CSS stylesheet (local or hosted)-->
+        <!-- <link rel="stylesheet" href="./themes/toolskin_v3/toolskin.css"/> -->
+        <link rel="stylesheet" href="./vendor/toolskin/toolskin.css"/>
+
+        <!-- Webdeck Theme's custom CSS stylesheet (path must lead to the theme folder and file name) -->
+        <!-- <link rel="stylesheet" href="./themes/toolskin_v3/webdeck-player_v3.css"/> -->
+        <link rel="stylesheet" href="./themes/toolskin_v3/webdeck-player.css" id="player-theme" />
+        <link rel="stylesheet" href="./webdeck-layout.css" />
+
+        <!-- Normal Toolskin Init if the next method is not used (uncomment)-->
+       <!--  <script type="text/javascript"> window.addEventListener('ts:ready', () => {console.log('✅ Toolskin Framework Initialized'); console.log('Config:', Toolskin.config); }); </script> -->
+
+        <!-- Vital: the script to bridge the functionalities of toolksin wrappers and handlers  directly to wedeck player seamlessly.-->
+        <script src="./themes/toolskin_v3/toolskin-bridge.js" defer></script>
+        <!-- Bridge v3: extends v2 with playlist panel + seek fill -->
+        <script src="./playlist-library.js" defer></script>
+        <script src="./playlist-snapshot.js" defer></script>
+        <script src="./themes/toolskin_v3/toolskin-bridge-v3.js" defer></script>
+
+        <script src="./script.js" defer></script>
+        <script src="./playlist-manager.js" defer></script>
+
+
+        <!-- Core Webdeck  player legacy script.js. 
+        ths one is fully customzed to hold  Toolskin features, 
+        so it wont handle any other themes properly.
+        Without this the player itself won't work-->
+
+
+    </head>
+
+    <body>
+       
+        <div id="web-deck-player">
+
+            <header id="player-title-bar">
+                <span class="wdp-title">Webdeck Player</span>
+            </header>
+
+            <main id="player-main-section">
+                <div id="player-display">
+                    <div id="youtube-player"></div>
+                </div>
+
+                <aside id="player-info">
+                    <div id="info-screen">
+                        <p id="songLabel"><b>Loading...</b></p>
+                        <div id="statusLabel"><br></div>
+                    </div>
+
+                    <div class="player-row wdp-theme-row">
+                        <select class="ts-ui-select_css" title="Select Theme" id="themeSelector" data-tooltip="Select Theme"></select>
+                        <button id="videoButton" class="toggle-button" type="button" state="on" title="Toggle Video"><span>Video</span></button>
+                    </div>
+
+                    <div class="player-row wdp-playlist-wrap">
+                        <select class="ts-ui-select_css" title="Select Playlist" id="playlistSelector" data-tooltip="Select Playlist"></select>
+                    </div>
+                </aside>
+            </main>
+
+            <footer id="player-control-panel">
+                <div class="wdp-seek-wrap">
+                    <input type="range" id="seekBar" title="Seek" value="0" min="0" max="100">
+                </div>
+
+                <div class="wdp-controls-row">
+                    <div class="playing-controls wdp-transport ts-btn-group">
+
+                        <button id="prevButton" data-tooltip="Previous Track" type="button" data-icon="fa-solid fa-backward-step"></button>
+
+                        <button id="playButton" data-tooltip="Play / Pause" type="button" data-icon="fa-solid fa-play"></button>
+
+                        <button id="stopButton" data-tooltip="Stop" type="button" data-icon="fa-solid fa-stop"></button>
+                        <button id="nextButton" data-tooltip="Next Track" type="button" data-icon="fa-solid fa-forward-step"></button>
+
+
+                    </div>
+
+                    <div class="playing-controls wdp-shuffle-wrap">
+                        <button id="shuffleButton" class="toggle-button" type="button" state="off" data-tooltip="Toggle Shuffle"><span data-icon="fa-solid fa-shuffle">Shuffle</span></button>
+                    </div>
+
+                    <div id="player-volume" class="player-col wdp-volume-wrap">
+                        <button id="volumeButton" title="Mute / Unmute" type="button" style="--ts-btn-scale:.65;"></button>
+                        <input type="range" id="volumeBar" title="Volume" min="0" max="100" value="50">
+                    </div>
+
+                    <div class="playing-controls wdp-info-wrap">
+                        <button id="infoButton" title="Info" type="button" data-tooltip="More Info"></button>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <dialog id="wdp-playlist-manager" aria-labelledby="wdp-manager-title">
+            <div class="wdp-manager-heading">
+                <h2 id="wdp-manager-title">Manage playlists</h2>
+                <button type="button" id="wdp-manager-close" aria-label="Close playlist manager">×</button>
+            </div>
+            <label for="wdp-manager-saved">Saved playlists</label>
+            <select id="wdp-manager-saved"></select>
+            <form id="wdp-manager-form">
+                <label for="wdp-manager-name">Name</label>
+                <input id="wdp-manager-name" maxlength="100" placeholder="My playlist">
+                <label for="wdp-manager-source">YouTube link or video IDs</label>
+                <textarea id="wdp-manager-source" rows="5" required aria-describedby="wdp-manager-help" placeholder="Paste a playlist link or video IDs"></textarea>
+                <p id="wdp-manager-help">Paste a YouTube playlist URL, or add video IDs separated by commas. For offline titles, use one <code>ID | Title</code> per line.</p>
+                <div class="wdp-manager-actions">
+                    <button type="submit" value="temporary">Load once</button>
+                    <button type="submit" value="save">Save &amp; load</button>
+                    <button type="button" id="wdp-manager-delete" hidden>Delete saved list</button>
+                </div>
+            </form>
+            <div class="wdp-manager-actions wdp-manager-transfer">
+                <button type="button" id="wdp-manager-import">Import JSON / CSV</button>
+                <button type="button" id="wdp-manager-json">Export JSON</button>
+                <button type="button" id="wdp-manager-csv">Export CSV</button>
+                <input type="file" id="wdp-manager-file" accept=".json,.csv,application/json,text/csv" hidden>
+            </div>
+            <p id="wdp-manager-message" role="status"></p>
+        </dialog>
+
+    </body>
+
+</html>

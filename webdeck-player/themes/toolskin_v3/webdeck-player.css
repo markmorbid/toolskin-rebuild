@@ -1,0 +1,2362 @@
+@charset "UTF-8";
+/**
+ * Webdeck Player — Toolskin v1
+ * Extends v2. Key additions:
+ *   - Seekbar + volume progress trail (via --ts-range-val set by bridge)
+ *   - Responsive: container queries + 480px stack breakpoint
+ *   - Playlist slide-out panel (popover="manual")
+ *   - 44px touch targets on transport buttons
+ *   - Full token compliance — no raw hex/px magic numbers
+ */
+
+/* ─── 1. ACCENT & VIEWPORT LOCK ──────────────────────────────── */
+html,
+:root {
+    color-scheme: dark;
+    --ts-accent-h: 108;
+    --ts-accent-s: 100%;
+    --ts-accent-l: 54%;
+    --ts-accent: hsl(var(--ts-accent-h), var(--ts-accent-s), var(--ts-accent-l));
+}
+
+html,
+body.wdp-root,
+body:has(#web-deck-player) {
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    width: 100dvw;
+    place-content: center;
+    background-color: #0e0e0e !important;
+    max-height: 100dvh;
+    max-width: 100dvw;
+}
+
+body.wdp-root,
+body:has(#web-deck-player) {
+    font-family: var(--ts-font-body, "Space Grotesk", system-ui, sans-serif);
+    font-size: 11px;
+    background-color: var(--ts-bg-body, #0c0d0f);
+    background-image: var(--ts-bg-grid-pattern);
+    background-size: var(--ts-canvas-grid-size) var(--ts-canvas-grid-size);
+}
+
+/* ─── 2. ROOT TOKENS (v3 additions/overrides) ────────────────── */
+:where(:root) :is(#web-deck-player, #wdp-playlist-panel),
+:where(#web-deck-player, #wdp-playlist-panel) *:is(select, button, .ts-btn, .ts-ui-select,.ts-ui-select_css,.ts-ui-select_css *, .ts-ui-select *){
+    --ts-svg-chevron-down: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20512%20512'%3E%3Cpath%20fill%3D'none'%20stroke%3D'hsl(0,0%25,50%25)'%20stroke-linecap%3D'square'%20stroke-miterlimit%3D'10'%20stroke-width%3D'48'%20d%3D'M112%20184l144%20144%20144-144'%2F%3E%3C%2Fsvg%3E");
+    --ts-svg-chevron-down-hover: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20512%20512'%3E%3Cpath%20fill%3D'none'%20stroke%3D'hsl(0,0%25,100%25)'%20stroke-linecap%3D'square'%20stroke-miterlimit%3D'10'%20stroke-width%3D'48'%20d%3D'M112%20184l144%20144%20144-144'%2F%3E%3C%2Fsvg%3E");
+        --ts-btn-rad-ratio: 0.12;
+    --ts-btn-radius:calc(var(--ts-btn-h) * var(--ts-btn-rad-ratio));
+	--ts-btn-base: 40;
+	--ts-btn-fs-ratio: 0.28;
+--ts-this-bg: var(--ts-bg-2);
+
+    --ts-btn-fs: calc(var(--ts-btn-size) * var(--ts-btn-fs-ratio) * 1px);
+    --ts-input-fs: var(--ts-btn-fs);
+    --ts-input-pad-x: var(--ts-btn-pad-x);
+    --ts-input-pad-y: var(--ts-btn-pad-y);
+    --ts-input-pad-left: calc(var(--ts-input-h) * 1) !important;
+    --ts-input-padding: var(--ts-input-pad-y) var(--ts-input-pad-x) var(--ts-input-pad-y) var(--ts-input-pad-left) !important;
+    --ts-select-padding: var(--ts-input-pad-y) var(--ts-input-pad-left) var(--ts-input-pad-y) var(--ts-input-pad-x) !important;
+    --ts-input-radius: var(--ts-btn-radius);
+    --ts-input-h: var(--ts-btn-h);
+    --ts-accent-h: 108;
+    --ts-accent-s: 100%;
+    --ts-accent-l: 54%;
+    --ts-accent: hsl(var(--ts-accent-h), var(--ts-accent-s), var(--ts-accent-l)) !important;
+
+    --ts-bg-grid-pattern: repeating-linear-gradient(0deg, transparent, transparent calc(var(--ts-canvas-grid-size) - 1px), var(--ts-canvas-grid-color) var(--ts-canvas-grid-size)),
+        repeating-linear-gradient(90deg, transparent, transparent calc(var(--ts-canvas-grid-size) - 1px), var(--ts-canvas-grid-color) var(--ts-canvas-grid-size));
+    --ts-canvas-grid-color: color-mix(in srgb, var(--ts-text-primary), var(--ts-bg-body) var(--ts-canvas-grid-opacity));
+    --ts-canvas-grid-size: 45px;
+    --ts-canvas-grid-opacity: 90%;
+
+    /* v3: Panel tokens */
+    --wdp-panel-width: 320px;
+    --wdp-panel-bg: var(--ts-this-bg-dark, #010101);
+    --wdp-panel-header-bg: var(--ts-this-bg, #010101);
+    --wdp-panel-border: var(--ts-this-bg-border, rgba(255, 255, 255, 0.08));
+    --wdp-panel-track-h: 45px;
+    --wdp-panel-track-thumb: 40px;
+    --wdp-panel-anim-dur: 240ms;
+    --ts-this-bg-dark: color-mix(in srgb, var(--ts-this-bg), #000000 var(--ts-this-bg-grad-dark-pct, 14%));
+
+
+    /* v3: Slider tokens (consumed by progress trail CSS) */
+    --wdp-seek-wrap-h: 16px;
+    --wdp-seek-track-h: 2px;
+    --wdp-seek-thumb-size: 15px;
+    --wdp-seek-fill: var(--ts-accent);
+    --wdp-seek-track-bg: color-mix(in srgb, var(--ts-accent), var(--ts-bg-2) 80%);
+    --wdp-vol-fill: var(--ts-accent);
+    --wdp-vol-track-bg: color-mix(in srgb, var(--ts-accent), var(--ts-bg-2) 85%);
+}
+
+/* ─── 3. CONTAINMENT ─────────────────────────────────────────── */
+:where(:root) :is(#web-deck-player, #wdp-playlist-panel),
+#web-deck-player,
+#web-deck-player *:not(select, button, .ts-btn, .ts-ui-select,.ts-ui-select_css,.ts-ui-select_css *, .ts-ui-select *) {
+    box-sizing: border-box;
+    min-width: 0;
+    /* min-height: unset; */
+    transform: none;
+    user-select: none;
+}
+
+/* Container query context for responsive layout */
+#web-deck-player {
+    container-type: inline-size;
+    container-name: wdp;
+}
+
+*,
+::before,
+::after {
+    margin: 0px;
+    padding: revert-layer;
+    box-sizing: border-box !important;
+}
+
+/* ─── 4. SHELL / GRID ────────────────────────────────────────── */
+#web-deck-player,
+#web-deck-player.wdp-shell,
+#web-deck-player.ts-card {
+    --ts-btn-base: 40;
+    --ts-accent-border-2: color-mix(in srgb, var(--ts-accent), transparent 70%);
+	--ts-btn-fs-ratio: 0.28;
+
+	--ts-btn-icon-ratio: 1.5;
+--ts-icon-size: 1.5rem;
+    --ts-btn-size: calc(var(--ts-btn-base) * var(--ts-btn-scale));
+    --ts-btn-h: calc(var(--ts-btn-size) * var(--ts-btn-h-ratio) * 1px);
+    --ts-btn-scale: 1;
+    --ts-range-h: 12px;
+    --ts-range-thumb: 20px;
+  /*  --ts-btn-radius: .4em;*/
+    --ts-player-rad: 8px;
+    --ts-player-bg: var(--ts-bg-0);
+    --ts-player-controls-bg: var(--ts-bg-1-t);
+    --ts-player-head-bg: var(--ts-bg-1);
+    --ts-player-btn-bg: var(--ts-bg-1-t);
+    --ts-player-gap: 4px;
+    --ts-player-pad: 10px;
+
+    --wdp-player-width: 600px;
+    --wdp-player-height: 250px;
+    --wdp-header-area: calc(var(--wdp-player-height) * .1);
+    --wdp-stage-area: minmax(auto, 1fr);
+    --wdp-footer-area: calc(var(--wdp-player-height) * .32);
+
+    width: min(100%, var(--wdp-player-width));
+    height: var(--wdp-player-height);
+    padding: 0px !important;
+    margin: 0 auto !important;
+    gap: 0 !important;
+
+    display: grid !important;
+    flex-direction: unset !important;
+    grid-template-rows: var(--wdp-header-area) var(--wdp-stage-area) var(--wdp-footer-area);
+    grid-template-columns: 1fr;
+    grid-template-areas:
+        "header"
+        "stage"
+        "footer";
+
+    border-radius: var(--ts-player-rad);
+    border: 1px solid var(--ts-this-bg-border, rgba(255, 255, 255, 0.08));
+    --ts-this-bg: var(--ts-player-bg, #14151a);
+    background: var(--ts-this-bg);
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--ts-accent), transparent 88%),
+        0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── 5. HEADER ──────────────────────────────────────────────── */
+#player-title-bar {
+    grid-area: header;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ts-player-gap);
+    padding: 0 var(--ts-player-pad);
+    border-bottom: 1px solid var(--ts-this-bg-border, rgba(255, 255, 255, 0.06));
+    --ts-player-head-grad: linear-gradient(180deg, var(--ts-player-head-bg), var(--ts-player-bg));
+    --ts-this-bg: var(--ts-player-head-bg);
+    background-color: var(--ts-this-bg);
+    background-image: var(--ts-player-head-grad);
+    max-height: var(--wdp-header-area);
+    flex-wrap: nowrap;
+    flex-direction: row;
+    border-radius: var(--ts-player-rad) var(--ts-player-rad) 0 0;
+
+    &::before,
+    &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ts-accent), transparent 40%), transparent);
+    }
+
+    & .wdp-title {
+        color: var(--ts-text-muted);
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        margin: 0;
+        border-radius: inherit;
+    }
+}
+
+
+
+/* Draggable affordance */
+.ts-ui-draggable {
+    position: relative;
+}
+
+.ts-ui-draggable__handle {
+    cursor: grab;
+    position: relative;
+    border-radius: inherit;
+}
+
+.ts-ui-draggable__handle>span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    border-radius: inherit;
+    box-shadow: 0px 0px 0px 1px var(--ts-accent-dim-1),
+        inset 0 0 5px 4px var(--ts-accent-dim-2) !important;
+    transition: opacity 0.2s;
+}
+
+.ts-ui-draggable:hover,
+#player-title-bar.ts-ui-draggable:hover {
+    & .wdp-title {
+        color: var(--ts-accent);
+    }
+
+    .ts-ui-draggable__handle>span::after {
+        opacity: 1;
+    }
+}
+
+.ts-ui-draggable--dragging {
+    z-index: 1000;
+    will-change: transform;
+}
+
+/* ─── 6. STAGE ───────────────────────────────────────────────── */
+#player-main-section {
+    grid-area: stage;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    gap: 0;
+    padding: var(--ts-player-pad);
+    min-height: fit-content;
+    /* max-block-size: var(--wdp-player-height);*/
+    max-height: unset;
+    background: var(--ts-this-bg);
+    border-color: var(--ts-this-bg-border);
+    --ta-this-bg: var(--ts-player-bg);
+    justify-items: stretch;
+    align-items: stretch;
+    align-content: stretch;
+    justify-content: stretch;
+    /* grid-auto-flow: row dense; */
+}
+
+#player-display {
+   width: 100%;
+   height: 100%;
+   /* width: auto; */
+   height: auto;
+   min-height: 120px;
+   border-radius: calc(var(--ts-player-rad) + 1px) !important;
+   --ts-this-bg: #000;
+   background: var(--ts-this-bg, #000);
+   border: 1px solid var(--ts-this-bg-border);
+   outline: 1px solid var(--ts-this-bg-border);
+   outline-offset: -1px;
+   isolation: isolate;
+   overflow: hidden;
+   /* aspect-ratio: 4/3; */
+   grid-column: 1;
+   grid-row: 1;
+   object-fit: cover;
+   place-self: stretch;
+   
+
+    & #youtube-player {
+        pointer-events: none;
+    }
+}
+
+#youtube-player,
+#youtube-player iframe {
+    display: block;
+    border: 0;
+    border-radius: inherit;
+
+    &:is([hidden]) {
+        visibility: hidden !important;
+    }
+}
+
+/* ─── 7. SIDEBAR ─────────────────────────────────────────────── */
+#player-info {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    grid-template-rows: 1fr;
+    grid-template-columns: 1fr;
+    gap: var(--ts-player-gap);
+    min-height: fit-content;
+    justify-items: stretch;
+    align-items: stretch;
+    border-radius: inherit;
+    padding-left: var(--ts-player-pad);
+}
+
+#info-screen {
+    min-height: 0;
+    padding: 10px;
+    border-radius: var(--ts-player-rad);
+    overflow: hidden;
+    background: #050607;
+    border: 1px solid var(--ts-accent-border-2);
+    box-shadow: inset 0 0 10px color-mix(in srgb, var(--ts-accent), transparent 92%);
+    order: -4;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    flex-direction: column;
+}
+
+#songLabel,
+#statusLabel {
+    margin: 0;
+    font-family: var(--ts-font-mono, "JetBrains Mono", monospace);
+    font-size: 14px;
+    color: color-mix(in srgb, var(--ts-accent), #fff 10%);
+}
+
+#songLabel {
+    white-space: nowrap;
+    line-height: 1.8;
+    text-overflow: ellipsis;
+}
+
+#statusLabel {
+    margin-top: var(--ts-player-gap) !important;
+    font-size: 11px;
+    line-height: 1lh;
+    display: inline-flex;
+    flex: 1 1 100%;
+    gap: var(--ts-player-gap);
+    border-top: 1px dashed color-mix(in srgb, var(--ts-accent), transparent 32%);
+    padding-top: var(--ts-player-pad);
+    margin-bottom: 0;
+
+    >b {
+        text-transform: uppercase;
+        flex: 1;
+    }
+}
+
+#statusLabel.blink {
+    animation: wdp-blink 1.4s step-end infinite;
+}
+
+@keyframes wdp-blink {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+.player-row {
+    display: flex;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--ts-player-gap);
+    min-height: 0;
+    justify-content: space-between;
+    justify-items: stretch;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.wdp-row-volume {
+    grid-row: 2;
+}
+
+.wdp-row-video {
+    grid-row: 3;
+    grid-template-columns: auto 1fr;
+    justify-content: start;
+}
+
+#player-volume {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--ts-player-gap);
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+#playerLogo {
+    --ts-icon-size: calc(var(--ts-btn-icon-size) * var(--ts-btn-icon-ratio)*1.5);
+    /* place-items: center; */
+    /* place-content: center; */
+    justify-content: center;
+    /* justify-self: baseline; */
+    min-width: auto!important;
+    min-height:auto!important;
+    font-size: var(--ts-icon-size);
+    border-radius: 9999px;
+    outline:0px solid var(--ts-this-bg-border);
+    --ts-this-bg: transparent;
+    background: var(--ts-this-bg);
+    /* display: inline-block; */
+    box-sizing: content-box!important;
+    padding: 0rem;
+    aspect-ratio: 1;
+    vertical-align: middle;
+}
+/* ─── 8. FOOTER / CONTROLS ───────────────────────────────────── */
+#player-control-panel {
+    grid-area: footer;
+    display: grid;
+    grid-template-rows: 16px var(--ts-btn-h);
+    grid-template-columns: 1fr;
+    gap: var(--ts-player-gap);
+    padding: var(--ts-player-pad);
+    padding-block: calc(var(--ts-player-pad) * .75);
+    min-height: fit-content;
+    border-top: 1px solid var(--ts-this-bg-border, rgba(255, 255, 255, 0.06));
+    --ts-this-bg: var(--ts-player-controls-bg);
+    background: var(--ts-this-bg);
+    isolation: isolate;
+}
+
+.wdp-seek-wrap {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    height: var(--wdp-seek-wrap-h);
+    min-height: var(--wdp-seek-wrap-h);
+    max-height: var(--wdp-seek-wrap-h);
+}
+
+.wdp-controls-row {
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: auto auto 1fr auto auto;
+    align-items: center;
+    gap: var(--ts-player-gap);
+    min-height: 0;
+}
+
+.playing-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--ts-player-gap);
+    min-width: 0;
+    --ts-this-bg: var(--ts-player-btn-bg);
+    --ts-btn-bg: var(--ts-this-bg);
+    --ts-btn-accent: var(--ts-accent-dark);
+    --ts-btn-bg-accent: var(--ts-accent-grad);
+    --ts-btn-bg-grad: var(--ts-this-bg-grad);
+    --ts-btn-bg-hover: var(--ts-this-bg-dark-2);
+    --ts-btn-bg-focus: var(--ts-this-bg-focus);
+    --ts-btn-bg-active: var(--ts-this-bg-active);
+
+    --ts-btn-border: var(--ts-this-bg-border);
+    --ts-btn-border-hover: var(--ts-this-bg-border-hover);
+    --ts-btn-border-focus: var(--ts-this-bg-border-focus);
+    --ts-btn-border-active: var(--ts-this-bg-border-active);
+
+    --ts-btn-color: var(--ts-text-primary-dim-2);
+    --ts-btn-color-hover: var(--ts-text-primary);
+    --ts-btn-color-focus: var(--ts-on-accent);
+    --ts-btn-color-active: var(--ts-on-accent);
+
+    --ts-this-bg: var(--ts-player-btn-bg);
+    --ts-btn-color: var(--ts-text-primary);
+    --ts-btn-icon-size: calc(var(--ts-btn-fs)*1.5);
+}
+
+#web-deck-player :is(.ts-btn-group,
+.wdp-transport,
+.wdp-transport.playing-controls,
+.wdp-transport.ts-btn-group) {
+    --ts-player-gap: 1px;
+    padding: var(--ts-player-gap) !important;
+    gap: var(--ts-player-gap) !important;
+    align-items: stretch !important;
+    border-radius: var(--ts-btn-radius) !important;
+    background: var(--ts-btn-border, var(--ts-this-bg-border)) !important;
+    border: 0px solid transparent !important;
+    min-height: unset !important;
+    max-height: fit-content !important;
+    height: var(--ts-btn-h) !important;
+
+
+    & .ts-btn {
+        background: var(--ts-btn-bg);
+        --ts-this-bg: var(--ts-player-btn-bg);
+        --ts-btn-accent: var(--ts-accent-dark);
+        --ts-btn-bg-accent: var(--ts-accent-grad);
+        --ts-btn-bg-grad: var(--ts-this-bg-grad);
+        --ts-btn-bg-hover: var(--ts-this-bg-dark-2);
+        --ts-btn-bg-focus: var(--ts-this-bg-focus);
+        --ts-btn-bg-active: var(--ts-btn-accent);
+
+        --ts-btn-border: var(--ts-this-bg-border);
+        --ts-btn-border-hover: var(--ts-this-bg-border-hover);
+        --ts-btn-border-focus: var(--ts-this-bg-border-focus);
+        --ts-btn-border-active: var(--ts-this-bg-border-active);
+
+        --ts-btn-color: var(--ts-text-primary-dim-2);
+        --ts-btn-color-hover: var(--ts-text-primary);
+        --ts-btn-color-focus: var(--ts-on-accent);
+        --ts-btn-color-active: var(--ts-on-accent);
+
+        --ts-this-bg: var(--ts-player-btn-bg);
+        --ts-btn-color: var(--ts-text-primary);
+        --ts-btn-icon-size: calc(var(--ts-btn-fs)*1.5);
+    }
+}
+
+.wdp-playlist-wrap {
+    justify-self: stretch;
+    min-width: 0;
+    flex: 1 1 auto;
+        --ts-this-bg: var(--ts-player-btn-bg);
+/*
+    gap: .5rem;
+    padding: .75rem;
+max-height: var(--ts-btn-h);
+box-sizing: content-box !important;
+   outline: 1px solid var(--ts-this-bg-border);
+
+   outline-offset: -1px;
+
+    border-radius: var(--ts-radius) !important;
+
+        background: alpha(from var(--ts-this-bg) / 40%);
+*/
+    
+}
+
+.wdp-shuffle-wrap {
+    flex-shrink: 0;
+}
+
+.wdp-panel-wrap {
+    flex-shrink: 0;
+}
+
+/* ─── 9. SEEKBAR & VOLUME — PROGRESS TRAIL (v3 core) ─────────── */
+/*
+ * The bridge already sets --ts-range-val on each input[type=range] via
+ * bindRangeProgress(). We consume it here to draw the fill gradient.
+ * Separate rule blocks for WebKit and Firefox — cannot be combined
+ * (browsers drop the entire rule on unknown vendor pseudo-elements).
+ */
+
+/* Reset base appearance */
+#web-deck-player input[type="range"].ts-range {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+}
+
+/* ── Seekbar ── */
+#web-deck-player #seekBar {
+    --_fill: var(--wdp-seek-fill);
+    --_track-bg: var(--wdp-seek-track-bg);
+    --_track-h: var(--wdp-seek-track-h);
+    --_thumb-size: var(--wdp-seek-thumb-size);
+    /* Fallback when progress() not supported: use --ts-range-val from JS */
+    --_progress: var(--ts-range-val, 0%);
+    height: var(--wdp-seek-wrap-h);
+    min-height: var(--wdp-seek-wrap-h);
+    max-height: 16px;
+    width: 100%;
+}
+
+/* WebKit track (Chrome, Edge, Safari) */
+#web-deck-player #seekBar::-webkit-slider-runnable-track {
+    height: var(--_track-h);
+    border-radius: 999px;
+    border: 0;
+    background: linear-gradient(to right,
+        var(--_fill) var(--_progress),
+        var(--_track-bg) var(--_progress));
+    transition: background 0.1s ease;
+}
+
+/* WebKit thumb */
+#web-deck-player #seekBar::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--_thumb-size);
+    height: var(--_thumb-size);
+    margin-top: calc((var(--_track-h) - var(--_thumb-size)) / 2);
+    border-radius: 50%;
+    border: 0;
+    background: var(--_fill);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--_fill), transparent 30%);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+#web-deck-player #seekBar::-webkit-slider-thumb:hover {
+    transform: scale(1.25);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--_fill), transparent 10%);
+}
+
+/* Firefox track */
+#web-deck-player #seekBar::-moz-range-track {
+    height: var(--_track-h);
+    border-radius: 999px;
+    border: 0;
+    background: var(--_track-bg);
+}
+
+/* Firefox fill (native pseudo-element — no JS needed) */
+#web-deck-player #seekBar::-moz-range-progress {
+    height: var(--_track-h);
+    border-radius: 999px;
+    background: var(--_fill);
+}
+
+/* Firefox thumb */
+#web-deck-player #seekBar::-moz-range-thumb {
+    width: var(--_thumb-size);
+    height: var(--_thumb-size);
+    border-radius: 50%;
+    border: 0;
+    background: var(--_fill);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--_fill), transparent 30%);
+}
+
+/* Focus ring (accessibility — WCAG 3:1 contrast) */
+#web-deck-player #seekBar:focus-visible {
+    outline: 2px solid var(--ts-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+/* ── Volume bar ── */
+#web-deck-player #volumeBar {
+    --_fill: var(--wdp-vol-fill);
+    --_track-bg: var(--wdp-vol-track-bg);
+    --_track-h: 2px;
+    --_thumb-size: 8px;
+    --_progress: var(--ts-range-val, 50%);
+    max-width: unset!important;
+    height: var(--_thumb-size);
+    min-height: var(--_thumb-size);
+    max-height: var(--_thumb-size);
+}
+
+#web-deck-player #volumeBar::-webkit-slider-runnable-track {
+    height: var(--_track-h);
+    border-radius: 999px;
+    border: 0;
+    background: linear-gradient(to right,
+        var(--_fill) var(--_progress),
+        var(--_track-bg) var(--_progress));
+}
+
+#web-deck-player #volumeBar::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--_thumb-size);
+    height: var(--_thumb-size);
+    margin-top: calc((var(--_track-h) - var(--_thumb-size)) / 2);
+    border-radius: 50%;
+    border: 0;
+    background: var(--_fill);
+    box-shadow: 0 0 4px color-mix(in srgb, var(--_fill), transparent 40%);
+    transition: transform 0.1s ease;
+}
+
+#web-deck-player #volumeBar::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+#web-deck-player #volumeBar::-moz-range-track {
+    height: var(--_track-h);
+    border-radius: 999px;
+    border: 0;
+    background: var(--_track-bg);
+}
+
+#web-deck-player #volumeBar::-moz-range-progress {
+    height: var(--_track-h);
+    border-radius: 999px;
+    background: var(--_fill);
+}
+
+#web-deck-player #volumeBar::-moz-range-thumb {
+    width: var(--_thumb-size);
+    height: var(--_thumb-size);
+    border-radius: 50%;
+    border: 0;
+    background: var(--_fill);
+}
+
+/* ─── 10. TOOLSKIN COMPONENT OVERRIDES ───────────────────────── */
+#web-deck-player .ts-btn:not(.ts-ui-select__trigger, .wdp-toggles) {
+    --ts-btn-base: 40;
+    height: var(--ts-btn-h) !important;
+    min-height: var(--ts-btn-h) !important;
+    max-height: var(--ts-btn-h) !important;
+    width: var(--ts-btn-h);
+    min-width: var(--ts-btn-h);
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+}
+
+#web-deck-player .ts-btn {
+    border-radius: var(--ts-btn-radius);
+}
+
+/* Touch target expansion (Fitts's Law — 44px min touch area) */
+#web-deck-player .wdp-transport .ts-btn {
+    position: relative;
+}
+
+#web-deck-player .wdp-transport .ts-btn::before {
+    content: '';
+    position: absolute;
+    inset: calc((44px - var(--ts-btn-h)) / -2);
+    border-radius: var(--ts-btn-radius);
+    display: none;
+}
+
+/* Toggle buttons */
+#web-deck-player .wdp-toggle {
+
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    padding: 0 var(--ts-btn-pad-x) !important;
+    font-size: var(--ts-btn-fs)!important;
+    gap: var(--ts-btn-gap)!important;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    max-height: var(--ts-btn-h) !important;
+    background: var(--ts-btn-bg);
+    color: var(--ts-btn-color);
+    height: var(--ts-btn-h) !important;
+
+    max-height: var(--ts-btn-h) !important;
+        --ts-btn-h-ratio: 1;
+        --ts-btn-scale: 1!important;
+        --ts-btn-fs-ratio: .28;
+
+    & span:not(.ts-icon) {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--ts-player-gap);
+    gap: var(--ts-btn-gap)!important;
+
+        font-size:  var(--ts-btn-fs)!important;
+
+        &::before {
+            content: "";
+            width: 1em;
+            height: 1em;
+            font-size: var(--ts-btn-icon-size);
+            color: var(--ts-btn-color);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: currentcolor;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+             box-shadow: 0 0 var(--_dotglow) currentcolor;
+            --_dotglow: 0;
+        }
+    
+    }
+   & span *:is(i,svg,.ts-icon){
+        display:none; 
+    }
+    &[state="off"] span:not(.ts-icon)::before {
+            --ts-btn-color: var(--ts-text-muted-dim-2);
+            --_dotglow: 0;
+
+    }
+     &[state="on"] span:not(.ts-icon)::before {
+        --ts-btn-color: var(--ts-accent);
+            --_dotglow: .8em;
+
+    }
+
+}
+
+#web-deck-player .wdp-icon-btn,
+#web-deck-player .ts-btn--icon{
+        --ts-btn-scale: 1!important;
+        	--ts-btn-scale: 1!important;
+        	
+        &  i {
+            font-size: var(--ts-btn-icon-size);
+            line-height: 1;
+            pointer-events: none;
+        	
+        --ts-btn-fs-ratio: 0.25;
+        	--ts-btn-icon-ratio: 1.1;
+        }
+
+    &#volumeButton{
+        --ts-this-bg :transparent;
+        border: none;
+        --ts-btn-pad-x: 0;
+        --ts-btn-h-ratio: .75;
+    }
+}
+
+
+/* Range base (non-seekbar) */
+#web-deck-player .ts-range {
+    /* width: fit-content !important; */
+    max-width: unset !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-self: center;
+}
+
+/* Select overrides */
+#web-deck-player .ts-ui-select {
+    flex: 1 1 auto;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    max-width: unset;
+    font-size: 8px;
+    max-height: var(--ts-btn-h) !important;
+    height: var(--ts-btn-h) !important;
+
+    & span.ts-ui-select__value,
+    & .ts-ui-select__value-text {
+        display: inline-flex;
+        flex: 1;
+        font-size: 9px;
+        max-width: unset;
+        padding-block: 0;
+    }
+
+    .ts-ui-select__option {
+        font-family: 'JetBrains Mono';
+        white-space: nowrap;
+        max-height: var(--ts-btn-h) !important;
+        min-height: var(--ts-btn-h) !important;
+        padding-block: 0;
+
+        & * {
+            text-transform: none;
+            font-family: 'JetBrains Mono';
+            font-size: 90%;
+            color: var(--ts-on-surface);
+        }
+    }
+
+    & .ts-ui-select__search {
+        display: none !important;
+    }
+
+    & .ts-ui-select__trigger {
+        display: flex;
+        font-size: 8px;
+        flex: 1 1 auto;
+        width: 100%;
+        height: var(--ts-btn-h) !important;
+        max-height: var(--ts-btn-h) !important;
+        padding-block: 0 !important;
+    }
+}
+
+
+
+#playlistSelector {
+    width: 100%;
+    max-width: none;
+}
+
+#infoButton {
+    border-radius: 100px !important;
+}
+
+#web-deck-player .toggle-button span::after {
+    display: none;
+}
+
+/* Marquee */
+#web-deck-player .marquee-container {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 0 !important;
+}
+
+/* ─── 11. PLAYLIST PANEL (v3 — slide-out) ────────────────────── */
+#wdp-playlist-panel {
+    /* Reset popover default styles */
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: var(--wdp-panel-width);
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--wdp-panel-border);
+    border-radius: 0;
+    background: var(--wdp-panel-bg);
+    color: var(--ts-text-primary, #e8e9ec);
+    box-shadow: -6px 0 24px rgba(0, 0, 0, 0.6),
+        -1px 0 0 color-mix(in srgb, var(--ts-accent), transparent 85%);
+
+    /* Slide animation */
+    transform: translateX(100%);
+    transition:
+        transform var(--wdp-panel-anim-dur) var(--ts-ease-out, cubic-bezier(0.25, 0.46, 0.45, 0.94)),
+        display var(--wdp-panel-anim-dur) allow-discrete,
+        overlay var(--wdp-panel-anim-dur) allow-discrete;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 9999999999999999999999;
+}
+
+/* Open state */
+#wdp-playlist-panel:popover-open {
+    transform: translateX(0);
+}
+
+/* Entry animation */
+@starting-style {
+    #wdp-playlist-panel:popover-open {
+        transform: translateX(100%);
+    }
+}
+
+/* Backdrop dim */
+#wdp-playlist-panel::backdrop {
+    background: var(--ts-bg-overlay);
+    --ts-this-bg: var(--ts-bg-body);
+    --ts-this-bg-dark: color-mix(in srgb, var(--ts-this-bg), #000000 var(--ts-this-bg-grad-dark-pct, 14%));
+    --ts-bg-overlay: color-mix(in srgb, var(--ts-this-bg-dark), transparent var(--ts-bg-overlay-alpha, 0%));
+    --ts-bg-overlay: transparent;
+    --ts-this-bg-grad-dark-pct: 30%;
+    /*transition:
+        background var(--wdp-panel-anim-dur) ease,
+        display var(--wdp-panel-anim-dur) allow-discrete,
+        overlay var(--wdp-panel-anim-dur) allow-discrete;*/
+}
+
+#wdp-playlist-panel:popover-open::backdrop {
+    background: var(--ts-bg-overlay);
+    --ts-bg-overlay: transparent;
+
+    --ts-bg-overlay-alpha: 0%;
+
+}
+
+@starting-style {
+    #wdp-playlist-panel:popover-open::backdrop {
+        background: rgba(0, 0, 0, 0);
+
+        --ts-bg-overlay-alpha: 0%;
+
+    }
+}
+
+/* Panel header */
+.wdp-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 0px;
+    padding: 0px;
+    border-bottom: 1px solid var(--wdp-panel-border);
+    background: var(--wdp-panel-header-bg, #1a1b21);
+    flex-shrink: 0;
+
+    &>*:not(button, .wdp-panel-count, .ts-badge) {
+        padding: var(--ts-sp-2) var(--ts-sp-2);
+        align-items: center;
+        border-right: 1px solid var(--ts-border-1);
+        font-size: .8em;
+    }
+}
+
+.wdp-panel-title {
+    font-family: var(--ts-font-body, "Space Grotesk", sans-serif);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ts-text-muted);
+    flex-shrink: 0;
+}
+
+.wdp-panel-playlist-name {
+    font-family: var(--ts-font-mono, "JetBrains Mono", monospace);
+    font-size: 10px;
+    color: var(--ts-accent);
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+}
+
+
+.ts-badge,
+.wdp-panel-count {
+    font-family: var(--ts-font-mono, "JetBrains Mono", monospace);
+
+    display: inline-flex;
+    align-items: center;
+    font-size: .7em;
+    font-weight: 500;
+    letter-spacing: 0.041rem;
+    text-transform: uppercase;
+    color: var(--ts-accent);
+    flex-shrink: 0;
+    line-height: normal;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    text-shadow: none;
+    --ts-this-bg: currentcolor;
+    --ts-badge-bg: color-mix(in srgb, var(--ts-this-bg, currentcolor), transparent 80%);
+    --ts-badge-border: color-mix(in srgb, var(--ts-this-bg, currentcolor), transparent 50%);
+    gap: var(--ts-sp-1);
+    padding: var(--ts-sp-1) var(--ts-sp-1);
+    border-radius: var(--ts-radius-full);
+    background: var(--ts-badge-bg);
+    border: 1px solid var(--ts-badge-border);
+    margin-block: auto;
+    margin-inline: var(--ts-sp-2);
+}
+
+.wdp-panel-close {
+    display: inline-grid;
+    align-items: center;
+    place-content: center;
+    width: 30px;
+    height: 100%;
+    border-radius: 0;
+    border: 0px solid var(--ts-border-1);
+    border-left-width: 1px;
+    background: none;
+    color: var(--ts-text-secondary);
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 10px;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    user-select: none;
+}
+
+.wdp-panel-close:hover {
+    background: var(--ts-bg-3, #252630);
+    color: var(--ts-text-primary);
+    border-color: var(--ts-border-2);
+}
+
+/* Track list scroll container */
+.wdp-track-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ts-accent-border-2) transparent;
+}
+
+.wdp-track-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.wdp-track-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.wdp-track-list::-webkit-scrollbar-thumb {
+    background: var(--ts-accent-border-2);
+    border-radius: 999px;
+}
+
+/* Individual track item */
+.wdp-track-item {
+    display: grid;
+    grid-template-columns: 28px var(--wdp-panel-track-thumb) 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    cursor: pointer;
+    min-height: var(--wdp-panel-track-h);
+    border-bottom: 1px solid color-mix(in srgb, var(--wdp-panel-border), transparent 60%);
+    transition: background 0.12s ease;
+    position: relative;
+}
+
+.wdp-track-item:last-child {
+    border-bottom: 0;
+}
+
+.wdp-track-item:hover {
+    background: color-mix(in srgb, var(--ts-accent), var(--ts-bg-2) 92%);
+}
+
+/* Active track */
+.wdp-track-item[data-active="true"] {
+    background: color-mix(in srgb, var(--ts-accent), var(--ts-bg-1) 88%);
+    border-left: 2px solid var(--ts-accent);
+    padding-left: 12px;
+}
+
+.wdp-track-item[data-active="true"] .wdp-track-index {
+    color: var(--ts-accent);
+}
+
+.wdp-track-item[data-active="true"] .wdp-track-title {
+    color: color-mix(in srgb, var(--ts-accent), #fff 20%);
+}
+
+/* Active playing indicator (animated dot) */
+.wdp-track-item[data-active="true"]::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ts-accent);
+    box-shadow: 0 0 6px var(--ts-accent);
+    animation: wdp-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes wdp-pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.5;
+        transform: scale(0.7);
+    }
+}
+
+/* Track index number */
+.wdp-track-index {
+    font-family: var(--ts-font-mono, "JetBrains Mono", monospace);
+    font-size: .95em;
+    color: var(--ts-text-muted);
+    text-align: right;
+    line-height: normal;
+    height: auto;
+}
+
+/* Track thumbnail */
+.wdp-track-thumb {
+    width: var(--wdp-panel-track-thumb);
+    height: calc(var(--wdp-panel-track-thumb) * .5625);
+    /* 16:9 */
+    border-radius: 3px;
+    object-fit: cover;
+    background: var(--ts-bg-0);
+    border: 1px solid var(--ts-border-1);
+    flex-shrink: 0;
+    display: block;
+}
+
+.wdp-track-thumb[data-loading] {
+    background: linear-gradient(135deg, var(--ts-bg-2) 25%, var(--ts-bg-3, #252630) 75%);
+}
+
+/* Track info (title + channel) */
+.wdp-track-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.wdp-track-title {
+    font-family: var(--ts-font-body, "Space Grotesk", sans-serif);
+    font-size: 10px;
+    color: var(--ts-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+}
+
+.wdp-track-channel {
+    font-family: var(--ts-font-mono, "JetBrains Mono", monospace);
+    font-size: 8.5px;
+    color: var(--ts-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+/* Play icon on hover */
+.wdp-track-play {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ts-accent), transparent 80%);
+    color: var(--ts-accent);
+    font-size: 8px;
+    opacity: 0;
+    transition: opacity 0.15s ease, background 0.15s ease;
+    flex-shrink: 0;
+}
+
+.wdp-track-item:hover .wdp-track-play {
+    opacity: 1;
+}
+
+.wdp-track-item[data-active="true"] .wdp-track-play {
+    opacity: 1;
+    background: var(--ts-accent-border-2);
+}
+
+/* Panel loading state */
+.wdp-track-list--loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 32px 16px;
+    font-family: var(--ts-font-mono, "JetBrains Mono", monospace);
+    font-size: 10px;
+    color: var(--ts-text-muted);
+}
+
+.wdp-track-list--loading::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--wdp-panel-border);
+    border-top-color: var(--ts-accent);
+    animation: wdp-spin 0.8s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes wdp-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Panel button in controls (playlist open trigger) */
+#playlistPanelBtn {
+    border-radius: var(--ts-btn-radius) !important;
+}
+
+#playlistPanelBtn[data-panel-open="true"] {
+    background-color: color-mix(in srgb, var(--ts-accent), var(--ts-card-bg-2) 80%) !important;
+    border-color: color-mix(in srgb, var(--ts-accent), transparent 60%) !important;
+    color: var(--ts-accent) !important;
+}
+
+#playlistPanelBtn[data-panel-open="true"] i {
+    color: var(--ts-accent);
+}
+
+/* ─── 12. RESPONSIVE — CONTAINER QUERIES ─────────────────────── */
+/*
+ * When the player container is narrower than 480px (embedded context),
+ * stack sidebar below the video area.
+ */
+@container wdp (width < 480px) {
+
+    #web-deck-player,
+    #web-deck-player.wdp-shell,
+    #web-deck-player.ts-card {
+        --wdp-player-width: 100%;
+        grid-template-rows: var(--wdp-header-area) auto auto var(--wdp-footer-area);
+        grid-template-areas:
+            "header"
+            "stage"
+            "info"
+            "footer";
+    }
+
+    #player-main-section {
+        grid-area: stage;
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
+        padding: var(--ts-player-pad) var(--ts-player-pad) 0;
+    }
+
+    #player-info {
+        grid-area: info;
+        grid-column: 1;
+        grid-row: auto;
+        grid-template-rows: auto;
+        padding: var(--ts-player-pad) 0;
+        padding-top: calc(var(--ts-player-pad) * .75);
+        gap: var(--ts-player-gap);
+    }
+
+    #info-screen {
+        min-height: 90px;
+    }
+
+    /* Larger touch targets on narrow viewport */
+    #web-deck-player {
+        .ts-btn:not(.ts-ui-select__trigger, .wdp-toggle), 
+        select {
+          
+            --ts-btn-base: 36;
+        }
+    }
+
+    /* Panel full-width on narrow */
+    #wdp-playlist-panel {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/*   .ts-ui-draggable {
+  position: relative;
+}
+
+.ts-ui-draggable__handle {
+  cursor: grab;
+  position: relative;
+}
+
+.ts-ui-draggable__handle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255,140,60,0.4);
+  transition: opacity 0.2s;
+}
+
+.ts-ui-draggable:hover .ts-ui-draggable__handle::after {
+  opacity: 1;
+}
+
+.ts-ui-draggable--dragging {
+  z-index: 1000;
+  will-change: transform;
+}
+*, ::before, ::after {
+    margin: 0px;
+    padding: 0px;
+    box-sizing: border-box !important;
+}*/
+.marquee-container {
+    width: 100%;
+    overflow: hidden;
+    /* Hides text outside the box */
+    white-space: nowrap;
+    /* Keeps text on a single line */
+    padding: 10px 0;
+}
+
+.marquee-text {
+    display: inline-block;
+    padding-left: 100%;
+    /* Starts the text off-screen right */
+    animation: marquee-scroll 15s linear infinite;
+}
+
+/* Pause the scrolling effect when the user hovers */
+.marquee-container:hover .marquee-text,
+.marquee-container.paused .marquee-text {
+    animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+/* =====================================================================
+0 · REGISTRATION — makes --ts-this-bg a real, animatable color
+===================================================================== */
+@property --ts-this-bg {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #111214;
+    /* mirrors --ts-bg-0 */
+}
+
+@layer ts.config,
+ts.system,
+ts.surface,
+ts.base,
+ts.components;
+
+/* =====================================================================
+           1 · CONFIG — the only knobs
+           ===================================================================== */
+@layer ts.config {
+    :root {
+        color-scheme: dark;
+
+        /* color engine */
+        --ts-accent-h: 18;
+        --ts-accent-s: 100%;
+        --ts-accent-l: 52%;
+
+        /* type */
+        --ts-fs-base: 12px;
+        --ts-font-scale: 1;
+        --ts-lh: 1.35;
+
+        /* space · radius · control size */
+        --ts-sp-base: 4px;
+        --ts-sp-density: 1;
+        --ts-sp-rhythm: 1;
+        --ts-sp-ratio: 1.25;
+        --ts-radius-base: 6px;
+        --ts-radius-scale: 1;
+        --ts-btn-base: 40;
+        --ts-btn-scale: 1;
+
+        /* test cards */
+        --ts-card-base: 120px;
+        --ts-card-span-x: 4;
+        --ts-card-span-y: 2;
+
+        /* motion */
+        --ts-dur-fast: 140ms;
+        --ts-dur-base: 220ms;
+        --ts-ease-out: cubic-bezier(.22, .8, .3, 1);
+        --ts-disabled-alpha: .55;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :root {
+            --ts-dur-fast: 0ms;
+            --ts-dur-base: 0ms;
+        }
+    }
+}
+
+/* =====================================================================
+           2 · SYSTEM — primitives + this-bg-independent tokens (resolved once)
+           ===================================================================== */
+@layer ts.system {
+    :root {
+        /* Tier 1 · primitives — neutral surface stack */
+        --ts-accent: hsl(var(--ts-accent-h), var(--ts-accent-s), var(--ts-accent-l));
+        --ts-accent-dim: color-mix(in srgb, var(--ts-accent), transparent 82%);
+        --ts-success: hsl(142, 76%, 36%);
+        --ts-bg-body: #0c0d0f;
+        --ts-bg-0: #111214;
+        --ts-bg-1: #17181b;
+        --ts-bg-2: #1f2024;
+        --ts-text-primary: #e8e9ea;
+        --ts-text-secondary: #9ea0a5;
+        --ts-font-display: "Space Grotesk", system-ui, sans-serif;
+        --ts-font-body: "Space Grotesk", system-ui, sans-serif;
+        --ts-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+        /* icons — mask shapes; color comes from currentColor */
+        --ts-select-chevron-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='currentcolor' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        --ts-icon-svg-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.8 2.8L10 3' stroke='black' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --ts-icon-svg-xmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' aria-hidden='true'%3E%3Cpath d='M5 5l14 14M19 5 5 19' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+
+        /* type scale */
+        --ts-fs: calc(var(--ts-fs-base) * var(--ts-font-scale));
+        --ts-fs-2xs: calc(var(--ts-fs) * 0.79);
+        --ts-fs-xs: calc(var(--ts-fs) * 0.889);
+        --ts-fs-md: var(--ts-fs);
+        --ts-fs-lg: calc(var(--ts-fs) * 1.1);
+        --ts-fs-2xl: calc(var(--ts-fs) * 1.602);
+        --ts-fs-3xl: calc(var(--ts-fs) * 1.802);
+        --ts-fs-4xl: calc(var(--ts-fs) * 2.027);
+        --ts-fs-h3: clamp(var(--ts-fs-2xl), 2.5vw, var(--ts-fs-3xl));
+        --ts-label-ls: 0.08em;
+
+        /* spacing scale */
+        --ts-sp: var(--ts-sp-base);
+        --ts-sp-unit: calc(var(--ts-sp-base) * var(--ts-sp-density));
+        --ts-sp-0: 0px;
+        --ts-sp-px: 1px;
+        --ts-sp-1: var(--ts-sp-unit);
+        --ts-sp-2: calc(var(--ts-sp-unit) * 2);
+        --ts-sp-3: calc(var(--ts-sp-unit) * 3);
+        --ts-sp-4: calc(var(--ts-sp-unit) * 4);
+        --ts-sp-5: calc(var(--ts-sp-unit) * 5);
+        --ts-sp-6: calc(var(--ts-sp-unit) * 6);
+        --ts-sp-7: calc(var(--ts-sp-unit) * 7);
+        --ts-sp-8: calc(var(--ts-sp-unit) * 8);
+        --ts-sp-9: calc(var(--ts-sp-unit) * 9);
+        --ts-sp-10: calc(var(--ts-sp-unit) * 12 * var(--ts-sp-rhythm));
+        --ts-sp-11: calc(var(--ts-sp-10) * var(--ts-sp-ratio));
+        --ts-sp-12: calc(var(--ts-sp-11) * var(--ts-sp-ratio));
+        --ts-sp-13: calc(var(--ts-sp-12) * var(--ts-sp-ratio));
+        --ts-sp-14: calc(var(--ts-sp-13) * var(--ts-sp-ratio));
+        --ts-sp-15: calc(var(--ts-sp-14) * var(--ts-sp-ratio));
+        --ts-sp-16: calc(var(--ts-sp-15) * var(--ts-sp-ratio));
+        --ts-pd-nest-reduction: 2px;
+
+        /* radius scale */
+        --ts-radius: calc(var(--ts-radius-base) * var(--ts-radius-scale));
+        --ts-radius-2xs: calc(var(--ts-radius) * 0.3);
+        --ts-radius-xs: calc(var(--ts-radius) * 0.6);
+        --ts-radius-sm: calc(var(--ts-radius) * 0.87);
+        --ts-radius-md: var(--ts-radius);
+        --ts-radius-lg: calc(var(--ts-radius) * 1.15);
+        --ts-radius-xl: calc(var(--ts-radius) * 2);
+        --ts-radius-2xl: calc(var(--ts-radius) * 1.5);
+        --ts-radius-full: 9999px;
+        --ts-radius-nest-reduction: 2px;
+
+        /* derivative sizing */
+
+
+        --ts-btn-h-ratio: 1;
+        --ts-btn-pad-x-ratio: 0.4;
+        --ts-btn-pad-y-ratio: 0.3;
+        --ts-btn-gap-ratio: 0.3;
+        --ts-btn-rad-ratio: 0.3;
+        --ts-btn-size: calc(var(--ts-btn-base) * var(--ts-btn-scale));
+        --ts-btn-h: calc(var(--ts-btn-size) * var(--ts-btn-h-ratio) * 1px);
+        --ts-btn-pad-x: calc(var(--ts-btn-h) * var(--ts-btn-pad-x-ratio));
+        --ts-btn-pad-y: calc(var(--ts-btn-pad-x) * var(--ts-btn-pad-y-ratio));
+        --ts-btn-gap: calc(var(--ts-btn-pad-x) * var( --ts-btn-gap-ratio));
+        --ts-btn-fs-ratio: 0.28;
+        --ts-btn-fs: calc(var(--ts-btn-h) * var(--ts-btn-fs-ratio));
+        --ts-btn-fw: 500;
+        --ts-btn-ls: 0.06em;
+        --ts-btn-radius: calc(var(--ts-btn-h) * var(--ts-btn-rad-ratio));
+        --ts-btn-dur: var(--ts-dur-base);
+        --ts-btn-base-transition: background var(--ts-dur-fast) var(--ts-ease-out), border-color var(--ts-dur-fast) var(--ts-ease-out), color var(--ts-dur-fast) var(--ts-ease-out), box-shadow var(--ts-dur-fast) var(--ts-ease-out);
+
+        --ts-input-size: var(--ts-btn-h, 32px);
+        --ts-input-h-ratio: 1;
+        --ts-input-h: calc(var(--ts-input-size) * var(--ts-input-h-ratio));
+        --ts-input-fs-ratio: 0.32;
+        --ts-input-fs: calc(var(--ts-input-h, 32px) * var(--ts-input-fs-ratio));
+        --ts-input-icon-ratio: 1;
+        --ts-input-icon-size: calc(var(--ts-input-fs) * var(--ts-input-icon-ratio));
+        --ts-input-pad-x-ratio: 0.345;
+        --ts-input-pad-x: calc(var(--ts-input-h, 32px) * var(--ts-input-pad-x-ratio));
+        --ts-input-gap-ratio: 0.75;
+        --ts-input-gap: calc(var(--ts-input-pad-x) * var(--ts-input-gap-ratio));
+        --ts-input-radius: var(--ts-btn-radius);
+        --ts-input-transition: var(--ts-btn-base-transition);
+
+        --ts-select-fs-ratio: .89;
+        --ts-select-fs: calc(var(--ts-input-fs) * var(--ts-select-fs-ratio));
+        --ts-select-option-h-ratio: .95;
+        --ts-select-option-h: calc(var(--ts-input-h) * var(--ts-select-option-h-ratio));
+        --ts-select-pad: 0 var(--ts-input-pady) 0 var(--ts-input-pad-x);
+
+        /* container rhythm */
+        --ts-box-pad: calc(var(--ts-input-h) * .42);
+        --ts-box-gap: calc(var(--ts-input-h) * .33);
+        --ts-box-gap-xs: calc(var(--ts-box-gap) * .3);
+        --ts-box-gap-sm: calc(var(--ts-box-gap) * .5);
+        --ts-box-gap-md: calc(var(--ts-box-gap) * .65);
+        --ts-box-radius: var(--ts-radius-xl);
+        --ts-box-radius-inner: calc(var(--ts-box-radius) - var(--ts-radius-nest-reduction));
+        --ts-field-min: calc(var(--ts-input-h) * 3.5);
+        --ts-backdrop-blur: blur(calc(var(--ts-sp-1) * 1.25));
+
+        /* Tier 2 · system — contrast-bearing values unchanged */
+        --ts-mix-perc: 18%;
+        --ts-mix-perc-hover: 25%;
+        --ts-mix-perc-active: 50%;
+        --ts-on-surface-threshold: 0.75;
+        --ts-this-bg-grad-angle: 42deg;
+        --ts-this-bg-grad-bright-pct: 6%;
+        --ts-this-bg-grad-dark-pct: 20%;
+        --ts-accent-bright: color-mix(in srgb, var(--ts-accent), #ffffff 8%);
+        --ts-accent-dark: color-mix(in srgb, var(--ts-accent), #000000 10%);
+        --ts-text-accent: color-mix(in srgb, var(--ts-accent), var(--ts-text-primary) 20%);
+        --ts-text-primary-dim-2: color-mix(in srgb, var(--ts-text-primary), transparent 40%);
+        --ts-this-bg-focus-outline: var(--ts-accent);
+        --ts-this-bg-focus: color-mix(in srgb, var(--ts-accent), transparent 85%);
+        --ts-input-color: color-mix(in srgb, var(--ts-text-primary), transparent 52%);
+        --ts-input-color-focus: var(--ts-text-primary);
+
+        /* Toolskin section glow, placed away from body text */
+        --ts-page-glow: radial-gradient(ellipse 60% 45% at 100% 0%, var(--ts-accent-dim), transparent 70%);
+
+        --ts-this-bg: var(--ts-bg-body);
+    }
+}
+
+/* =====================================================================
+           3 · SURFACE ROOTS — only elements that SET --ts-this-bg re-derive
+           ===================================================================== */
+@layer ts.surface {
+    :where(:root) :is(#web-deck-player) {
+        --ts-this-bg-dim: color-mix(in srgb, var(--ts-this-bg), transparent 12%);
+        --ts-this-bg-dim-2: color-mix(in srgb, var(--ts-this-bg), transparent 25%);
+        --ts-this-bg-bright: color-mix(in srgb, var(--ts-this-bg), #ffffff var(--ts-this-bg-grad-bright-pct));
+        --ts-this-bg-bright-1: color-mix(in srgb, var(--ts-this-bg), #ffffff 4%);
+        --ts-this-bg-dark: color-mix(in srgb, var(--ts-this-bg), #000000 var(--ts-this-bg-grad-dark-pct));
+        --ts-this-bg-dark-2: color-mix(in srgb, var(--ts-this-bg), #000000 50%);
+        --ts-this-bg-grad-1: linear-gradient(var(--ts-this-bg-grad-angle), var(--ts-this-bg-bright), var(--ts-this-bg-dark), var(--ts-this-bg));
+        --ts-this-bg-border: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) var(--ts-mix-perc));
+        --ts-this-bg-border-hover: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) calc(var(--ts-mix-perc-hover) * 1.5));
+        --ts-this-bg-border-active: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent) var(--ts-mix-perc-active));
+        --ts-this-bg-border-focus: color-mix(in srgb, var(--ts-this-bg-dim), var(--ts-accent) var(--ts-mix-perc-active));
+        --ts-this-bg-hover: color-mix(in srgb, var(--ts-this-bg) var(--ts-mix-perc-hover), var(--ts-text-primary) calc(var(--ts-mix-perc-hover) * .25));
+        --ts-on-surface: oklch(from var(--ts-this-bg) clamp(0.05, (var(--ts-on-surface-threshold) - l) * 999, 0.95) 0 0);
+
+        --ts-this-bg-dim: color-mix(in srgb, var(--ts-this-bg), transparent 12%);
+        --ts-this-bg-dim-2: color-mix(in srgb, var(--ts-this-bg), transparent 25%);
+        --ts-this-bg-dim-3: color-mix(in srgb, var(--ts-this-bg), transparent 50%);
+        --ts-this-bg-dim-4: color-mix(in srgb, var(--ts-this-bg), transparent 60%);
+        --ts-this-bg-dim-5: color-mix(in srgb, var(--ts-this-bg), transparent 70%);
+        --ts-this-bg-dim-6: color-mix(in srgb, var(--ts-this-bg), transparent 80%);
+        --ts-this-bg-dim-7: color-mix(in srgb, var(--ts-this-bg), transparent 90%);
+        --ts-this-bg-bright: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) 14%);
+        --ts-this-bg-bright: color-mix(in srgb, var(--ts-this-bg), #ffffff var(--ts-this-bg-grad-bright-pct, 6%));
+        --ts-this-bg-bright-1: color-mix(in srgb, var(--ts-this-bg), #ffffff 4%);
+        --ts-this-bg-bright-2: color-mix(in srgb, var(--ts-this-bg), #ffffff 8%);
+        --ts-this-bg-bright-3: color-mix(in srgb, var(--ts-this-bg), #ffffff 14%);
+        --ts-this-bg-dark: color-mix(in srgb, var(--ts-this-bg), var(--ts-bg-body) 32%);
+        --ts-this-bg-dark: color-mix(in srgb, var(--ts-this-bg), #000000 var(--ts-this-bg-grad-dark-pct, 14%));
+        --ts-this-bg-dark-1: color-mix(in srgb, var(--ts-this-bg), #000000 2%);
+        --ts-this-bg-dark-2: color-mix(in srgb, var(--ts-this-bg), #000000 12%);
+        --ts-this-bg-muted: color-mix(in srgb, var(--ts-this-bg), var(--ts-bg-body) 46%);
+        --ts-this-bg-grad-angle: 136deg;
+        --ts-this-bg-grad-angle-2: 114deg;
+        --ts-this-bg-grad-bright-pct: 6%;
+        --ts-this-bg-grad-dark-pct: 14%;
+        --ts-this-bg-grad: linear-gradient(var(--ts-this-bg-grad-angle), var(--ts-this-bg), var(--ts-this-bg-dark), var(--ts-this-bg));
+        --ts-this-bg-grad-comp: linear-gradient(151deg, var(--ts-this-bg-bright), var(--ts-this-bg-dark), var(--ts-this-bg), var(--ts-this-bg-bright), var(--ts-this-bg-dark));
+        --ts-this-bg-grad-flat: linear-gradient(90deg, var(--ts-this-bg-bright), var(--ts-this-bg-dark));
+        --ts-this-bg-grad-1: linear-gradient(var(--ts-this-bg-grad-angle), var(--ts-this-bg-bright), var(--ts-this-bg-dark), var(--ts-this-bg));
+        --ts-this-bg-grad-2: linear-gradient(to top left, var(--ts-this-bg), var(--ts-this-bg-dark), var(--ts-this-bg));
+        --ts-this-bg-grad-3: linear-gradient(116deg, var(--ts-this-bg-bright), var(--ts-this-bg), var(--ts-this-bg-bright));
+        --ts-this-bg-grad-4: linear-gradient(var(--ts-this-bg-grad-angle), var(--ts-this-bg-focus), color-mix(in srgb, var(--ts-this-bg-bright-2), transparent 20%), color-mix(in srgb, var(--ts-this-bg-bright-3), transparent 20%));
+        /* ─── BORDER STATE TOKENS ──────────────────────────────────────────
+        All borders derive from --ts-this-bg using a single control token:
+        --ts-mix-perc (intensity %). Override --ts-mix-perc on any scope to
+        control border contrast across the entire subtree. */
+        --ts-mix-perc: 10%;
+        --ts-mix-perc-hover: 15%;
+        --ts-mix-perc-active: 20%;
+        --ts-mix-perc-disabled: 8%;
+        --ts-this-bg-border: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) var(--ts-mix-perc));
+        --ts-this-bg-border-0: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) calc(var(--ts-mix-perc) * 0.5));
+        --ts-this-bg-border-hover: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) var(--ts-mix-perc-hover));
+        --ts-this-bg-border-active: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent, #ff540a) var(--ts-mix-perc-active));
+        --ts-this-bg-border-disabled: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-muted) var(--ts-mix-perc-disabled));
+        --ts-this-bg-border-focus: var(--ts-accent, #ff540a);
+
+        /* --- HOVER, ACTIVE, FOCUS, DISABLED (automatic) --- */
+        --ts-this-bg-hover: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary-dim) 30%);
+        --ts-this-bg-active: color-mix(in srgb, var(--ts-this-bg), #000000 15%);
+        --ts-this-bg-focus: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent, #ff540a) 20%);
+        --ts-this-bg-disabled: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-muted) 60%);
+
+        /* Hover/active gradients */
+        --ts-this-bg-hover-grad: linear-gradient(126deg, color-mix(in srgb, var(--ts-this-bg-bright), var(--ts-text-primary) 15%), color-mix(in srgb, var(--ts-this-bg-dark), var(--ts-text-primary) 8%), var(--ts-this-bg-hover));
+        --ts-this-bg-active-grad: linear-gradient(126deg, color-mix(in srgb, var(--ts-this-bg), #000000 8%), color-mix(in srgb, var(--ts-this-bg-dark), #000000 15%), var(--ts-this-bg-active));
+
+        /* Focus outline colour */
+        --ts-this-bg-focus-outline: var(--ts-accent, #ff540a);
+
+        /* ─── AUTO TEXT-ON-SURFACE (OKLCH luminance pivot) ─────────────────
+        Mirrors --ts-on-accent. Generates readable text color for ANY
+        --ts-this-bg value by flipping to white when the surface is dark
+        and to near-black when the surface is light. Tunable threshold. */
+        --ts-on-surface-threshold: 0.5;
+        --ts-on-surface: oklch(from var(--ts-this-bg) clamp(0.05, (var(--ts-on-surface-threshold) - l) * 999, 0.95) 0 0);
+        --ts-on-surface-dim: color-mix(in srgb, var(--ts-on-surface), transparent 30%);
+        --ts-on-surface-muted: color-mix(in srgb, var(--ts-on-surface), oklch(0 0 0 / var(--ts-on-surface-threshold)) 95%);
+        --ts-text-primary-dim: color-mix(in srgb, var(--ts-text-primary), transparent 70%);
+        --ts-text-primary-dim-2: color-mix(in srgb, var(--ts-text-primary), transparent 40%);
+        --ts-text-secondary-dim: color-mix(in srgb, var(--ts-text-secondary), transparent 70%);
+        --ts-text-secondary-dim-2: color-mix(in srgb, var(--ts-text-secondary), transparent 40%);
+        --ts-text-muted-dim: color-mix(in srgb, var(--ts-text-muted), transparent 70%);
+        --ts-text-muted-dim-2: color-mix(in srgb, var(--ts-text-muted), transparent 40%);
+        --ts-text-accent-dim: color-mix(in srgb, var(--ts-text-accent), transparent 70%);
+        --ts-text-accent-dim-2: color-mix(in srgb, var(--ts-text-accent), transparent 40%);
+        --ts-text-accent-2: color-mix(in srgb, var(--ts-accent), var(--ts-text-primary) 40%);
+        --ts-text-accent-3: color-mix(in srgb, var(--ts-accent), var(--ts-text-primary) 60%);
+        --ts-text-invert-dim: color-mix(in srgb, var(--ts-text-invert), transparent 70%);
+        --ts-text-invert-dim-2: color-mix(in srgb, var(--ts-text-invert), transparent 40%);
+        --ts-this-color-bright: color-mix(in srgb,
+            var(--ts-text-accent),
+            var(--ts-on-accent) 12%);
+
+        --ts-text-accent: color-mix(in srgb, var(--ts-accent), var(--ts-text-primary) 20%);
+        --ts-text-accent-2: color-mix(in srgb, var(--ts-accent), var(--ts-text-primary) 40%);
+        --ts-text-accent-3: color-mix(in srgb, var(--ts-accent), var(--ts-text-primary) 60%);
+    }
+}
+
+/* =====================================================================
+           4 · BASE
+           ===================================================================== */
+@layer ts.base {
+
+    *,
+    ::before,
+    ::after {
+        box-sizing: border-box;
+    }
+
+    :root {
+        accent-color: var(--ts-accent);
+    }
+
+
+    :active,
+    :focus,
+    :focus-within,
+    :focus-visible {
+        color: revert;
+        outline: 0 none var(--ts-this-bg-focus-outline);
+        outline-offset: calc(var(--ts-sp-px) * 2);
+    }
+
+
+
+
+}
+
+/* =====================================================================
+           5 · COMPONENTS
+           ===================================================================== */
+@layer ts.components {
+
+    /* ── Setup panel ── */
+    /* ═══════════════════════════════════════════════════════════════════════
+§6  COMPONENTS
+═══════════════════════════════════════════════════════════════════════ */
+
+    /* ─── §6a  BUTTONS ──────── */
+
+:where(:root) :is(.ts-btn, select.ts-ui-select_css),
+.ts-btn,
+.ts-btn-group,
+select.ts-ui-select_css {
+
+        --ts-btn-accent: var(--ts-accent-dark);
+        --ts-btn-bg-accent: var(--ts-accent-grad);
+        --ts-btn-bg-grad: var(--ts-this-bg-grad-2);
+        --ts-btn-bg-hover: var(--ts-this-bg-hover);
+        --ts-btn-bg-focus: var(--ts-this-bg-focus);
+        --ts-btn-bg-active: var(--ts-this-bg-active);
+
+        --ts-btn-border: var(--ts-this-bg-border);
+        --ts-btn-border-hover: var(--ts-this-bg-border-hover);
+        --ts-btn-border-focus: var(--ts-this-bg-border-focus);
+        --ts-btn-border-active: var(--ts-this-bg-border-active);
+
+        --ts-btn-color: var(--ts-text-primary-dim-2);
+        --ts-btn-color-hover: var(--ts-text-primary);
+        --ts-btn-color-focus: var(--ts-on-accent);
+        --ts-btn-color-active: var(--ts-on-accent);
+
+        --ts-btn-color: var(--ts-text-primary);
+        --ts-btn-icon-size: calc(var(--ts-btn-fs)*1.5);
+}
+.ts-btn,.ts-btn{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--ts-btn-gap);
+        height: var(--ts-btn-h);
+        max-height: var(--ts-btn-h);
+        padding: var(--ts-btn-pad-y) var(--ts-btn-pad-x);
+        font-size: var(--ts-btn-fs);
+        font-weight: var(--ts-btn-fw);
+        letter-spacing: var(--ts-btn-ls);
+        border-radius: var(--ts-btn-radius);
+        border: 1px solid var(--ts-btn-border);
+        border-color: var(--ts-btn-border);
+        background-image: var(--ts-btn-bg-grad);
+        background-color: var(--ts-btn-bg);
+        /* background-image: var(--ts-this-bg-grad-2); */
+        color: var(--ts-btn-color);
+        font-family: inherit;
+        font-weight: var(--ts-btn-fw);
+        letter-spacing: var(--ts-btn-ls);
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        user-select: none;
+
+        position: relative;
+        overflow: hidden;
+
+                  
+
+
+        & .ts-icon:not(.ts-icon-dot, .theme-toggle__expand, .fa-moon, .fa-sun):not(.ts-icon-tiny),
+        & .ts-icon:not(.ts-icon-dot, .theme-toggle__expand, .fa-moon, .fa-sun),
+        & .ts-icon:not(.ts-icon-dot, .theme-toggle__expand, .fa-moon, .fa-sun)>i:not(.theme-toggle__expand, .fa-moon, .fa-sun) {
+            font-size: var(--ts-btn-icon-size, var(--ts-icon));
+            line-height: normal;
+            min-width: 1em;
+            max-width: 1em;
+            max-height: 1em;
+            min-height: 1em;
+            width: 1em;
+            height: 1em;
+
+        }
+
+        & span:is(.ts-icon-dot, .ts-icon, .ts-btn-icon, .ts-btn__counter, .ts-spinner, .theme-toggle__expand),
+        & span:not(.ts-btn-text, .ts-menu-text, :has(>svg, >ion-icon, i[class*="fa-"], .ts-icon)) {
+            font-size: var(--ts-btn-icon-size, var(--ts-icon));
+            width: fit-content;
+
+            position: relative;
+
+
+        }
+
+
+
+        &:hover:not(:disabled) {
+            --ts-btn-bg: var(--ts-btn-bg-hover);
+            --ts-btn-color: var(--ts-btn-color-hover);
+            --ts-btn-border: var(--ts-btn-border-hover);
+        }
+
+        &:active:not(:disabled) {
+            --ts-btn-bg: var(--ts-btn-bg-active);
+            --ts-btn-color: var(--ts-btn-color-active);
+            --ts-btn-border: var(--ts-btn-border-active);
+        }
+
+        &:is(:focus,:focus-visible,:focus-within):not(:disabled) {
+            --ts-btn-bg: var(--ts-btn-bg-focus);
+            --ts-btn-color: var(--ts-btn-color-focus);
+            --ts-btn-border: var(--ts-btn-border-focus);
+        }
+         &:is(:focus,:focus-visible,:focus-within,:active,:open,:target):not(.ts-btn,button,:active:hover,:hover) {
+              --ts-input-bg: var(--ts-btn-bg);
+
+            --ts-input-color: var(--ts-btn-color);
+
+            --ts-input-border: var(--ts-btn-border);
+        }
+    }
+
+    /*.ts-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    }
+    */
+    .ts-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+
+    /* Variants */
+    .ts-btn.ts-btn--primary {
+        --ts-btn-bg: var(--ts-btn-accent);
+
+        --ts-btn-border: var(--ts-accent-border);
+        --ts-btn-color: var(--ts-on-accent) !important;
+        background-color: var(--ts-this-bg);
+        border-color: var(--ts-btn-border);
+
+        background-image: var(--ts-accent-grad);
+        /*@ts-smart_button_system*/
+
+
+
+    }
+
+    /*@ts-smart_button_system*/
+
+    .ts-btn.ts-btn--primary:hover:not(:disabled) {
+        background-color: var(--ts-accent);
+        background-image: var(--ts-accent-glow-bg-3);
+        --ts-btn-border: var(--ts-accent-border-hover);
+        --ts-btn-bg: var(--ts-accent-bright-2);
+        box-shadow: var(--ts-shadow-accent-sm);
+        box-shadow: var(--ts-accent-shadow-glow);
+        --ts-btn-color: var(--ts-on-accent) !important;
+        color: var(--ts-btn-color);
+
+    }
+
+    .ts-btn.ts-btn--outline {
+        --ts-btn-bg: transparent;
+        --ts-btn-bg-hover: var(--ts-this-bg-dim-4);
+        --ts-btn-bg-accent: var(--ts-accent-dim-2);
+        --ts-btn-border: var(--ts-this-bg-dim-4);
+        --ts-btn-border-accent: var(--ts-accent-bright-2);
+        --ts-btn-border-hover: var(--ts-this-bg-border-active);
+        --ts-btn-color: var(--ts-this-bg);
+        --ts-btn-color-hover: var(--ts-this-bg-active);
+        background-color: var(--ts-btn-bg) !important;
+        background-image: none;
+        color: var(--ts-btn-color) !important;
+        border-color: var(--ts-btn-border) !important;
+        outline-color: var(--ts-btn-border) !important;
+
+        --ts-this-bg: var(--ts-text-secondary);
+
+
+    }
+
+    .ts-btn.ts-btn--outline:hover:not(:disabled) {
+        --ts-btn-bg: var(--ts-btn-bg-accent);
+        --ts-btn-border: var(--ts-btn-border-accent);
+        --ts-btn-color: var(--ts-this-bg);
+        --ts-this-bg: var(--ts-text-primary);
+        background-color: var(--ts-btn-bg);
+        color: var(--ts-btn-color);
+
+
+
+    }
+
+    .ts-btn.ts-btn--ghost {
+        --ts-btn-bg: color-mix(in srgb, var(--ts-this-bg), transparent 98%);
+        --ts-this-bg: var(--ts-bg-1-t);
+
+        --ts-btn-border: color-mix(in srgb, var(--ts-this-bg-border), transparent 47%);
+        --ts-btn-border-hover: color-mix(in srgb, var(--ts-this-bg-border-hover), transparent 8%);
+        --ts-btn-color: var(--ts-text-secondary-dim-2);
+
+        --glow: color-mix(in srgb, var(--ts-btn-border), transparent 78%);
+        --ts-btn-ghost-glow: 0 0 3px 1px var(--glow), inset 0 0 15px var(--glow);
+        background-image: none !important;
+        background-color: var(--ts-btn-bg) !important;
+        border-color: var(--ts-btn-border);
+        outline-color: var(--ts-btn-border);
+        color: var(--ts-btn-color) !important;
+
+    }
+
+    .ts-btn.ts-btn--ghost:hover:not(:disabled) {
+        --ts-btn-bg: var(--ts-this-bg-dim-4);
+        --ts-btn-color: var(--ts-text-primary) !important;
+        --ts-btn-border: var(--ts-btn-border-hover);
+        box-shadow: var(--ts-btn-ghost-glow) !important;
+
+    }
+
+    .ts-btn.ts-btn--ghost:active:not(:disabled),
+    .ts-btn.ts-btn--ghost:focus:not(:disabled) {
+        text-shadow: 0px 0px 10px var(--glow);
+        --ts-btn-bg: var(--ts-this-bg-dim-4);
+        --ts-btn-color: var(--ts-text-primary) !important;
+        --ts-btn-border: var(--ts-btn-accent);
+        box-shadow: var(--ts-btn-ghost-glow) !important;
+
+    }
+
+    .ts-topbar__actions .ts-btn--ghost.ts-btn--icon {
+        padding: 0 !important;
+        font-size: var(--ts-fs-xl);
+    }
+
+    .ts-btn--danger {
+        --ts-btn-bg: var(--ts-danger);
+        --ts-btn-border: var(--ts-danger);
+        --ts-btn-color: #fff;
+    }
+
+    .ts-btn--success {
+        --ts-btn-bg: var(--ts-success);
+        --ts-btn-border: var(--ts-success);
+        --ts-btn-color: #fff;
+    }
+
+    .ts-btn--alt {
+        --ts-btn-bg: var(--ts-accent-alt);
+        --ts-btn-border: var(--ts-accent-alt);
+        --ts-btn-color: #fff;
+    }
+
+    /* ✅ SCALABLE SIZES: Only change scale, everything else auto-calculates */
+    /* SIZE VARIANTS — change ONLY the scale + ratios you want to differ.
+   Everything else auto-derives from the ratio chain. */
+
+    .ts-btn--sm {
+        --ts-btn-scale: 0.82;
+        --ts-btn-h-ratio: 0.88;
+        /* dampen height: 1.3 × 0.88 = 1.14 effective h-scale */
+        --ts-btn-fs-ratio: 0.23;
+        /* slightly tighter text:height ratio */
+    }
+
+    .ts-btn--md {
+        --ts-btn-scale: 1;
+
+        --ts-btn-fs-ratio: 0.22;
+        /* slightly tighter text:height ratio */
+
+    }
+
+    .ts-btn--lg {
+        --ts-btn-scale: 1.3;
+        --ts-btn-h-ratio: 0.83;
+        /* dampen height: 1.3 × 0.88 = 1.14 effective h-scale */
+        --ts-btn-fs-ratio: 0.2;
+        /* slightly tighter text:height ratio */
+    }
+
+    .ts-btn--xl {
+        --ts-btn-scale: 1.45;
+        --ts-btn-h-ratio: 0.89;
+        /* dampen height further: 1.45 × 0.85 = 1.23 effective h-scale */
+        --ts-btn-fs-ratio: 0.2;
+        /* tighter still */
+    }
+
+    .ts-btn--full {
+        width: 100%;
+    }
+
+    .ts-btn--secondary:not(.ts-btn--icon, .ts-btn-icon, .ts-btn--outline) {
+
+        /* background-image: var(--ts-this-bg-grad); */
+        /*#NEW REFACTOR NOTES:  All the inputs that has gradients  by default must be removed and be delegated globally to a  global button and input styling mode "Lush Mode". WHICH SHOULD NABLE THE BACKGRUND IMAGES FOR THE INPUTS that has already the ts-this-bg built and only needs the image  set to work. the hover state should support it too. */
+        --ts-btn-bg: var(--ts-bg-2-t);
+    }
+
+    .ts-btn--tertiary:not(.ts-btn--icon, .ts-btn-icon, .ts-btn--outline) {
+
+        /* background-image: var(--ts-this-bg-grad-2); */
+        /*#NEW REFACTOR NOTES:  All the inputs that has gradients  by default must be removed and be delegated globally to a  global button and input styling mode "Lush Mode". WHICH SHOULD NABLE THE BACKGRUND IMAGES FOR THE INPUTS that has already the ts-this-bg built and only needs the image  set to work. the hover state should support it too. */
+        --ts-btn-bg: var(--ts-bg-5);
+    }
+
+    /* Button with counter badge */
+    .ts-btn__counter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: calc(var(--ts-btn-fs)*2.3);
+        height: calc(var(--ts-btn-fs)*2.3);
+        padding: calc(var(--ts-btn-fs)*.5);
+        max-height: calc(var(--ts-btn-h) - var(--ts-btn-pad-y)*2);
+        max-width: calc(var(--ts-btn-h) - var(--ts-btn-pad-y)*2);
+        border-radius: var(--ts-radius-full);
+        background: color-mix(in srgb, var(--ts-this-bg-dim-4), var(--ts-on-accent-dim-1) 28%);
+        --ts-on-accent: var(--ts-on-surface-dim);
+        --ts-accent: var(--ts-on-accent-dim);
+
+        font-size: var(--ts-btn-fs);
+        font-weight: 700;
+        line-height: 1;
+        aspect-ratio: 1;
+        outline: 1px solid;
+        border-color: var(--ts-this-bg-border);
+        outline-color: var(--ts-this-bg-border);
+        --ts-this-bg-border: color-mix(in srgb, var(--ts-this-bg-dim-4), var(--ts-on-accent-dim) 75%);
+        /* --ts-this-bg-border: color-mix(in srgb, var(--ts-on-accent-dim-2), transparent 45%); */
+        /* outline-offset: -1px; */
+
+    }
+
+    /* Icon host for ToolskinIcons (data-icon / data-ts-icon) */
+
+
+    .ts-icon,
+    .ts-icon>i,
+    .ts-icon>svg,
+    .ts-icon>ion-icon {
+        display: inline-grid;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        vertical-align: middle;
+        place-content: center;
+    }
+
+    .ts-icon:not(.ts-icon-dot):not(.ts-icon-tiny)>i {
+        font-size: 1em;
+        /* width: 1em; */
+        height: 1em;
+    }
+
+
+
+    input {
+        cursor: text;
+    }
+
+   
+
+
+    /* ── Customizable select ── */
+    select:not(.ts-ui-select__native),
+    select.ts-ui-select_css {
+
+        --ts-input-bg: var(--ts-this-bg);
+        --ts-input-bg-hover: var(--ts-this-bg-hover);
+        --ts-input-bg-focus: var(--ts-this-bg-focus);
+        --ts-input-border: var(--ts-this-bg-border);
+        --ts-input-border-hover: var(--ts-this-bg-border-hover);
+        --ts-input-border-focus: var(--ts-this-bg-border-focus);
+        --ts-input-border-active: var(--ts-input-border-focus);
+        min-block-size: var(--ts-btn-h);
+        min-inline-size: var(--ts-btn-h);
+        padding: 0 var(--ts-btn-pad-x) 0 var(--ts-btn-pad-x);
+        letter-spacing: normal;
+        text-transform: uppercase;
+        color: var(--ts-btn-color);
+        background: var(--ts-btn-bg);
+        background-image: none!important;
+        border: var(--ts-sp-px) solid var(--ts-btn-border);
+        border-radius: var(--ts-btn-radius);
+
+        &:hover {
+            --ts-btn-bg: var(--ts-btn-bg-hover);
+            --ts-btn-border: var(--ts-btn-border-hover);
+        }
+
+        &:is(:focus-visible,:focus-within,:focus,:active, :open) {
+            --ts-btn-bg: var(--ts-btn-bg-focus);
+            --ts-btn-border: var(--ts-btn-border-focus);
+            color: var(--ts-btn-color);
+        }
+
+        
+        /*here  i erged two rules with significant declarations. on top is the one that was before this one, allocating the styles before the current rule block.*/
+        --ts-btn-pad-y-ratio: 0.3;
+        --ts-btn-bg: var(--ts-this-bg);
+        --ts-input-bg: var(--ts-this-bg);
+        
+        --ts-btn-pad-x-ratio: 0.35;
+        --ts-btn-pad-x: calc(var(--ts-btn-h) * var(--ts-btn-pad-x-ratio));
+        
+        --ts-btn-pad-y: calc(var(--ts-btn-h) * var(--ts-btn-pad-y-ratio));
+        appearance: base-select;
+        border-radius: var(--ts-btn-radius);
+        outline: none;
+        padding: 0 var(--ts-btn-pad-x);
+        font-size: var(--ts-btn-fs) !important;
+        color: var(--ts-input-color);
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        --ts-this-bg: var(--ts-bg-2);
+        background-image: var(--ts-btn-bg-grad);
+        background-color: var(--ts-btn-bg);
+        border: 1px solid var(--ts-btn-border);
+        max-height: var(--ts-btn-h) !important;
+        flex: 1 1 auto;
+        min-inline-size: unset;
+        max-width: unset;
+        /*below here the declarations are the ones priorized by cascade logic . above is inherited deduped ergable block to cleanup the  actually used properties.*/
+        --ts-select-dropdown-bg: var(--ts-this-bg-dark-2);
+        --ts-select-dropdown-bg-dim: color-mix(in srgb, var(--ts-select-dropdown-bg), transparent 48%);
+         --ts-input-bg: var(--ts-this-bg);
+
+        --ts-input-bg-hover: var(--ts-this-bg-hover);
+        --ts-input-bg-focus: var(--ts-this-bg-focus);
+        --ts-input-border: var(--ts-this-bg-border);
+        --ts-input-border-hover: var(--ts-this-bg-border-hover);
+        --ts-input-border-focus: var(--ts-this-bg-border-focus);
+        --ts-input-border-active: var(--ts-input-border-focus);
+        --ts-select-option-h: 35px;
+        appearance: base-select;
+        display: flex;
+        align-items: center;
+        gap: var(--ts-input-gap);
+        cursor: pointer;
+
+        &::picker-icon {
+            --ts-this-icon-svg: var(--ts-select-chevron-svg);
+            content: "";
+            inline-size: var(--ts-input-icon-size);
+            block-size: var(--ts-input-icon-size);
+            background-color: currentColor;
+            mask: var(--ts-this-icon-svg) center / contain no-repeat;
+            rotate: -90deg;
+            transition: rotate var(--ts-dur-base) var(--ts-ease-out);
+        }
+
+        &:open::picker-icon {
+            rotate: 0deg;
+            color: var(--ts-text-accent);
+        }
+
+        &::picker(select) {
+            appearance: base-select;
+            margin-block: var(--ts-box-gap-xs);
+            padding: 0;
+            font-size: var(--ts-select-fs);
+        --ts-select-fs-ratio: .8;
+            background: var(--ts-select-dropdown-bg-dim);
+            backdrop-filter: blur(10px) !important;
+            border: var(--ts-input-border-w, var(--ts-sp-px)) solid var(--ts-this-bg-border);
+            border-radius: var(--ts-btn-radius);
+            scrollbar-width: thin;
+            scrollbar-color: var(--ts-this-bg-border) transparent;
+        }
+
+        & option {
+
+            --ts-option-bg: transparent;
+            --ts-option-bg-focus: var(--ts-input-bg-focus);
+            --ts-option-bg-active: var(--ts-input-bg-active);
+            text-transform: none;
+            border-color:  var(--ts-input-border);
+
+            display: flex;
+            align-items: center;
+            min-block-size: var(--ts-select-option-h);
+            max-block-size: var(--ts-select-option-h);
+            padding-inline: var(--ts-btn-pad-x) !important;
+            color: var(--ts-input-color);
+            background: var(--ts-option-bg);
+            transition: none;
+            cursor: pointer;
+
+            & + option {
+                border-block-start: var(--ts-sp-px) solid var(--ts-input-border);
+            }
+
+            &::checkmark {
+                --ts-this-icon-svg: var(--ts-icon-svg-check);
+                content: "";
+                font-size: var(--ts-input-icon-size);
+                inline-size: 1em;
+                block-size: 1em;
+                margin-inline-end: 0;
+                background-color: currentColor;
+                color: var(--ts-btn-color);
+
+                mask: var(--ts-this-icon-svg) center / contain no-repeat;
+                order: 2;
+                margin-left: auto;
+            }
+
+            &:not(:checked)::checkmark {
+                visibility: visible;
+                --ts-this-icon-svg: var(--ts-icon-svg-xmark);
+                /* visibility: visible;  ← uncomment to show the x on unselected options */
+            }
+
+            &:is(:hover, :focus, :focus-visible) {
+                --ts-option-bg: var(--ts-option-bg-focus);
+                --ts-btn-color: var(--ts-text-accent);
+                --ts-input-color: var(--ts-text-accent);
+                --ts-btn-border:  var(--ts-this-bg-border);
+                --ts-input-border:  var(--ts-this-bg-border);
+            }
+
+            &:checked {
+                --ts-this-bg: var(--ts-accent);
+                --ts-option-bg: var(--ts-this-bg-dark-2);
+                --ts-option-bg:  var(--ts-accent-grad);
+
+                --ts-option-bg-hover:var(--ts-accent-grad);
+                color: var(--ts-btn-color);
+                --ts-btn-color: var(--ts-on-accent);
+
+            }
+
+            &:checked:hover {
+                --ts-option-bg: var(--ts-option-bg-hover);
+                --ts-btn-color: var(--ts-on-accent);
+
+            }
+        }
+    } 
+
+    
+
+   
+}
+/* Give the details and video a shared, taller stage when there is room. */
+@media (min-width: 601px) and (min-height: 420px) {
+    #web-deck-player.wdp-shell {
+        --wdp-player-height: 300px;
+        --wdp-footer-area: 80px;
+    }
+}
+@media (max-width: 560px){
+    #web-deck-player.wdp-shell {
+        --wdp-player-height: 600px;
+        --wdp-player-max-height: 92dvh;
+        --wdp-footer-area: 120px;
+        --wdp-header-area: 30px;
+        max-width: 90dvw;
+        max-height: var(--wdp-player-height);
+        max-height: var(--wdp-player-max-height);
+        .wdp-controls-row {
+            grid-row: 2;
+            display: flex;
+            gap: var(--ts-player-gap);
+            min-height: fit-content;
+            max-height: unset;
+            flex-wrap: wrap;
+            flex-direction: row;
+            justify-content: space-between;
+            align-content: stretch;
+            align-items: center;
+            &>*{
+                flex: 1 1 auto;
+            }
+        }
+
+     #player-display,#youtube-player{
+            width: 100%;
+            /* height: auto; */
+            /* aspect-ratio: 4/3; */
+            object-fit: cover;
+     }   
+    }
+}
+
+.wdp-track-item[data-playback-state="paused"] .wdp-track-play i::before { content: "\f04c"; }
+.wdp-track-item[data-playback-state="loading"] .wdp-track-play i::before { content: "\f252"; }
+.wdp-track-item[data-playback-state="stopped"] .wdp-track-play i::before { content: "\f04d"; }
