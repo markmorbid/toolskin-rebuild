@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Toolskin · Gradient System v3.1 — painterly, subtle, exportable</title>
+    <script>
+      (function () {
+        try {
+          var key = 'ts-theme-mode';
+          var m = localStorage.getItem(key);
+          if (!m) return;
+          if (m === 'auto') {
+            m = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          if (m === 'dark' || m === 'light') {
+            document.documentElement.setAttribute('data-theme', m);
+            document.documentElement.setAttribute('data-ts-theme', m);
+          }
+        } catch (e) { /* ignore */ }
+      })();
+    </script>
+
+    <link rel="icon" href="https://satsea.io/toolskin-showcase/assets/img/favicon.ico" sizes="any">
+    <link rel="icon" href="https://satsea.io/toolskin-showcase/assets/img/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="https://satsea.io/toolskin-showcase/assets/img/apple-touch-icon.png">
+    <!-- Google Fonts - render-blocking (critical for body text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Space+Grotesk:wght@600&display=swap">
+    <script src="https://satsea.io/toolskin-rebuild/assets/js/toolskin-assets.js" defer></script>
+    <!-- Toolskin System (local — render-critical) -->
+   <!-- Include Google Fonts CSS link above font loader -->
+
+  <script>
+    document.documentElement.classList.add('ts-preloader-lock', 'ts-assets-loading');
+    
+    window.addEventListener('DOMContentLoaded', function () {
+      Promise.all([
+        document.fonts.load('600 1em "Space Grotesk"'),
+        document.fonts.load('400 1em "JetBrains Mono"')
+      ]).then(function () {
+        document.documentElement.classList.add('ts-fonts-ready');
+      }).catch(function (err) {
+        // Fallback in case font loading fails or is blocked
+        document.documentElement.classList.add('ts-fonts-ready');
+      });
+    });
+  </script>
+    
+    <!-- <script src="https://satsea.io/toolskin-rebuild/assets/js/toolskin.js" defer></script> -->
+    <script src="https://satsea.io/toolskin-rebuild/assets/js/toolskin_2.1.js" defer></script>
+    <!--   <script src="https://satsea.io/toolskin-rebuild/assets/js/toolskin_2.1.js" defer></script> -->
+
+    <script src="https://satsea.io/toolskin-rebuild/assets/js/components/ts-range.js" defer></script>
+
+
+
+    <!-- Toolskin Core CSS stylesheet (local or hosted)-->
+    <!-- <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/toolskin_v3.css"> -->
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/ts-color.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/ts-bg-engine.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-preloader.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/toolskin_v4.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/toolskin-type-v2.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-btn_v3.1.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/toolskin-this-bg-v2.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/toolskin-gradients-v3.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-ui-select.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-chip.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-card.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-table.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-accordion.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-modal.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-nav-header.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-tooltip.css">
+    <!-- <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/ts-btn_v3.1.css"> -->
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/ts-layout-system_v2.2.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/components/ts-range.css">
+    <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/views/ts-gradient-showcase_v3.1.css">
+
+    <!-- Toolskin Core JS (local or hosted)-->
+    <style>
+      code {
+        display: inline-block;
+      }
+      .ts-code {
+        background: oklch(0% 0 0 / 0.3);
+        font-family:inherit;
+        color:var(--ink);
+        padding:4px 5px;
+        border-radius: inherit;
+        display: inline-block;
+
+      }
+      .ts-tint-label{
+        font-family:'JetBrains Mono',monospace;
+        font-size:10px;
+        letter-spacing:.1em;
+        text-transform:uppercase;
+        color:var(--ink-3);
+        margin:12px 0 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="ts-preloader" class="ts-preloader" >
+      <div class="ts-preloader__brand">
+        <div class="ts-preloader__logo">
+          <span class="ts-preloader__icon bolt"></span>
+          <span class="ts-preloader__title">TOOL<em>SKIN</em></span>
+        </div>
+        <div class="ts-preloader__bar-wrap"><span class="ts-preloader__bar"></span></div>
+        <div class="ts-preloader__hint">Loading Toolskin showcase</div>
+        <span class="ts-preloader__percent">0%</span>
+      </div>
+    </div> 
+    <main id="ts-main" class="ts-page page ts-main ts-bento-landing ts-showcase ts-landing">
+
+      <!-- 
+           MASTHEAD
+            -->
+        <header class="ts-masthead">
+          <div class="ts-eyebrow">Gradient System · v3.1</div>
+          <h1 class="ts-title">Painterly gradients,<br><em>fully token-driven.</em></h1>
+          <p class="ts-lede">
+            <b>Subtle by default.</b> Every gradient interpolates <code>in oklab</code>
+            across 8 stops, capped by a global <code>--ts-grad-peak</code> ceiling.
+            Override <code>--ts-grad-tint</code> on any scope and the whole library
+            reskins — no hard-coded colors anywhere.
+          </p>
+          <div class="ts-specs">
+            <span>18 gradients</span>
+            <span>5 easing curves</span>
+            <span>oklab interpolation</span>
+            <span>tint-agnostic</span>
+          </div>
+        </header>
+
+
+      <!-- 
+           BENTO
+            -->
+    <section class="ts-section">
+        <div class="ts-section-head">
+        <div class="ts-lt">
+          <h2>Gradient library · in context</h2>
+          <p>Each card uses a different gradient with a different <code>--ts-grad-tint</code>. All other tokens come from the global system.</p>
+        </div>
+        <div class="ts-rt">9 cards · 9 tints</div>
+      </div>
+
+      <div class="ts-bento">
+
+        <!-- HERO -->
+        <article class="ts-card ts-hero" style="--ts-grad-tint: oklch(67% 0.21 39); --ts-grad-tint-2: oklch(60% 0.20 305); --ts-grad-peak: 0.65;">
+          <div class="ts-recipe">--ts-grad-stack-editorial</div>
+          <div class="ts-card__paint ts-grad-editorial"></div>
+          <div class="ts-card__body">
+            <div class="ts-card__eyebrow"><span class="ts-dot"></span>Editorial · stack</div>
+            <h2 class="ts-card__title">Light that bleeds across the surface, not at it.</h2>
+            <div class="ts-card__body">
+              A streak across the top edge, a soft spotlight from above, a quiet
+              vignette at the corners. Three layered gradients composed into one
+              preset — re-skinnable by setting <code style="background:oklch(0% 0 0 / 0.4);font-family:'JetBrains Mono';color:var(--ink);padding:1px 5px;border-radius:3px;font-size:12px;">--ts-grad-tint</code> to any color.
+            </div>
+            <div class="ts-card__foot">
+              <div style="display:flex; gap:8px;">
+                <span class="ts-chip">8-stop eased</span>
+                <span class="ts-chip">in oklab</span>
+              </div>
+              <div class="ts-card__meta">01 · hero</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- AURORA DENSE -->
+        <article class="ts-card ts-tall" style="--ts-grad-tint: oklch(62% 0.22 285); --ts-grad-tint-2: oklch(70% 0.18 320); --ts-grad-tint-3: oklch(58% 0.18 240); --ts-grad-tint-cool: oklch(70% 0.12 220); --ts-grad-peak: 0.7;">
+          <div class="ts-recipe">--ts-grad-aurora-dense</div>
+          <div class="ts-card__paint ts-grad-aurora-dense"></div>
+          <div class="ts-card__body">
+            <div class="ts-card__eyebrow"><span class="ts-dot"></span>Aurora · dense</div>
+            <h2 class="ts-card__title">Four anchors. Three tints. One curve.</h2>
+            <div class="ts-card__body">
+              No two anchors line up, every blob decays into transparency through
+              eight alpha stops. Result reads as continuous paint, never stacked
+              layers.
+            </div>
+            <div class="ts-card__foot">
+              <span class="ts-chip">4 anchors · 3 tints</span>
+              <div class="ts-card__meta">02</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- HALO TR (cyan) -->
+        <article class="ts-card" style="--ts-grad-tint: oklch(70% 0.14 215);">
+          <div class="ts-recipe">--ts-grad-halo-tr</div>
+          <div class="ts-card__paint ts-grad-halo-tr"></div>
+          <div class="ts-card__body">
+            <div class="ts-card__eyebrow"><span class="ts-dot"></span>Halo · top-right</div>
+            <div class="ts-glyph">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+            </div>
+            <h2 class="ts-card__title" style="font-size:20px;">Off-canvas anchor</h2>
+            <div class="ts-card__text" style="font-size:12.5px;">
+              Anchored at <code style="background:oklch(0% 0 0 / 0.4);font-family:'JetBrains Mono';color:var(--ink);padding:1px 5px;border-radius:3px;font-size:11px;">125% -30%</code> — what you see is the soft tail.
+            </div>
+          </div>
+        </article>
+
+        <!-- BLOOM (warm gold) — FIXED in v3.1 -->
+        <article class="ts-card ts-wide" style="--ts-grad-tint: oklch(78% 0.16 75); --ts-grad-peak: 0.6;">
+          <div class="ts-recipe">--ts-grad-bloom</div>
+          <div class="ts-card__paint ts-grad-bloom"></div>
+          <div class="ts-card__body">
+            <div class="ts-card__eyebrow"><span class="ts-dot"></span>Bloom · center</div>
+            <div style="margin-top:auto;">
+              <div class="ts-stat-row">
+                <span class="ts-stat-num">98.4</span>
+                <span class="ts-delta">+0.6</span>
+              </div>
+              <span class="ts-stat-lbl">% uptime</span>
+              <div class="ts-spark"></div>
+              <div class="ts-card__meta">last 30 days</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- MESH (multi-tint painterly) -->
+        <article class="ts-card ts-wide" style="--ts-grad-tint: oklch(65% 0.19 320); --ts-grad-tint-2: oklch(68% 0.16 28); --ts-grad-tint-3: oklch(62% 0.15 270); --ts-grad-tint-cool: oklch(75% 0.10 200); --ts-grad-peak: 0.6;">
+          <div class="ts-recipe">--ts-grad-mesh</div>
+          <div class="ts-card__paint ts-grad-mesh"></div>
+          <div class="ts-card__body">
+            <div class="ts-card__eyebrow"><span class="ts-dot"></span>Painterly mesh</div>
+            <h2 class="ts-card__title" style="max-width:18ch;">Four blobs, no boundaries.</h2>
+            <div class="ts-card__body">
+              Each tint uses a different curve stop. The eye reads it as paint
+              because every layer fades to α &lt; 0.04 before the next layer starts.
+            </div>
+            <div class="ts-card__foot">
+              <span class="ts-chip">--ts-grad-glow</span>
+              <span class="ts-chip">0 / 22 / 48 / 76%</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- SPOTLIGHT (rose) -->
+        <article class="ts-card" style="--ts-grad-tint: oklch(70% 0.18 15); --ts-grad-peak: 0.6;">
+          <div class="ts-recipe">--ts-grad-spotlight</div>
+          <div class="ts-card__paint ts-grad-spotlight"></div>
+          <div class="ts-card__body">
+            <div class="ts-card__eyebrow"><span class="ts-dot"></span>Spotlight · top</div>
+            <h2 class="ts-card__title" style="font-size:20px;">Light from above</h2>
+            <div class="ts-card__text" style="font-size:12.5px;">
+              Anchor at <code style="background:oklch(0% 0 0 / 0.4);font-family:'JetBrains Mono';color:var(--ink);padding:1px 5px;border-radius:3px;font-size:11px;">50% -15%</code>. Brightness lands on the title; body sits in cool shadow.
+            </div>
+            <div class="ts-card__foot" style="margin-top:14px;">
+              <div class="ts-pbar" style="flex:1;"><i style="width:62%"></i></div>
+              <span class="ts-card__meta">62%</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- SWEEP (green) -->
+        <article class="ts-card" style="--ts-grad-tint: oklch(72% 0.18 145); --ts-grad-peak: 0.55;">
+          <div class="ts-recipe">--ts-grad-sweep</div>
+          <div class="ts-card__paint ts-grad-sweep"></div>
+          <div class="ts-card__body">
+            <div class="ts-card__eyebrow"><span class="ts-dot"></span>Diagonal sweep</div>
+            <div style="margin-top:auto;">
+              <span class="ts-stat-num" style="font-size:32px;">+24.8%</span>
+              <span class="ts-stat-lbl">deploys / week</span>
+              <div class="ts-spark"></div>
+              <div style="display:flex;gap:3px;align-items:flex-end;height:32px;margin-top:4px;">
+                <i style="flex:1;height:30%;background:oklch(from var(--ts-grad-tint) 60% c h / .55);border-radius:1.5px;"></i>
+                <i style="flex:1;height:55%;background:oklch(from var(--ts-grad-tint) 65% c h / .65);border-radius:1.5px;"></i>
+                <i style="flex:1;height:40%;background:oklch(from var(--ts-grad-tint) 60% c h / .55);border-radius:1.5px;"></i>
+                <i style="flex:1;height:70%;background:oklch(from var(--ts-grad-tint) 70% c h / .75);border-radius:1.5px;"></i>
+                <i style="flex:1;height:50%;background:oklch(from var(--ts-grad-tint) 65% c h / .65);border-radius:1.5px;"></i>
+                <i style="flex:1;height:85%;background:oklch(from var(--ts-grad-tint) 75% c h / .85);border-radius:1.5px;"></i>
+                <i style="flex:1;height:65%;background:oklch(from var(--ts-grad-tint) 70% c h / .75);border-radius:1.5px;"></i>
+                <i style="flex:1;height:95%;background:oklch(from var(--ts-grad-tint) 80% c h / .95);border-radius:1.5px;"></i>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PLATE (NEW) -->
+        <article class="ts-card" style="--ts-grad-tint: oklch(68% 0.10 245); --ts-grad-peak: 0.7;">
+          <div class="ts-recipe">--ts-grad-plate ⊹ new</div>
+          <div class="ts-card__paint ts-grad-plate"></div>
+          <div class="ts-card__body">
+            <div class="ts-card__eyebrow"><span class="ts-dot"></span>Plate · linear</div>
+            <h2 class="ts-card__title" style="font-size:20px;">Subtle paper depth</h2>
+            <div class="ts-card__text" style="font-size:12.5px;">
+              Three carefully placed stops. Reads as "paper", not "spotlight" —
+              for long sections, headers, and editorial panels.
+            </div>
+          </div>
+        </article>
+
+        <!-- AURORA SUBTLE -->
+        <article class="ts-card" style="--ts-grad-tint: oklch(68% 0.12 250); --ts-grad-tint-2: oklch(60% 0.10 200); --ts-grad-peak: 0.8;">
+          <div class="ts-recipe">--ts-grad-aurora-subtle</div>
+          <div class="ts-card__paint ts-grad-aurora-subtle"></div>
+          <div class="ts-card__body">
+            <div class="ts-card__eyebrow"><span class="ts-dot"></span>Atmospheric · subtle</div>
+            <h2 class="ts-card__title" style="font-size:20px;">Whisper layer</h2>
+            <div class="ts-card__text" style="font-size:12.5px;">
+              For hero backgrounds where you want atmosphere, not focus. Fog
+              curve, very low alpha throughout.
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+      <!-- 
+           RECIPE WALL
+            -->
+     <section class="ts-section">
+        <div class="ts-section-head">
+        <div class="ts-lt">
+          <h2>Recipe wall</h2>
+          <p>Every tile uses the exact same <code>--ts-this-bg</code>. Only the global <code>--ts-grad-tint</code> changes — drag the live knobs at bottom-right to retune all 19 tiles at once.</p>
+        </div>
+        <div class="ts-rt">19 gradients</div>
+      </div>
+
+      <div class="ts-wall" id="wall">
+        <div class="ts-wall-hint">↘ all 19 tiles share <code class="ts-code">--ts-grad-tint</code> from the live knob panel</div>
+      </div>
+
+     </section>
+
+
+      <!-- 
+           GENERATOR  — preview + sliders + copy/download
+            -->
+
+    <section class="ts-section">
+      <div class="ts-section-head">
+        <div class="ts-lt">
+          <h2>Gradient generator</h2>
+          <p>Pick a gradient, tune its tokens, copy the resulting CSS block. The exported snippet is self-contained — paste it into your stylesheet and use the class name immediately.</p>
+        </div>
+        <div class="ts-rt">live · exportable</div>
+      </div>
+      <div class="ts-gen">
+            <!-- preview -->
+            <div class="ts-gen-preview" id="genPreview">
+              <div class="ts-gen-preview-paint" id="genPaint"></div>
+              <span class="ts-gen-preview-label" id="genLabel">--ts-grad-halo</span>
+            </div>
+    
+            <!-- controls -->
+            <div class="ts-gen-controls">
+              <h3>Configure</h3>
+    
+              <div class="ts-gen-row">
+                <label>gradient</label>
+                <select id="genKind">
+                  <optgroup label="halos">
+                    <option value="halo">--ts-grad-halo (off top-left)</option>
+                    <option value="halo-tr">--ts-grad-halo-tr (off top-right)</option>
+                    <option value="halo-bl">--ts-grad-halo-bl (off bottom-left)</option>
+                    <option value="halo-br">--ts-grad-halo-br (off bottom-right)</option>
+                    <option value="bloom">--ts-grad-bloom (center)</option>
+                    <option value="spot">--ts-grad-spot (corner)</option>
+                    <option value="spotlight">--ts-grad-spotlight (top)</option>
+                  </optgroup>
+                  <optgroup label="aurora">
+                    <option value="aurora">--ts-grad-aurora</option>
+                    <option value="aurora-dense">--ts-grad-aurora-dense</option>
+                    <option value="aurora-subtle">--ts-grad-aurora-subtle</option>
+                  </optgroup>
+                  <optgroup label="edges">
+                    <option value="sweep">--ts-grad-sweep</option>
+                    <option value="edge-top">--ts-grad-edge-top</option>
+                    <option value="rim">--ts-grad-rim</option>
+                  </optgroup>
+                  <optgroup label="atmospheric">
+                    <option value="fog">--ts-grad-fog</option>
+                    <option value="vignette">--ts-grad-vignette</option>
+                    <option value="conic">--ts-grad-conic</option>
+                    <option value="mesh">--ts-grad-mesh</option>
+                  </optgroup>
+                  <optgroup label="plates">
+                    <option value="plate">--ts-grad-plate</option>
+                    <option value="plate-top">--ts-grad-plate-top</option>
+                    <option value="plate-bottom">--ts-grad-plate-bottom</option>
+                  </optgroup>
+                  <optgroup label="stacks">
+                    <option value="editorial">--ts-grad-stack-editorial</option>
+                  </optgroup>
+                </select>
+              </div>
+    
+              <div class="ts-gen-row"><label>--ts-grad-peak</label><input id="gp" type="range" class="ts-range" min="0" max="1" step="0.02" value="0.55"><span class="ts-val ts-range-val" id="gpv">0.55</span></div>
+              <div class="ts-gen-row"><label>--ts-grad-intensity</label><input id="gi" type="range" class="ts-range" min="0" max="1.5" step="0.05" value="1"><span class="ts-val ts-range-val" id="giv">1.00</span></div>
+              <div class="ts-gen-row"><label>--ts-grad-angle</label><input id="ga" type="range" class="ts-range" min="0" max="360" step="2" value="136"><span class="ts-val ts-range-val" id="gav">136°</span></div>
+              <div class="ts-gen-row"><label>tint hue</label><input id="gh" type="range" class="ts-range" min="0" max="360" step="1" value="39"><span class="ts-val ts-range-val" id="ghv">39°</span></div>
+              <div class="ts-gen-row"><label>tint chroma</label><input id="gc" type="range" class="ts-range" min="0" max="0.35" step="0.01" value="0.21"><span class="ts-val ts-range-val" id="gcv">0.21</span></div>
+              <div class="ts-gen-row"><label>tint L</label><input id="gl" type="range" class="ts-range" min="20" max="95" step="1" value="67"><span class="ts-val ts-range-val" id="glv">67%</span></div>
+    
+              <h3 style="margin-top:6px;">Tint presets</h3>
+              <div class="ts-gen-tints" id="genTints"></div>
+            </div>
+    
+            <!-- export -->
+            <div class="ts-gen-export">
+              <div class="ts-gen-export-head">
+                <h4>Exported CSS</h4>
+                <div class="ts-btns">
+                    <button id="copyBtn" class="ts-btn" data-icon="fa-solid fa-copy"><span class="ts-btn-text">Copy</span></button>
+                    <button id="dlBtn" class="ts-btn ts-btn--primary" data-icon="fa-solid fa-arrow-down"><span class="ts-btn-text">Download <b>.css</b></span></button>
+                </div>
+              </div>
+              <pre id="genOut"></pre>
+            </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- FLOATING KNOBS — global · drives the recipe wall -->
+  <aside class="ts-knobs ts-lv-panel">
+    <h5 class="ts-lv-panel__head"><span class="ts-lv-panel__title">Live knobs <em class="ts-text-accent">· global</em></span><button class="ts-lv-panel__toggle">-</button></h5>
+    <div class="ts-lv-panel__body ts-lv-panel__content">
+      <div class="ts-gen-row ts-lv-field">
+        <legend>
+          <label class="ts-lv-label">--ts-grad-peak</label>
+          <span class="ts-lv-val val" id="gpv">0.55</span>
+        </legend>
+        <input id="gp" type="range" class="ts-range" min="0" max="1" step="0.02" value="0.55">
+      </div>
+      <div class="ts-gen-row ts-lv-field">
+        <legend>
+          <label class="ts-lv-label">--ts-grad-intensity</label>
+          <span class="ts-lv-val val" id="giv">1.00</span>
+        </legend>
+        <input id="gi" type="range" class="ts-range" min="0" max="1.5" step="0.05" value="1">
+      </div>
+      <div class="ts-gen-row ts-lv-field">
+        <legend>
+          <label class="ts-lv-label">--ts-grad-angle</label>
+          <span class="ts-lv-val val" id="gav">136°</span>
+        </legend>
+        <input id="ga" type="range" class="ts-range" min="0" max="360" step="2" value="136">
+      </div>
+      <div class="ts-gen-row ts-lv-field">
+        <legend>
+          <label class="ts-lv-label">tint hue</label>
+          <span class="ts-lv-val val" id="ghv">39°</span>
+        </legend>
+        <input id="gh" type="range" class="ts-range" min="0" max="360" step="1" value="39">
+      </div>
+      <div class="ts-gen-row ts-lv-field">
+        <legend>
+          <label class="ts-lv-label">tint chroma</label>
+          <span class="ts-lv-val val" id="gcv">0.21</span>
+        </legend>
+        <input id="gc" type="range" class="ts-range" min="0" max="0.35" step="0.01" value="0.21">
+      </div>
+      <div class="ts-gen-row ts-lv-field">
+        <legend>
+          <label class="ts-lv-label">tint L</label>
+          <span class="ts-lv-val val" id="glv">67%</span>
+        </legend>
+        <input id="gl" type="range" class="ts-range" min="20" max="95" step="1" value="67">
+      </div>
+      <h5 class="ts-tints-label">Presets</h5>
+      <div class="ts-tints" id="tints"></div></div>
+  </aside>
+
+
+
+    <script src="https://satsea.io/toolskin-rebuild/assets/js/views/ts-gradient-showcase_v3.1.js"></script>
+
+  </body>
+</html>
