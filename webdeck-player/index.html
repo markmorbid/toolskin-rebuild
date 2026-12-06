@@ -8,14 +8,8 @@
         <!-- The webdeck player is scoiped and  sized directly on the viewport and  root container., so its sized directly on the root. but it can be moved  to a  simple nested container via css). -->
         <meta name="viewport" content="width=600, height=300"/>
         <title>Toolskin Webdeck Player</title>
-<!-- 
-        <link rel="icon" href="./themes/toolskin_v3/favicon.ico" sizes="any">
-        <link rel="icon" href="./themes/toolskin_v3/favicon.ico" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="./themes/toolskin_v3/favicon.ico"> -->
 
-        <!--Early paing  Assets preload  of the required   dependencies beore anything else loads 
-        Must be loaded before anything else (fonts, icons, libraries, external sources).-->
-         <script src="./vendor/toolskin/toolskin-assets.js" defer></script> 
+         <script src="vendor/toolskin/toolskin-assets.js" defer></script> 
         <!-- <script src="https://satsea.io/toolskin-rebuild/assets/js/toolskin-assets.js" defer></script> -->
           <!-- Google Fonts - render-blocking (critical for body text) -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -70,31 +64,31 @@
         </script>
 
         <!-- Toolskin Core JS (local or hosted)-->
-        <!-- <script src="./themes/toolskin_v3/toolskin.js" defer></script> -->
-        <script src="./vendor/toolskin/toolskin.js" defer></script>
+        <!-- <script src="themes/toolskin_v3/toolskin.js" defer></script> -->
+        <script src="vendor/toolskin/toolskin.js" defer></script>
 
 
         <!-- Toolskin Core CSS stylesheet (local or hosted)-->
-        <!-- <link rel="stylesheet" href="./themes/toolskin_v3/toolskin.css"/> -->
-        <link rel="stylesheet" href="./vendor/toolskin/toolskin.css"/>
+        <!-- <link rel="stylesheet" href="themes/toolskin_v3/toolskin.css"/> -->
+        <link rel="stylesheet" href="vendor/toolskin/toolskin.css"/>
 
         <!-- Webdeck Theme's custom CSS stylesheet (path must lead to the theme folder and file name) -->
-        <!-- <link rel="stylesheet" href="./themes/toolskin_v3/webdeck-player_v3.css"/> -->
-        <link rel="stylesheet" href="./themes/toolskin_v3/webdeck-player.css" id="player-theme" />
-        <link rel="stylesheet" href="./webdeck-layout.css" />
+        <!-- <link rel="stylesheet" href="themes/toolskin_v3/webdeck-player_v3.css"/> -->
+        <link rel="stylesheet" href="themes/toolskin_v3/webdeck-player.css" id="player-theme" />
+        <link rel="stylesheet" href="webdeck-layout.css" />
 
         <!-- Normal Toolskin Init if the next method is not used (uncomment)-->
        <!--  <script type="text/javascript"> window.addEventListener('ts:ready', () => {console.log('✅ Toolskin Framework Initialized'); console.log('Config:', Toolskin.config); }); </script> -->
 
         <!-- Vital: the script to bridge the functionalities of toolksin wrappers and handlers  directly to wedeck player seamlessly.-->
-        <script src="./themes/toolskin_v3/toolskin-bridge.js" defer></script>
+        <script src="themes/toolskin_v3/toolskin-bridge.js" defer></script>
         <!-- Bridge v3: extends v2 with playlist panel + seek fill -->
-        <script src="./playlist-library.js" defer></script>
-        <script src="./playlist-snapshot.js" defer></script>
-        <script src="./themes/toolskin_v3/toolskin-bridge-v3.js" defer></script>
+        <script src="playlist-library.js" defer></script>
+        <script src="playlist-snapshot.js" defer></script>
+        <script src="themes/toolskin_v3/toolskin-bridge-v3.js" defer></script>
 
-        <script src="./script.js" defer></script>
-        <script src="./playlist-manager.js" defer></script>
+        <script src="script.js" defer></script>
+        <script src="playlist-manager.js" defer></script>
 
 
         <!-- Core Webdeck  player legacy script.js. 
