@@ -5,6 +5,13 @@
     align-items: center;
     gap: var(--ts-player-gap, 4px);
     min-inline-size: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    & :is(.ts-btn-gtoup,select,.wdp-toggle,.ts-btn){
+        --ts-btn-base: 36;
+    }
 }
 
 #player-info > .wdp-theme-row {
@@ -16,9 +23,9 @@
 }
 
 #player-info :is(#themeSelector, #playlistSelector) {
-    inline-size: 100%;
+    inline-size: auto;
     min-inline-size: 0;
-    max-inline-size: none;
+    max-inline-size: unset;
 }
 
 #player-control-panel .wdp-volume-wrap {
@@ -38,9 +45,13 @@
 @media (min-width: 561px) {
     #player-control-panel > .wdp-controls-row {
         display: grid;
-        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        grid-template-columns: auto auto minmax(0, 1fr);
         align-items: center;
         gap: var(--ts-player-gap, 4px);
+        justify-items: stretch;
+        justify-content: stretch;
+        align-content: center;
+        grid-auto-flow: row dense;
     }
 }
 
