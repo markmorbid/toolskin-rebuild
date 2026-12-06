@@ -85,13 +85,13 @@ body:has(#web-deck-player) {
 
 
     /* v3: Slider tokens (consumed by progress trail CSS) */
-    --wdp-seek-wrap-h: 16px;
+    --wdp-seek-wrap-h: 18px;
     --wdp-seek-track-h: 2px;
-    --wdp-seek-thumb-size: 15px;
+    --wdp-seek-thumb-size: 16px;
     --wdp-seek-fill: var(--ts-accent);
     --wdp-seek-track-bg: color-mix(in srgb, var(--ts-accent), var(--ts-bg-2) 80%);
     --wdp-vol-fill: var(--ts-accent);
-    --wdp-vol-track-bg: color-mix(in srgb, var(--ts-accent), var(--ts-bg-2) 85%);
+    --wdp-vol-track-bg: color-mix(in srgb, var(--ts-accent), var(--ts-bg-3) 89%);
 }
 
 /* ─── 3. CONTAINMENT ─────────────────────────────────────────── */
@@ -326,8 +326,8 @@ body:has(#web-deck-player) {
 }
 
 #info-screen {
-    min-height: 0;
-    padding: 10px;
+    min-height: fit-content;
+    padding: 0px;
     border-radius: var(--ts-player-rad);
     overflow: hidden;
     background: #050607;
@@ -344,26 +344,116 @@ body:has(#web-deck-player) {
 #statusLabel {
     margin: 0;
     font-family: var(--ts-font-mono, "JetBrains Mono", monospace);
-    font-size: 14px;
+    font-size: 1.25em;
     color: color-mix(in srgb, var(--ts-accent), #fff 10%);
 }
 
 #songLabel {
     white-space: nowrap;
-    line-height: 1.8;
+    line-height: normal;
     text-overflow: ellipsis;
+    flex: 1 1;
+    display: flex;
+    align-items: center;
+    padding-inline: var(--ts-player-pad);
+    height: auto;
+    line-height: inherit;
+    gap: inherit;
+    justify-content: space-between;
+    max-height: unset;
 }
 
 #statusLabel {
-    margin-top: var(--ts-player-gap) !important;
-    font-size: 11px;
-    line-height: 1lh;
-    display: inline-flex;
-    flex: 1 1 100%;
+    /* margin-top: var(--ts-player-gap) !important; */
+    font-size: 9px;
+    line-height: normal;
+    display: flex;
+    flex: 1 1 auto;
     gap: var(--ts-player-gap);
     border-top: 1px dashed color-mix(in srgb, var(--ts-accent), transparent 32%);
-    padding-top: var(--ts-player-pad);
+    padding: var(--ts-player-pad);
     margin-bottom: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: stretch;
+    max-height: 60%;
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     >b {
         text-transform: uppercase;
@@ -436,14 +526,15 @@ body:has(#web-deck-player) {
     grid-area: footer;
     display: grid;
     grid-template-rows: 16px var(--ts-btn-h);
+    grid-template-rows: 18px var(--ts-btn-h);
     grid-template-columns: 1fr;
-    gap: var(--ts-player-gap);
+    /* gap: var(--ts-player-gap); */
     padding: var(--ts-player-pad);
     padding-block: calc(var(--ts-player-pad) * .75);
-    min-height: fit-content;
+    /* min-height: fit-content; */
     border-top: 1px solid var(--ts-this-bg-border, rgba(255, 255, 255, 0.06));
     --ts-this-bg: var(--ts-player-controls-bg);
-    background: var(--ts-this-bg);
+    background: var(--ts-this-bg-dark);
     isolation: isolate;
 }
 
@@ -464,7 +555,9 @@ body:has(#web-deck-player) {
     gap: var(--ts-player-gap);
     min-height: 0;
 }
-
+.playing-controls.wdp-info-wrap {
+    display: none;
+}
 .playing-controls {
     display: flex;
     align-items: center;
@@ -481,13 +574,13 @@ body:has(#web-deck-player) {
 
     --ts-btn-border: var(--ts-this-bg-border);
     --ts-btn-border-hover: var(--ts-this-bg-border-hover);
-    --ts-btn-border-focus: var(--ts-this-bg-border-focus);
+    --ts-btn-border-focus: var(--ts-this-bg-border);
     --ts-btn-border-active: var(--ts-this-bg-border-active);
 
     --ts-btn-color: var(--ts-text-primary-dim-2);
     --ts-btn-color-hover: var(--ts-text-primary);
-    --ts-btn-color-focus: var(--ts-on-accent);
-    --ts-btn-color-active: var(--ts-on-accent);
+    --ts-btn-color-active: color-mix(in srgb,var(--ts-on-accent), var(--ts-accent) 10%);
+    --ts-btn-color-actives: var(--ts-on-accent);
 
     --ts-this-bg: var(--ts-player-btn-bg);
     --ts-btn-color: var(--ts-text-primary);
@@ -499,24 +592,27 @@ body:has(#web-deck-player) {
 .wdp-transport.playing-controls,
 .wdp-transport.ts-btn-group) {
     --ts-player-gap: 1px;
-    padding: var(--ts-player-gap) !important;
+--ts-btn-base: 40;
+    padding: var(--ts-player-gap-0) !important;
     gap: var(--ts-player-gap) !important;
     align-items: stretch !important;
     border-radius: var(--ts-btn-radius) !important;
     background: var(--ts-btn-border, var(--ts-this-bg-border)) !important;
-    border: 0px solid transparent !important;
+    border: 1px solid transparent !important;
     min-height: unset !important;
-    max-height: fit-content !important;
+    max-height: var(--ts-btn-h) !important;
     height: var(--ts-btn-h) !important;
+   box-sizing: border-box !important; 
 
 
     & .ts-btn {
+
         background: var(--ts-btn-bg);
         --ts-this-bg: var(--ts-player-btn-bg);
         --ts-btn-accent: var(--ts-accent-dark);
         --ts-btn-bg-accent: var(--ts-accent-grad);
         --ts-btn-bg-grad: var(--ts-this-bg-grad);
-        --ts-btn-bg-hover: var(--ts-this-bg-dark-2);
+        --ts-btn-bg-hover: var(--ts-this-bg-dark);
         --ts-btn-bg-focus: var(--ts-this-bg-focus);
         --ts-btn-bg-active: var(--ts-btn-accent);
 
@@ -527,8 +623,6 @@ body:has(#web-deck-player) {
 
         --ts-btn-color: var(--ts-text-primary-dim-2);
         --ts-btn-color-hover: var(--ts-text-primary);
-        --ts-btn-color-focus: var(--ts-on-accent);
-        --ts-btn-color-active: var(--ts-on-accent);
 
         --ts-this-bg: var(--ts-player-btn-bg);
         --ts-btn-color: var(--ts-text-primary);
@@ -540,8 +634,8 @@ body:has(#web-deck-player) {
     justify-self: stretch;
     min-width: 0;
     flex: 1 1 auto;
-        --ts-this-bg: var(--ts-player-btn-bg);
-/*
+    --ts-this-bg: var(--ts-player-btn-bg);
+    /*
     gap: .5rem;
     padding: .75rem;
 max-height: var(--ts-btn-h);
@@ -554,7 +648,7 @@ box-sizing: content-box !important;
 
         background: alpha(from var(--ts-this-bg) / 40%);
 */
-    
+    display: grid;
 }
 
 .wdp-shuffle-wrap {
@@ -657,7 +751,7 @@ box-sizing: content-box !important;
 
 /* Focus ring (accessibility — WCAG 3:1 contrast) */
 #web-deck-player #seekBar:focus-visible {
-    outline: 2px solid var(--ts-accent);
+    outline: 2px none var(--ts-accent);
     outline-offset: 3px;
     border-radius: 2px;
 }
@@ -667,7 +761,9 @@ box-sizing: content-box !important;
     --_fill: var(--wdp-vol-fill);
     --_track-bg: var(--wdp-vol-track-bg);
     --_track-h: 2px;
-    --_thumb-size: 8px;
+    --_thumb-size: 4px;
+    --thumb-height: calc(var(--_thumb-size)*3.5);
+
     --_progress: var(--ts-range-val, 50%);
     max-width: unset!important;
     height: var(--_thumb-size);
@@ -677,20 +773,20 @@ box-sizing: content-box !important;
 
 #web-deck-player #volumeBar::-webkit-slider-runnable-track {
     height: var(--_track-h);
-    border-radius: 999px;
+    border-radius: 0px;
     border: 0;
     background: linear-gradient(to right,
         var(--_fill) var(--_progress),
-        var(--_track-bg) var(--_progress));
+        var(--_track-bg) var(--_progress))!important;
 }
 
 #web-deck-player #volumeBar::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     width: var(--_thumb-size);
-    height: var(--_thumb-size);
-    margin-top: calc((var(--_track-h) - var(--_thumb-size)) / 2);
-    border-radius: 50%;
+    height: var(--thumb-height);
+    margin-top: calc((var(--_track-h) - var(--thumb-height)) / 2);
+    border-radius: 100px;
     border: 0;
     background: var(--_fill);
     box-shadow: 0 0 4px color-mix(in srgb, var(--_fill), transparent 40%);
@@ -723,7 +819,7 @@ box-sizing: content-box !important;
 }
 
 /* ─── 10. TOOLSKIN COMPONENT OVERRIDES ───────────────────────── */
-#web-deck-player .ts-btn:not(.ts-ui-select__trigger, .wdp-toggles) {
+#web-deck-player :is(.ts-btn-gtoup,select,.wdp-toggle,.ts-btn:not(.ts-ui-select__trigger, .wdp-toggles)) {
     --ts-btn-base: 40;
     height: var(--ts-btn-h) !important;
     min-height: var(--ts-btn-h) !important;
@@ -756,6 +852,7 @@ box-sizing: content-box !important;
 
 /* Toggle buttons */
 #web-deck-player .wdp-toggle {
+    border: 1px solid var(--ts-btn-border);
 
     width: auto !important;
     min-width: 0 !important;
@@ -766,14 +863,36 @@ box-sizing: content-box !important;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     max-height: var(--ts-btn-h) !important;
-    background: var(--ts-btn-bg);
+    background: var(--ts-btn-bg)!important;
     color: var(--ts-btn-color);
     height: var(--ts-btn-h) !important;
+    --ts-this-bg: var(--ts-bg-2);
 
     max-height: var(--ts-btn-h) !important;
         --ts-btn-h-ratio: 1;
         --ts-btn-scale: 1!important;
         --ts-btn-fs-ratio: .28;
+        --ts-btn-border: var(--ts-this-bg-border);
+
+    &[state="off"]{
+        opacity:1;
+        --ts-btn-bg: var(--ts-this-bg);
+        --ts-btn-color: var(--ts-text-secondary-dim-2);
+        --ts-btn-border: var(--ts-this-bg-border);
+
+        &:hover,&:focus,&:active{
+        --ts-btn-bg: var(--ts-btn-bg-hover);
+        --ts-btn-border: var(--ts-this-bg-border-hover);
+        --ts-btn-color: var(--ts-btn-color-hover);
+
+        }
+    }
+    &[state="on"]{
+        opacity:1;
+        --ts-btn-bg: var(--ts-this-bg);
+        --ts-btn-border: var(--ts-this-bg-border);
+        /* --ts-btn-color: var(--ts-text-accent); */
+    }
 
     & span:not(.ts-icon) {
         display: inline-flex;
@@ -829,14 +948,30 @@ box-sizing: content-box !important;
         	--ts-btn-icon-ratio: 1.1;
         }
 
-    &#volumeButton{
-        --ts-this-bg :transparent;
-        border: none;
-        --ts-btn-pad-x: 0;
-        --ts-btn-h-ratio: .75;
-    }
+  
+   
 }
+ #web-deck-player #player-volume{
+        gap: 0!important;
+        border: 1px solid var(--ts-this-bg-border);
+    border-radius: var(--ts-btn-radius);
+    display: inline-flex;
+     flex: 0 1 auto;
+    padding: 0 0 0 !important;
 
+    background: var(--ts-btn-bg)!important;
+
+    --ts-this-bg: var(--ts-bg-2);
+    --ts-btn-bg: var(--ts-this-bg-dim-2);
+
+       & #volumeButton{
+            border-width: 0px;
+            border-right-width: 1px;
+           border-radius: 0;
+            /*--ts-btn-h-ratio: .75;*/
+        }
+
+    }
 
 /* Range base (non-seekbar) */
 #web-deck-player .ts-range {
@@ -901,8 +1036,9 @@ box-sizing: content-box !important;
 
 
 #playlistSelector {
-    width: 100%;
+    width:auto!important;
     max-width: none;
+    min-width: fit-content;
 }
 
 #infoButton {
@@ -1092,24 +1228,39 @@ box-sizing: content-box !important;
 .wdp-track-list {
     list-style: none;
     margin: 0;
-    padding: 6px 0;
+    padding: 0px 0;
     overflow-y: auto;
     overflow-x: hidden;
     flex: 1;
+   /* scrollbar-width: thin;
+    scrollbar-color: var(--ts-accent-border) transparent;*/
+}
+/* Opt-in Mozilla: only when html.ts-env-moz (set by toolskin-uikit.js on Firefox).
+	Applying scrollbar-width / scrollbar-color on Chromium breaks ::-webkit-scrollbar styling. */
+html.ts-env-moz .ts-ui-scrollbar--moz.ts-ui-table-scroll,
+html.ts-env-moz .ts-ui-scrollbar--moz.ts-ui-select__dropdown,
+html.ts-env-moz .wdp-track-list,
+html.ts-env-moz .ts-ui-select_css::picker(select){
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in srgb, var(--ts-text-muted), transparent 35%) transparent;
+
     scrollbar-width: thin;
-    scrollbar-color: var(--ts-accent-border-2) transparent;
+    scrollbar-color: var(--ts-accent-border) transparent;
 }
-
+.ts-ui-select_css::picker(select)::-webkit-scrollbar,
 .wdp-track-list::-webkit-scrollbar {
-    width: 4px;
-}
+       width: var(--ts-sb-size) !important;
+    height: var(--ts-sb-size) !important;
 
+    --ts-sb-size: 6px;
+}
+.ts-ui-select_css::picker(select)::-webkit-scrollbar-track,
 .wdp-track-list::-webkit-scrollbar-track {
     background: transparent;
 }
-
+.ts-ui-select_css::picker(select)::-webkit-scrollbar-thumb,
 .wdp-track-list::-webkit-scrollbar-thumb {
-    background: var(--ts-accent-border-2);
+    background: var(--ts-accent-border);
     border-radius: 999px;
 }
 
@@ -1336,19 +1487,22 @@ box-sizing: content-box !important;
         padding: var(--ts-player-pad) 0;
         padding-top: calc(var(--ts-player-pad) * .75);
         gap: var(--ts-player-gap);
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-content: stretch;
+        justify-content: space-between;
+        align-items: stretch;
     }
 
     #info-screen {
-        min-height: 90px;
+        min-height: 100px;
+        flex: 1 1 auto;
     }
 
     /* Larger touch targets on narrow viewport */
     #web-deck-player {
-        .ts-btn:not(.ts-ui-select__trigger, .wdp-toggle), 
-        select {
-          
-            --ts-btn-base: 36;
-        }
+      
     }
 
     /* Panel full-width on narrow */
@@ -1647,8 +1801,8 @@ ts.components;
         --ts-this-bg-grad-1: linear-gradient(var(--ts-this-bg-grad-angle), var(--ts-this-bg-bright), var(--ts-this-bg-dark), var(--ts-this-bg));
         --ts-this-bg-border: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) var(--ts-mix-perc));
         --ts-this-bg-border-hover: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) calc(var(--ts-mix-perc-hover) * 1.5));
-        --ts-this-bg-border-active: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent) var(--ts-mix-perc-active));
-        --ts-this-bg-border-focus: color-mix(in srgb, var(--ts-this-bg-dim), var(--ts-accent) var(--ts-mix-perc-active));
+        --ts-this-bg-border-active: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent-border) var(--ts-mix-perc-active));
+        --ts-this-bg-border-focus: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent) var(--ts-mix-perc-focus, 60%));
         --ts-this-bg-hover: color-mix(in srgb, var(--ts-this-bg) var(--ts-mix-perc-hover), var(--ts-text-primary) calc(var(--ts-mix-perc-hover) * .25));
         --ts-on-surface: oklch(from var(--ts-this-bg) clamp(0.05, (var(--ts-on-surface-threshold) - l) * 999, 0.95) 0 0);
 
@@ -1691,12 +1845,13 @@ ts.components;
         --ts-this-bg-border: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) var(--ts-mix-perc));
         --ts-this-bg-border-0: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) calc(var(--ts-mix-perc) * 0.5));
         --ts-this-bg-border-hover: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) var(--ts-mix-perc-hover));
-        --ts-this-bg-border-active: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent, #ff540a) var(--ts-mix-perc-active));
+        --ts-this-bg-border-active: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent-border, #ff540a) var(--ts-mix-perc-active));
         --ts-this-bg-border-disabled: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-muted) var(--ts-mix-perc-disabled));
         --ts-this-bg-border-focus: var(--ts-accent, #ff540a);
+        --ts-this-bg-border-focus: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent-border, #ff540a) var(--ts-mix-perc-hover));
 
         /* --- HOVER, ACTIVE, FOCUS, DISABLED (automatic) --- */
-        --ts-this-bg-hover: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary-dim) 30%);
+        --ts-this-bg-hover: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary-dim) 10%);
         --ts-this-bg-active: color-mix(in srgb, var(--ts-this-bg), #000000 15%);
         --ts-this-bg-focus: color-mix(in srgb, var(--ts-this-bg), var(--ts-accent, #ff540a) 20%);
         --ts-this-bg-disabled: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-muted) 60%);
@@ -1873,13 +2028,13 @@ select.ts-ui-select_css {
 
         &:active:not(:disabled) {
             --ts-btn-bg: var(--ts-btn-bg-active);
-            --ts-btn-color: var(--ts-btn-color-active);
+            --ts-btn-color: var(--ts-btn-accent);
             --ts-btn-border: var(--ts-btn-border-active);
         }
 
-        &:is(:focus,:focus-visible,:focus-within):not(:disabled) {
+        &:is(:focus,:focus-visible,:focus-within,:active):not(:disabled,:hover) {
             --ts-btn-bg: var(--ts-btn-bg-focus);
-            --ts-btn-color: var(--ts-btn-color-focus);
+            --ts-btn-color: var(--ts-btn-bg-accent);
             --ts-btn-border: var(--ts-btn-border-focus);
         }
          &:is(:focus,:focus-visible,:focus-within,:active,:open,:target):not(.ts-btn,button,:active:hover,:hover) {
@@ -2238,8 +2393,8 @@ select.ts-ui-select_css {
             backdrop-filter: blur(10px) !important;
             border: var(--ts-input-border-w, var(--ts-sp-px)) solid var(--ts-this-bg-border);
             border-radius: var(--ts-btn-radius);
-            scrollbar-width: thin;
-            scrollbar-color: var(--ts-this-bg-border) transparent;
+            scrollbar-width: unset;
+            scrollbar-color: unset;
         }
 
         & option {
