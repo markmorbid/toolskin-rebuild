@@ -488,6 +488,45 @@
   button#theme-toggle {
       font-size: 1.3rem;
   }
+
+  /* ===================== Folder browser ===================== */
+  .fb { padding: 32px; max-width: 1280px; margin: 0 auto; }
+  .fb-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-family: 'JetBrains Mono', monospace; font-size: 13px; min-width: 0; }
+  .fb-crumbs button { background: none; border: none; color: var(--ts-text-secondary); cursor: pointer; font: inherit; padding: 4px 6px; border-radius: 5px; }
+  .fb-crumbs button:hover { background: var(--ts-bg-2); color: var(--ts-text-primary); }
+  .fb-crumbs .is-current { color: var(--ts-text-primary); font-weight: 600; padding: 4px 6px; overflow-wrap: anywhere; }
+  .fb-crumbs .sep { color: var(--ts-text-muted); }
+  .fb-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin: 20px 0 24px; }
+  .fb-head h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin: 0; }
+  .fb-head .meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fb-landing { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 16px 20px; margin: 0 0 8px; background: var(--ts-accent-dim-2); border: 1px solid var(--ts-accent-border); border-radius: 12px; }
+  .fb-landing--none { background: var(--ts-bg-1); border-color: var(--ts-border-1); color: var(--ts-text-secondary); }
+  .fb-sub { font-size: 13px; color: var(--ts-text-secondary); }
+  .fb-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 36px 0 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ts-text-muted); }
+  .fb-h .btn { height: 28px; font-size: 12px; padding: 0 10px; text-transform: none; letter-spacing: 0; }
+  .fb details { margin-top: 28px; }
+  .fb details > summary { cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ts-text-muted); padding: 8px 0; }
+  .fb details[open] > summary { margin-bottom: 12px; }
+  .fb-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 6px; }
+  .fb-file { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; font-size: 13px; color: var(--ts-text-secondary); background: var(--ts-bg-1); border: 1px solid var(--ts-border-0); border-radius: 6px; text-decoration: none; overflow-wrap: anywhere; }
+  .fb-file:hover { color: var(--ts-text-primary); border-color: var(--ts-border-2); }
+  .fb-empty { color: var(--ts-text-muted); padding: 24px 0; }
+  .pg-card { padding-top: 12px; }
+  .pg-thumb { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; background: #fff; border: 1px solid var(--ts-border-1); }
+  .pg-thumb iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .pv { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .pv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--ts-border-1); background: var(--ts-bg-0); }
+  .pv-bar .fb-crumbs { flex: 1 1 280px; }
+  .pv-pager { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ts-text-secondary); }
+  .pv-bar a.btn { text-decoration: none; }
+  .btn[disabled] { opacity: .35; pointer-events: none; }
+  .pv-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: #fff; }
+  .tree { padding: 0 8px 16px; }
+  .tree-row { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; padding-left: calc(var(--d, 0) * 14px); }
+  .tree-caret { background: none; border: none; color: var(--ts-text-muted); cursor: pointer; font-size: 11px; padding: 0; height: 28px; }
+  .tree .nav-item { padding: 6px 8px; }
+  .tree .nav-item > span:first-child { overflow-wrap: anywhere; }
+  .tree-msg { padding: 8px 20px; font-size: 12px; color: var(--ts-text-muted); }
 </style>
 </head>
 <body>
@@ -6368,8 +6407,10 @@ function escapeAttr(s) { return escapeHtml(s).replace(/"/g, '&quot;'); }
 function renderSidebar(filterText) {
   filterText = (filterText || '').toLowerCase().trim();
   let html = '<nav><button class="nav-item' + (state.view === 'home' ? ' is-active' : '') + '" data-home>';
-  html += '<span><strong>Overview</strong><span class="nav-item__path">All files &amp; quick links</span></span></button></nav>';
+  html += '<span><strong>Overview</strong><span class="nav-item__path">All files &amp; quick links</span></span></button>';
+  html += '<button class="nav-item' + (isBrowseView() ? ' is-active' : '') + '" data-browse><span><strong>Browse folders</strong><span class="nav-item__path">Every sub-folder &amp; page</span></span></button></nav>';
   sidebar.innerHTML = html;
+  if (isBrowseView()) { renderTree(filterText); return; }
   for (let g = 0; g < GROUPS.length; g++) {
     const grp = GROUPS[g];
     const items = FILES.filter(function(f){ return grp.test(f.path) && (!filterText || f.path.toLowerCase().indexOf(filterText) >= 0); });
@@ -6406,6 +6447,7 @@ function renderHome() {
   html += '<div class="home-actions">';
   html += '<button class="btn btn--primary btn--lg" data-open="expert-designer/SKILL.md">Open SKILL.md</button>';
   html += '<button class="btn btn--lg" id="open-showcase">↗ Open showcase</button>';
+  html += '<button class="btn btn--lg" data-browse>▸ Browse folders</button>';
   html += '</div>';
   html += '</section>';
   for (let g = 0; g < GROUPS.length; g++) {
@@ -6429,6 +6471,7 @@ function renderHome() {
   html += '</div>';
   main.innerHTML = html;
   main.scrollTop = 0;
+  saveRoute('#/');
 }
 
 function renderFile(path) {
@@ -6478,6 +6521,7 @@ function renderFile(path) {
   main.innerHTML = head + body + '</div>';
   if (typeof Prism !== 'undefined') Prism.highlightAll();
   main.scrollTop = 0;
+  saveRoute('#/file/' + encPath(path));
 }
 
 function downloadFile(path) {
@@ -6534,6 +6578,14 @@ document.addEventListener('click', function(e){
     const p = open.dataset.open || open.dataset.path;
     if (p) { renderFile(p); return; }
   }
+  if (e.target.closest('[data-tree-toggle]')) { toggleTree(e.target.closest('[data-tree-toggle]').dataset.treeToggle); return; }
+  const dirBtn = e.target.closest('[data-dir]');
+  if (dirBtn) { showBrowse('browse', dirBtn.dataset.dir); return; }
+  const pvBtn = e.target.closest('[data-preview]');
+  if (pvBtn) { showBrowse('preview', pvBtn.dataset.preview); return; }
+  if (e.target.closest('[data-browse]')) { showBrowse('browse', lastDir); return; }
+  if (e.target.closest('[data-toggle-thumbs]')) { lsSet(THUMB_KEY, thumbsOn() ? '0' : '1'); drawBrowse('browse', state.activePath); return; }
+  if (e.target.closest('[data-copylink]')) { navigator.clipboard.writeText(location.href).then(function(){ showToast('Link copied'); }); return; }
   if (e.target.closest('[data-home]')) { renderHome(); return; }
   const dl = e.target.closest('[data-download]');
   if (dl) { downloadFile(dl.dataset.download); return; }
@@ -6554,7 +6606,275 @@ themeToggle.addEventListener('click', function(){
   themeToggle.textContent = next === 'light' ? '☀' : '☾';
 });
 
-renderHome();
+/* ===================== Folder browser (manifest-driven) ===================== */
+// BASE = URL folder this page is served from, with trailing slash. Works for
+// /expert-designer, /expert-designer/ and /expert-designer/index.html.
+const BASE = location.pathname.replace(/index\.html$/i, '').replace(/\/?$/, '/');
+const ROOT_LABEL = 'expert-designer';
+const NAV_KEY = 'ts-ed-nav-v1', OPEN_KEY = 'ts-ed-tree-open-v1', THUMB_KEY = 'ts-ed-thumbs-v1';
+// Folders treated as "assets / code" (collapsed by default). Any folder with 0 html pages also counts.
+const ASSET_DIR_RE = /^(assets|vendor|fonts|scripts|_scripts|_broke|css|js|img|images|node_modules)$/i;
+const IS_HTML = /\.html?$/i, IS_INDEX = /^index\.html?$/i;
+let MANIFEST = null, MANIFEST_ERR = null, DIR_INDEX = {}, currentHash = null, lastDir = '';
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let treeOpen = {};
+try { treeOpen = JSON.parse(lsGet(OPEN_KEY) || '{}') || {}; } catch (e) { treeOpen = {}; }
+
+function encPath(p) { return p ? p.split('/').map(encodeURIComponent).join('/') : ''; }
+function decPath(p) { return p ? p.split('/').map(decodeURIComponent).join('/') : ''; }
+function isBrowseView() { return state.view === 'browse' || state.view === 'preview'; }
+function thumbsOn() { return lsGet(THUMB_KEY) !== '0'; }
+function parentOf(p) { return p.split('/').slice(0, -1).join('/'); }
+function isAssetDir(d) { return ASSET_DIR_RE.test(d.name) || d.htmlCount === 0; }
+
+/* ---- persistence: URL hash (shareable, back button works) + localStorage (reopen where you left) ---- */
+function saveRoute(h) {
+  const first = currentHash === null;
+  currentHash = h;
+  lsSet(NAV_KEY, h);
+  if (location.hash !== h) {
+    if (first) history.replaceState(null, '', h); else location.hash = h;
+  }
+}
+function applyRoute(useSaved) {
+  let h = location.hash;
+  if ((!h || h === '#') && useSaved) h = lsGet(NAV_KEY) || '';
+  const m = /^#\/(browse|preview|file)\/(.*)$/.exec(h);
+  if (!m) { renderHome(); return; }
+  let arg;
+  try { arg = decPath(m[2]); } catch (e) { renderHome(); return; }
+  if (m[1] === 'file') renderFile(arg); else showBrowse(m[1], arg);
+}
+window.addEventListener('hashchange', function () {
+  if (location.hash === currentHash) return;   // our own saveRoute() — nothing to do
+  applyRoute(false);
+});
+
+/* ---- manifest ---- */
+function indexTree(node, path) {
+  node.path = path; node.htmlCount = 0; node.fileCount = 0; node.hasIndex = false;
+  DIR_INDEX[path] = node;
+  node.children.forEach(function (c) {
+    if (c.type === 'dir') {
+      indexTree(c, path ? path + '/' + c.name : c.name);
+      node.htmlCount += c.htmlCount; node.fileCount += c.fileCount;
+    } else {
+      c.path = path ? path + '/' + c.name : c.name;
+      node.fileCount++;
+      if (IS_HTML.test(c.name)) node.htmlCount++;
+      if (IS_INDEX.test(c.name)) node.hasIndex = true;
+    }
+  });
+}
+function loadManifest() {
+  if (MANIFEST || MANIFEST_ERR) return Promise.resolve();
+  return fetch(BASE + '_manifest.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (m) { MANIFEST = m; DIR_INDEX = {}; indexTree(m.tree, ''); })
+    .catch(function (err) { MANIFEST_ERR = err; });
+}
+
+/* ---- entry point for browse + preview ---- */
+function showBrowse(kind, path) {
+  state.view = kind; state.activePath = path;
+  const dirOf = kind === 'preview' ? parentOf(path) : path;
+  lastDir = dirOf;
+  // keep ancestors of the current folder expanded in the sidebar tree
+  const parts = dirOf ? dirOf.split('/') : [];
+  for (let i = 1; i <= parts.length; i++) {
+    const p = parts.slice(0, i).join('/');
+    if (!(p in treeOpen)) treeOpen[p] = true;
+  }
+  lsSet(OPEN_KEY, JSON.stringify(treeOpen));
+  if (!MANIFEST && !MANIFEST_ERR) {
+    renderSidebar(document.getElementById('search').value);
+    main.innerHTML = '<div class="fb"><p class="fb-empty">Loading folders…</p></div>';
+  }
+  loadManifest().then(function () {
+    if (state.view !== kind || state.activePath !== path) return;   // user already moved on
+    drawBrowse(kind, path);
+  });
+}
+function drawBrowse(kind, path) {
+  renderSidebar(document.getElementById('search').value);
+  if (MANIFEST_ERR) { renderManifestError(); return; }
+  if (kind === 'preview') renderPreview(path); else renderDir(path);
+}
+function renderManifestError() {
+  main.innerHTML = '<div class="fb"><div class="fb-landing fb-landing--none"><div><strong>Folder manifest not found.</strong><br>' +
+    '<span class="fb-sub">Could not load <code>_manifest.json</code> (' + escapeHtml(MANIFEST_ERR.message) + '). On Vercel it is generated on every deploy by <code>vercel.json</code>. ' +
+    'Locally, run <code>node expert-designer/_scripts/build-manifest.mjs</code> and open the page over http (a file:// page cannot fetch it).</span></div></div></div>';
+}
+
+/* ---- breadcrumbs ---- */
+function crumbsHtml(path) {
+  const items = [{ label: ROOT_LABEL, path: '' }];
+  const parts = path ? path.split('/') : [];
+  parts.forEach(function (p, i) { items.push({ label: p, path: parts.slice(0, i + 1).join('/') }); });
+  return '<nav class="fb-crumbs" aria-label="Breadcrumb">' + items.map(function (it, i) {
+    const cur = i === items.length - 1;
+    return (i ? '<span class="sep">/</span>' : '') + (cur
+      ? '<span class="is-current">' + escapeHtml(it.label) + '</span>'
+      : '<button data-dir="' + escapeAttr(it.path) + '">' + escapeHtml(it.label) + '</button>');
+  }).join('') + '</nav>';
+}
+
+/* ---- folder view ---- */
+function dirCardHtml(d) {
+  const asset = isAssetDir(d);
+  const tag = asset ? 'assets / code' : d.htmlCount + ' html page' + (d.htmlCount === 1 ? '' : 's');
+  return '<button class="file-card" data-dir="' + escapeAttr(d.path) + '">' +
+    '<div class="file-card__lang">' + tag + (d.hasIndex ? ' · landing' : '') + '</div>' +
+    '<div><h3>' + escapeHtml(d.name) + '/</h3><div class="file-card__path">' + escapeHtml(d.path) + '</div></div>' +
+    '<div class="file-card__desc">' + d.fileCount + ' file' + (d.fileCount === 1 ? '' : 's') + ' inside</div></button>';
+}
+function pageCardHtml(f, withThumb) {
+  return '<button class="file-card pg-card" data-preview="' + escapeAttr(f.path) + '">' +
+    (withThumb ? '<div class="pg-thumb"><iframe tabindex="-1" loading="lazy" title="" sandbox="allow-scripts allow-same-origin" src="' + escapeAttr(BASE + encPath(f.path)) + '"></iframe></div>' : '') +
+    '<div><h3>' + escapeHtml(f.name.replace(IS_HTML, '')) + '</h3><div class="file-card__path">' + escapeHtml(f.path) + ' · ' + bytesLabel(f.size) + '</div></div></button>';
+}
+function fitThumbs() {
+  [].forEach.call(main.querySelectorAll('.pg-thumb'), function (t) {
+    const f = t.firstElementChild;
+    if (f && t.clientWidth) f.style.transform = 'scale(' + (t.clientWidth / 1280) + ')';
+  });
+}
+window.addEventListener('resize', fitThumbs);
+
+function renderDir(path) {
+  const dir = DIR_INDEX[path];
+  if (!dir) { showBrowse('browse', parentOf(path)); return; }   // folder was renamed/removed -> nearest parent
+  state.view = 'browse'; state.activePath = path; lastDir = path;
+  const isRoot = path === '';
+  const subdirs = dir.children.filter(function (c) { return c.type === 'dir'; });
+  const pageDirs = subdirs.filter(function (d) { return !isAssetDir(d); });
+  const assetDirs = subdirs.filter(isAssetDir);
+  const landing = isRoot ? null : dir.children.filter(function (c) { return c.type === 'file' && IS_INDEX.test(c.name); })[0];
+  const pages = dir.children.filter(function (c) {
+    return c.type === 'file' && IS_HTML.test(c.name) && c !== landing && !(isRoot && IS_INDEX.test(c.name));   // root index.html = this viewer
+  });
+  const others = dir.children.filter(function (c) { return c.type === 'file' && !IS_HTML.test(c.name); });
+  const withThumb = thumbsOn();
+
+  let h = '<div class="fb">' + crumbsHtml(path);
+  h += '<header class="fb-head"><h1>' + escapeHtml(isRoot ? ROOT_LABEL : path.split('/').pop()) + '/</h1><div class="meta">' +
+    '<span class="chip">' + subdirs.length + ' folder' + (subdirs.length === 1 ? '' : 's') + '</span>' +
+    '<span class="chip">' + dir.htmlCount + ' html (incl. sub-folders)</span>' +
+    '<span class="chip">' + dir.fileCount + ' files total</span></div></header>';
+
+  if (landing) {
+    h += '<div class="fb-landing"><div><strong>This folder has a landing page</strong><br><span class="fb-sub">' + escapeHtml(landing.name) + ' — the pages below are still one click away.</span></div>' +
+      '<button class="btn btn--primary" data-preview="' + escapeAttr(landing.path) + '">Open landing page</button></div>';
+  } else if (!isRoot && pages.length) {
+    h += '<div class="fb-landing fb-landing--none"><div>No landing page in this folder — pick an HTML file below.</div></div>';
+  }
+
+  if (pageDirs.length) {
+    h += '<div class="fb-h"><span>Folders</span></div><div class="card-grid">' + pageDirs.map(dirCardHtml).join('') + '</div>';
+  }
+  if (pages.length) {
+    h += '<div class="fb-h"><span>HTML pages · ' + pages.length + '</span><button class="btn" data-toggle-thumbs>Thumbnails: ' + (withThumb ? 'on' : 'off') + '</button></div>' +
+      '<div class="card-grid">' + pages.map(function (f) { return pageCardHtml(f, withThumb); }).join('') + '</div>';
+  }
+  if (!pageDirs.length && !pages.length && !landing && !assetDirs.length && !others.length) {
+    h += '<p class="fb-empty">This folder is empty.</p>';
+  }
+  if (assetDirs.length) {
+    h += '<details' + (!pageDirs.length && !pages.length ? ' open' : '') + '><summary>Assets &amp; code folders · ' + assetDirs.length + '</summary><div class="card-grid">' + assetDirs.map(dirCardHtml).join('') + '</div></details>';
+  }
+  if (others.length) {
+    h += '<details' + (!pageDirs.length && !pages.length && !assetDirs.length ? ' open' : '') + '><summary>Other files · ' + others.length + '</summary><div class="fb-files">' +
+      others.map(function (f) {
+        return '<a class="fb-file" href="' + escapeAttr(BASE + encPath(f.path)) + '" target="_blank" rel="noopener"><span>' + escapeHtml(f.name) + '</span><span class="nav-item__size">' + bytesLabel(f.size) + '</span></a>';
+      }).join('') + '</div></details>';
+  }
+  main.innerHTML = h + '</div>';
+  main.scrollTop = 0;
+  fitThumbs();
+  saveRoute('#/browse/' + encPath(path));
+}
+
+/* ---- page preview (full-size, with prev/next through sibling pages) ---- */
+function renderPreview(path) {
+  const dirPath = parentOf(path), name = path.split('/').pop();
+  const dir = DIR_INDEX[dirPath];
+  const sibs = dir ? dir.children.filter(function (c) {
+    return c.type === 'file' && IS_HTML.test(c.name) && !(dirPath === '' && IS_INDEX.test(c.name));
+  }) : [];
+  const i = sibs.map(function (s) { return s.name; }).indexOf(name);
+  if (i < 0) { showBrowse('browse', dirPath); return; }          // file no longer exists -> its folder
+  state.view = 'preview'; state.activePath = path; lastDir = dirPath;
+  const url = BASE + encPath(path);
+  const prev = sibs[i - 1], next = sibs[i + 1];
+  main.innerHTML = '<div class="pv"><div class="pv-bar">' + crumbsHtml(path) +
+    '<span class="pv-pager"><button class="btn btn--icon" title="Previous page (←)" ' + (prev ? 'data-preview="' + escapeAttr(prev.path) + '"' : 'disabled') + '>‹</button>' +
+    (i + 1) + ' / ' + sibs.length +
+    '<button class="btn btn--icon" title="Next page (→)" ' + (next ? 'data-preview="' + escapeAttr(next.path) + '"' : 'disabled') + '>›</button></span>' +
+    '<button class="btn" data-copylink>⧉ Copy link</button>' +
+    '<a class="btn" href="' + escapeAttr(url) + '" target="_blank" rel="noopener">↗ New tab</a></div>' +
+    '<iframe class="pv-frame" title="' + escapeAttr(name) + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" src="' + escapeAttr(url) + '"></iframe></div>';
+  saveRoute('#/preview/' + encPath(path));
+}
+document.addEventListener('keydown', function (e) {
+  if (state.view !== 'preview' || /^(INPUT|TEXTAREA)$/.test((e.target.tagName || ''))) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const btns = main.querySelectorAll('.pv-pager .btn');
+  const b = btns[e.key === 'ArrowLeft' ? 0 : 1];
+  if (b && b.dataset.preview) showBrowse('preview', b.dataset.preview);
+});
+
+/* ---- sidebar: folder tree (and filtered flat list while searching) ---- */
+function toggleTree(path) {
+  const cur = lastDir === path || lastDir.indexOf(path + '/') === 0;
+  const open = (path in treeOpen) ? treeOpen[path] : cur;
+  treeOpen[path] = !open;
+  lsSet(OPEN_KEY, JSON.stringify(treeOpen));
+  renderSidebar(document.getElementById('search').value);
+}
+function treeHtml(node, depth) {
+  let h = '';
+  node.children.forEach(function (c) {
+    if (c.type !== 'dir') return;
+    const hasKids = c.children.some(function (x) { return x.type === 'dir'; });
+    const onPath = lastDir === c.path || lastDir.indexOf(c.path + '/') === 0;
+    const open = (c.path in treeOpen) ? treeOpen[c.path] : onPath;
+    const active = lastDir === c.path;
+    h += '<div class="tree-row" style="--d:' + depth + '">' +
+      (hasKids ? '<button class="tree-caret" data-tree-toggle="' + escapeAttr(c.path) + '" aria-expanded="' + open + '" aria-label="Expand ' + escapeAttr(c.name) + '">' + (open ? '▾' : '▸') + '</button>' : '<span class="tree-caret"></span>') +
+      '<button class="nav-item' + (active ? ' is-active' : '') + '" data-dir="' + escapeAttr(c.path) + '"><span>' + escapeHtml(c.name) + '</span><span class="nav-item__size">' + (c.htmlCount || '') + '</span></button></div>';
+    if (hasKids && open) h += treeHtml(c, depth + 1);
+  });
+  return h;
+}
+function renderTree(filterText) {
+  const h3 = document.createElement('h3'); h3.textContent = 'Folders'; sidebar.appendChild(h3);
+  const box = document.createElement('div'); box.className = 'tree'; sidebar.appendChild(box);
+  if (MANIFEST_ERR) { box.innerHTML = '<p class="tree-msg">Manifest not available.</p>'; return; }
+  if (!MANIFEST) { box.innerHTML = '<p class="tree-msg">Loading…</p>'; return; }
+  if (filterText) {
+    const hits = [];
+    (function walk(n) {
+      n.children.forEach(function (c) {
+        if (c.path.toLowerCase().indexOf(filterText) >= 0) hits.push(c);
+        if (c.type === 'dir') walk(c);
+      });
+    })(MANIFEST.tree);
+    box.innerHTML = hits.length ? hits.slice(0, 200).map(function (c) {
+      const label = '<span>' + escapeHtml(c.path) + '</span><span class="nav-item__size">' + (c.type === 'dir' ? 'dir' : bytesLabel(c.size)) + '</span>';
+      if (c.type === 'dir') return '<button class="nav-item" data-dir="' + escapeAttr(c.path) + '">' + label + '</button>';
+      if (IS_HTML.test(c.name)) return '<button class="nav-item" data-preview="' + escapeAttr(c.path) + '">' + label + '</button>';
+      return '<a class="nav-item" style="text-decoration:none" target="_blank" rel="noopener" href="' + escapeAttr(BASE + encPath(c.path)) + '">' + label + '</a>';
+    }).join('') : '<p class="tree-msg">No matches.</p>';
+    return;
+  }
+  box.innerHTML = '<div class="tree-row" style="--d:0"><span class="tree-caret"></span><button class="nav-item' + (lastDir === '' && state.view === 'browse' ? ' is-active' : '') +
+    '" data-dir=""><span>' + ROOT_LABEL + ' (root)</span><span class="nav-item__size">' + MANIFEST.tree.htmlCount + '</span></button></div>' + treeHtml(MANIFEST.tree, 0);
+}
+
+/* ---- boot: restore from URL hash, else from last visit, else Overview ---- */
+applyRoute(true);
 </script>
 
 </body>
