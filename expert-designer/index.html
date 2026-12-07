@@ -512,8 +512,39 @@
   .fb-file:hover { color: var(--ts-text-primary); border-color: var(--ts-border-2); }
   .fb-empty { color: var(--ts-text-muted); padding: 24px 0; }
   .pg-card { padding-top: 12px; }
-  .pg-thumb { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; background: #fff; border: 1px solid var(--ts-border-1); }
-  .pg-thumb iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.pg-thumb {
+    position: relative;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    border-radius: 8px;
+    background: inherit;
+    border: 1px solid var(--ts-border-2);
+    outline: none;
+    outline-offset: -1px;
+    object-fit: cover;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-content: stretch;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: center;
+    padding: 0;
+}
+.pg-thumb iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1290px;
+    height: 800px;
+    border: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+    inset: 0;
+    aspect-ratio: 16/9;
+    outline: none;
+    background: inherit;
+}
   .pv { display: flex; flex-direction: column; height: 100%; min-height: 0; }
   .pv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--ts-border-1); background: var(--ts-bg-0); }
   .pv-bar .fb-crumbs { flex: 1 1 280px; }
