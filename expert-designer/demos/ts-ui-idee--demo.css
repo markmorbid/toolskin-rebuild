@@ -18,7 +18,7 @@
 
   --ts-code-bg: #0c0e0f;
   --ts-code-line: #2a2e2f;
---ts-code-lh: 1.4rem;
+--ts-code-lh: 1.6rem;
 --ts-code-fs: var(--ts-ui-fs-xs);
 --ts-code-gutter-w: 50px;
   
@@ -575,11 +575,15 @@ font-family: var(--ts-font-mono);
   }
 
   .ts-editor {
-    flex: 1;
+    flex: 1 1 ;
     display: flex;
     min-height: 0;
     background: var(--ts-code-bg);
     overflow: hidden;
+    overflow: auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
   }
 
   .gutter,
@@ -592,93 +596,125 @@ font-family: var(--ts-font-mono);
     line-height: var(--ts-code-lh);
     min-width: var(--ts-code-gutter-w);
     border-right: 1px solid var(--ts-ui-ide-border-0);
-  display: grid;
+    /* display: grid; */
+    min-height: fit-content;
+    height:stretch;
+
+    & span {
+      display: block;
+      line-height: var(--ts-code-lh);
+      
+      height: var(--ts-code-lh);
+      
+    }
+    &  .cur {
+      color: var(--ts-accent);
+    }
   }
 
-  .gutter span {
-    display: block;
-  }
-
-  .gutter .cur {
-    color: var(--ts-accent);
-  }
+ 
 
   .ts-code,.code {
-    flex: 1;
-    padding: 14px var(--ts-ui-pad-x);
+    flex: 1 1 100%;
+    padding: var(--ts-ui-pad-x) var(--ts-ui-pad-x);
     overflow: auto;
- font-size: var(--ts-code-fs);
+    font-size: var(--ts-code-fs);
     line-height: var(--ts-code-lh);
     color: var(--ts-text-primary);
     /* white-space: pre; */
     position: relative;
-  }
+    overflow-y: hidden;
+    min-height: fit-content;
+    scrollbar-width: none;
+    width: 100%;
+    width: 100%;
 
-  .ts-code .line {
-    display: block;
-    padding: 0 var(--ts-ui-gap-md);
-  }
+    & .line {
+      display: block;
+      line-height: var(--ts-code-lh);
+      padding: 0 var(--ts-ui-gap);
+      height: var(--ts-code-lh);
 
-  .ts-code .line.cur {
-    background: rgba(255, 255, 255, 0.03);
-    border-left: var(--ts-bar-stroke-size) solid var(--ts-accent);
-    padding-left: 6px;
-  }
+      &.cur {
+        background: rgba(255, 255, 255, 0.03);
+        border-left: var(--ts-bar-stroke-size) solid var(--ts-accent);
+        padding-left: var(--ts-ui-gap-md);
+      }
+    }
 
-  .ts-code .kw {
-    color: var(--kw);
-  }
-
-  .ts-code .str {
-    color: var(--str);
-  }
-
-  .ts-code .num {
-    color: var(--num);
-  }
-
-  .ts-code .com {
-    color: var(--com);
-    font-style: italic;
-  }
-
-  .ts-code .fn {
-    color: var(--fn);
-  }
-
-  .ts-code .typ {
-    color: var(--typ);
-  }
-
-  .ts-code .acc {
-    color: var(--ts-accent);
-  }
+    
+  
+    & .kw {
+      color: var(--kw);
+    }
+  
+    & .str {
+      color: var(--str);
+    }
+  
+    & .num {
+      color: var(--num);
+    }
+  
+    & .com {
+      color: var(--com);
+      font-style: italic;
+    }
+  
+    & .fn {
+      color: var(--fn);
+    }
+  
+    & .typ {
+      color: var(--typ);
+    }
+  
+    & .acc {
+      color: var(--ts-accent);
+    }
 
   /* squiggle */
-  .ts-code .err {
+  & .err {
     background-image: linear-gradient(90deg, var(--ts-danger) 50%, transparent 50%);
     background-size: 4px 1px;
     background-repeat: repeat-x;
     background-position: 0 100%;
   }
+}
+
+
+
+
 
   .ts-inline-hint {
-    display: inline-block;
-    padding: var(--ts-ui-gap) var(--ts-ui-gap-md);
-    margin-left: 6px;
-    background: rgba(255, 255, 255, 0.04);
+    display: inline-flex;
+    padding: .4em .7em;
+    background-color: var(--ts-ui-ide-bg);
     border: 1px solid var(--ts-ui-ide-border);
-    border-radius: var(--ts-bar-stroke-size);
-    font-size: var(--ts-ui-fs-sm);
+    border-radius: var(--ts-ui-radius);
+    font-size: var(--ts-code-fs);
     color: var(--ts-ui-text-color);
-    --ts-ui-text-color: var(--ts-text-muted);
+    --ts-ui-text-color: var(--ts-text-secondary);
     font-style: italic;
+    flex-direction: row;
+    align-items:center;
+    line-height: var(--ts-code-lh);
+    vertical-align: top;
+
+      & b,
+      & .ts-icon {
+        color: var(--ts-accent);
+        font-style: normal;
+        font-size: 1.3em ;
+        display: inline-flex;
+        place-content:center;
+        width: .8em;
+        line-height: inherit;
+      }
+
   }
 
-  .ts-inline-hint b {
-    color: var(--ts-accent);
-    font-style: normal;
-  }
+
 
   /* RIGHT PANEL — AI assistant */
 
@@ -766,8 +802,8 @@ font-family: var(--ts-font-mono);
     min-height: fit-content;
     clear: both;
     display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
+    flex: 1 1 100%;
+    flex-direction: row;
     padding: var(--ts-ui-gap-md) var(--ts-ui-pad-y);
     gap: var(--ts-ui-gap);
     padding-left: var(--ts-node-indent-val, var(--ts-ui-gap-md));
@@ -784,12 +820,18 @@ font-family: var(--ts-font-mono);
     --ts-msg-color: var(--ts-text-secondary);
     --ts-this-bg: var(--ts-ui-ide-surface-1);
     --ts-node-indent: calc(var(--ts-ui-gap-md)*1.5);
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: baseline;
+    align-content: center;
+    white-space: wrap;
+    display: block;
   }
 
   .ts-msg.ts-user {
-    --ts-msg-accent: var(--ts-text-muted);
+    --ts-msg-accent: var(--ts-accent-alt);
     --ts-msg-color: var(--ts-text-secondary);
-    --ts-this-bg: var(--ts-ui-ide-surface-2);
+    --ts-this-bg: var(--ts-bg-1-t);
     --ts-node-indent-val: var(--ts-node-indent);
 
   }
@@ -804,28 +846,35 @@ font-family: var(--ts-font-mono);
 
   .ts-msg.ts-ai::before {
     content: '✦ ASSISTANT';
+flex: 1 1 100%;
 
   }
 
   .ts-msg.ts-user::before {
     content: '➤ YOU';
+flex: 1 1 100%;
   }
 
   .ts-msg.ts-user::before,
   .ts-msg.ts-ai::before {
     display: block;
     font-size: var(--ts-ui-fs-2xs);
-    letter-spacing: 0.16em;
+    font-size: 1.14em;
+    padding-bottom: var(--ts-ui-pad-y) !important;
+
+    letter-spacing: 0.016em;
     color: var(--ts-msg-accent);
   }
 
   .ts-msg code {
-    padding: var(--ts-ui-pad-y) !important;
+    padding: .4em !important;
     background: var(--ts-ui-ide-bg) !important;
     --ts-this-bg: var(--ts-ui-ide-surface-1);
     color: var(--ts-text-accent) !important;
     border: 1px solid var(--ts-this-bg-border);
     border-radius: var(--ts-ui-radius) !important;
+    display: inline;
+    clear: none;
   }
 
   .ts-msg .ts-codeblock {
@@ -834,13 +883,14 @@ font-family: var(--ts-font-mono);
     --this-bg: var(--ts-code-bg);
     outline: 1px solid var(--ts-this-bg-border-active) !important;
     border-radius: var(--ts-ui-radius);
-    font-size: var(--ts-ui-fs-sm);
+    font-size: 1em;
     line-height: 1.2;
     overflow: hidden;
     background: var(--ts-this-bg-dim-5);
     margin: 0;
     padding: 0;
     outline-offset: -1px;
+ margin: var(--ts-ui-gap) 0 0 0;
   }
 
   .ts-msg .ts-codeblock .add,
@@ -875,6 +925,8 @@ font-family: var(--ts-font-mono);
     display: flex;
     gap: var(--ts-sp-1);
     padding-block: var(--ts-sp-0);
+    padding-top: var(--ts-ui-pad-y) !important;
+
     flex: 1 1 auto;
     flex-direction: row;
     flex-wrap: nowrap;
@@ -887,7 +939,6 @@ font-family: var(--ts-font-mono);
     /* border: 1px solid var(--ts-ui-ide-border); */
     /*color: var(--ts-ui-text-color);
       --ts-ui-text-color: var(--ts-text-secondary); */
-    
     font-size: var(--ts-btn-fs);
     padding: 0 var(--ts-btn-pad-y);
     border-radius: var(--ts-ui-radius);
@@ -895,10 +946,14 @@ font-family: var(--ts-font-mono);
     gap: var(--ts-btn-gap, 3px);
     /* letter-spacing: -0.045px; */
     /* text-transform: none; */
-    --ts-btn-scale: 0.6;
-    --ts-btn-h-ratio: .87;
-    --ts-btn-fs-ratio: 0.28;
+    /* --ts-btn-scale: 0.6; */
+    --ts-btn-h-ratio: .9;
+    --ts-btn-fs-ratio: 0.3;
     flex: 1 1 auto;
+     font-weight: 600;
+  letter-spacing: -0.008em;
+  word-spacing: -0.2em;
+
   }
 
   /*
@@ -998,16 +1053,17 @@ font-family: var(--ts-font-mono);
     background: var(--ts-accent);
     color: var(--ts-on-accent);
     border: 0;
-    padding: var(--ts-ui-pad-y);
+    padding: 0 var(--ts-btn-pad-x);
     border-radius: var(--ts-ui-radius);
     cursor: pointer;
     
     font-weight: 700;
-    font-size: var(--ts-ui-fs-xs);
+    font-size: var(--ts-btn-fs);
     letter-spacing: 0;
-    --ts-btn-scale: 0.7;
+    --ts-btn-scale: 0.78;
     max-width: fit-content;
     user-select: none;
+    --ts-btn-fs-ratio: .3;
   }
 
   /* TERMINAL bottom panel — collapsed inside editor col */
