@@ -16,15 +16,6 @@
         infoButton: true
     };
 
-    function addClasses(el, list) {
-        if (!el) return;
-        list.forEach(function (cls) {
-            if (cls && !el.classList.contains(cls)) {
-                el.classList.add(cls);
-            }
-        });
-    }
-
   /* -------------------------------------------------
    * Utils
    * ------------------------------------------------- */
@@ -35,14 +26,6 @@
         el.classList.add(cls);
       }
     });
-  }
-
-  function debounce(fn, delay = 80) {
-    let t;
-    return function () {
-      clearTimeout(t);
-      t = setTimeout(fn, delay);
-    };
   }
 
   /* -------------------------------------------------
@@ -112,31 +95,6 @@
     document.documentElement.setAttribute('data-ts-theme', 'dark');
     document.documentElement.setAttribute('data-theme', 'dark');
   }
-  function observeEnhancements(root) {
-      const observer = new MutationObserver((mutations) => {
-        let shouldInit = false;
-
-        for (const m of mutations) {
-          if (m.addedNodes.length) {
-            shouldInit = true;
-            break;
-          }
-        }
-
-        if (shouldInit) {
-          enhanceInputs(root);
-
-          if (window.ToolskinUIKit?.init) {
-            ToolskinUIKit.init(root);
-          }
-        }
-      });
-
-      observer.observe(root, {
-        childList: true,
-        subtree: true
-      });
-    }
   /* -------------------------------------------------
    * Draggable Auto Resolver
    * ------------------------------------------------- */
@@ -165,72 +123,35 @@
     }
   }
 
-  /* -------------------------------------------------
-   * Core Enhancement Pass
-   * ------------------------------------------------- */
-  function runEnhancements(root) {
-    enhanceStructure(root);
-    enhanceButtons(root);
-    enhanceInputs(root);
-        observeEnhancements(root); // 👈 ADD THIS
+  /* The player controls already exist after the deferred scripts run.
+     The playlist bridge decorates its own injected button before insertion.
+     Do not scan/reinitialize the shell on media status DOM changes. */
+  let enhancedRoot;
+  let initializedUIKit;
 
-    if (window.ToolskinUIKit?.init) {
-      window.ToolskinUIKit.init(root);
-    }
-
-    enhanceDraggable(root);
-  }
-
-
-  /* -------------------------------------------------
-   * Mutation Observer (SMART)
-   * ------------------------------------------------- */
-  function observe(root) {
-    const rerun = debounce(() => runEnhancements(root), 120);
-
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.addedNodes.length || m.type === 'attributes') {
-          rerun();
-          break;
-        }
-      }
-    });
-
-    observer.observe(root, {
-      childList: true,
-      subtree: true,
-      attributes: true
-    });
-  }
-
-  /* -------------------------------------------------
-   * Init Lifecycle (CRITICAL FIX)
-   * ------------------------------------------------- */
   function init() {
     const root = document.getElementById(ROOT_ID);
     if (!root) return;
 
-    // 1. Initial pass AFTER everything is loaded
-    requestAnimationFrame(() => {
-      runEnhancements(root);
-    });
+    if (enhancedRoot !== root) {
+      enhancedRoot = root;
+      initializedUIKit = null;
+      enhanceStructure(root);
+      enhanceButtons(root);
+      enhanceInputs(root);
+    }
 
-    // 2. Observe dynamic changes (selects, etc)
-    observe(root);
-
-    // 3. Toolskin ready hook (guaranteed timing)
-    window.addEventListener('ts:ready', () => {
-      runEnhancements(root);
-    });
-
-    // 4. Late fallback (YouTube + player scripts)
-    setTimeout(() => runEnhancements(root), 500);
-    setTimeout(() => runEnhancements(root), 1200);
+    const ui = window.ToolskinUIKit;
+    if (ui && initializedUIKit !== ui) {
+      initializedUIKit = ui;
+      ui.init(root);
+      enhanceDraggable(root);
+    }
   }
 
+  window.addEventListener('ts:ready', init);
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', init, { once: true });
   } else {
     init();
   }
