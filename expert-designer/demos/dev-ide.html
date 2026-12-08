@@ -1,14 +1,25 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark" data-density="compact">
 <head>
-<meta charset="UTF-8">
-<title>Toolskin · Developer IDE</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- <link rel="stylesheet" href="../toolskin.css"> -->
-<link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/toolskin.css">
-<link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/views/ts-ui-idee--demo.css">
-<!-- THESE STYLES WERE ALREADY ADDED AND SCOPED ON THE  ORE SS SHEET <link rel="stylesheet" href="../toolskin-extras.css">-->
-
+  <meta charset="UTF-8">
+  <title>Toolskin · Developer IDE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- <link rel="stylesheet" href="https://satsea.io/toolskin-rebuild/assets/css/toolskin.css">-->
+  
+    <!-- Google Fonts - render-blocking (critical for body text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" />
+  <script src="https://satsea.io/toolskin-showcase/assets/js/toolskin-assets.js" defer></script>
+  
+  <script src="https://satsea.io/toolskin-rebuild/assets/js/toolskin.js" defer></script>
+  
+  <link rel="stylesheet" href="./toolskin_nodemos.css"> 
+  <link rel="stylesheet" href="./ts-ui-idee--demo.css">
+  <!-- THESE STYLES WERE ALREADY ADDED AND SCOPED ON THE  ORE SS SHEET <link rel="stylesheet" href="../toolskin-extras.css">-->
+  <style>
+     #ts-hidden,.ts-preloader { display: none !important; }
+  </style>
 </head>
 <body class="ts-main ts-showcase ts-landing ts-ide-demo" data-screen-label="05 Developer IDE">
 
@@ -80,7 +91,7 @@
       </div>
 
       <div class="ts-editor">
-        <div class="gutter">
+        <div class="gutter ts-gutter">
           <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
           <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
           <span>11</span><span>12</span><span class="cur">13</span><span>14</span><span>15</span>
