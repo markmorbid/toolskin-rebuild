@@ -64,43 +64,201 @@
 /* Library dialog does not add controls to the established player layout. */
 #wdp-playlist-manager {
     color: var(--ts-text-primary, #e9eaf0);
-    background: var(--ts-bg-2, #18191d);
+    --ts-this-bg: var(--ts-bg-0);
+    background: var(--ts-this-bg);
     border: 1px solid var(--ts-border-1, #3d4149);
-    border-radius: var(--ts-radius-md, 10px);
-    width: min(34rem, calc(100vw - 2rem));
-    max-height: calc(100dvh - 2rem);
+    border-radius: var(--ts-card-radius, 10px);
+    width: 100vw;
+    max-width: min(34rem, calc(90vw - 2rem));
+    max-height:calc(90dvh - 2rem);
+    height: fit-content;
     overflow: auto;
     padding: 1rem;
+    gap: .2rem;
     color-scheme: dark;
+font-family: var(--ts-font-mono);
+        flex-direction: column;
+inset: 50% auto auto 50%;
+    transform: translate(-50%,-50%);
+    & *{
+        --ts-btn-rad-ratio: .2!important;
+    
+        --ts-btn-radius:calc(var(--ts-btn-h) * var(--ts-btn-rad-ratio))!important;
+
+    }
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+        
+    }
+    &::backdrop {
+        background: rgb(0 0 0 / .6);
+    }
 }
-#wdp-playlist-manager::backdrop {
-    background: rgb(0 0 0 / .6);
-}
-#wdp-playlist-manager :is(label, input:not([type="file"]), select, textarea) {
-    display: block;
+
+#wdp-playlist-manager :is(label, input:not([type="file"]), textarea) {
+    display: flex;
     width: 100%;
 }
-#wdp-playlist-manager label {
-    margin-block: .65rem .25rem;
+#wdp-playlist-manager form {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: .5rem;
 }
-#wdp-playlist-manager :is(input:not([type="file"]), select, textarea, button) {
+#wdp-playlist-manager label {
+    margin-block: .65rem .1em;
+    font-size: .9em;
     color: inherit;
-    background: var(--ts-bg-3, #24262c);
+    opacity: 0.58;
+    text-transform: uppercase;
+}
+#wdp-playlist-manager :is(input:not([type="file"]), textarea) {
+    color: inherit;
+    background: var(--ts-input-bg, #24262c);
     border: 1px solid var(--ts-border-1, #3d4149);
-    border-radius: var(--ts-radius-sm, 5px);
-    padding: .5rem .65rem;
+    border-radius: var(--ts-btn-radius, 5px)!important;
+    padding: var(--ts-input-pad-y) var(--ts-input-pad-x);
     font: inherit;
+--ts-btn-rad-ratio: .2!important;
+    --ts-btn-radius:calc(var(--ts-btn-h) * var(--ts-btn-rad-ratio))!important;
+
 }
 #wdp-playlist-manager :is(textarea, input:not([type="file"])) {
     box-sizing: border-box;
+    --ts-btn-base:35;
+
 }
 #wdp-playlist-manager textarea {
     resize: vertical;
 }
+#wdp-playlist-manager  button {
+    --ts-btn-radius:calc(var(--ts-btn-h) * var(--ts-btn-rad-ratio));
+    --ts-btn-bg: var(--ts-this-bg-dim);
+    --ts-btn-accent: var(--ts-accent-dark);
+    --ts-btn-bg-accent: var(--ts-accent-grad);
+    --ts-btn-bg-grad: var(--ts-this-bg-grad);
+    --ts-btn-bg-hover: var(--ts-this-bg-hover);
+    --ts-btn-bg-focus: var(--ts-this-bg-focus);
+    --ts-btn-bg-active: var(--ts-this-bg-active);
+    
+    --ts-btn-border: var(--ts-this-bg-border);
+    --ts-btn-border-hover: var(--ts-this-bg-border-hover);
+    --ts-btn-border-focus: var(--ts-this-bg-border-focus);
+    --ts-btn-border-active: var(--ts-this-bg-border-active);
+    
+    --ts-btn-color: var(--ts-text-primary-dim-2);
+    --ts-btn-color-hover: var(--ts-text-primary);
+    --ts-btn-color-focus: var(--ts-on-accent);
+    --ts-btn-color-active: var(--ts-on-accent);
+    --ts-btn-icon-ratio: 2.85;
+    --ts-btn-fs-ratio: .283;
+    --ts-btn-base: 32;
+    --ts-btn-ls: 0.08em;
+    --ts-this-bg: var(--ts-player-btn-bg);
+    --ts-btn-color: var(--ts-text-primary);
+    --ts-btn-icon-size: calc(var(--ts-btn-fs)*var(--ts-btn-icon-ratio));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ts-btn-gap);
+    height: var(--ts-btn-h);
+    max-height: var(--ts-btn-h);
+    padding: var(--ts-btn-pad-y) var(--ts-btn-pad-x);
+    font-size: var(--ts-btn-fs);
+    font-weight: var(--ts-btn-fw);
+    letter-spacing: var(--ts-btn-ls);
+    border-radius: var(--ts-btn-radius);
+    border: 1px solid var(--ts-btn-border);
+    border-color: var(--ts-btn-border);
+    background: var(--ts-btn-bg);
+    background-color: var(--ts-btn-bg);
+    /* background-image: var(--ts-this-bg-grad-2); */
+    color: var(--ts-btn-color);
+    font-family: inherit;
+    font-weight: var(--ts-btn-fw);
+    letter-spacing: var(--ts-btn-ls);
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    user-select: none;
+    
+    position: relative;
+    overflow: hidden;
+
+    &#wdp-manager-close{
+        font-size: var(--ts-btn-icon-size, var(--ts-icon))!important;
+        line-height: inherit!important;
+        min-width: unset!important;
+        max-width: 1.4em!important;
+        max-height: 1.4em!important;
+        min-height: unset!important;
+        width: 1.4em!important;
+        height: 1.4em!important;
+        aspect-ratio: 1!important;
+        place-content: center!important;
+        text-align: center!important;
+        padding:0!important;
+        gap:0!important;
+        box-sizing:  border-box!important;
+        display:grid;
+        --ts-btn-radius: 999px!important;
+        justify-items: center;
+        align-items: center;
+    }
+    
+    & .ts-icon:not(.ts-icon-dot, .theme-toggle__expand, .fa-moon, .fa-sun):not(.ts-icon-tiny),
+    & .ts-icon:not(.ts-icon-dot, .theme-toggle__expand, .fa-moon, .fa-sun),
+    & .ts-icon:not(.ts-icon-dot, .theme-toggle__expand, .fa-moon, .fa-sun)>i:not(.theme-toggle__expand, .fa-moon, .fa-sun) {
+        font-size: var(--ts-btn-icon-size, var(--ts-icon));
+        line-height: normal;
+        min-width: 1em;
+        max-width: 1em;
+        max-height: 1em;
+        min-height: 1em;
+        width: 1em;
+        height: 1em;
+    
+    }
+    
+    & span:is(.ts-icon-dot, .ts-icon, .ts-btn-icon, .ts-btn__counter, .ts-spinner, .theme-toggle__expand),
+    & span:not(.ts-btn-text, .ts-menu-text, :has(>svg, >ion-icon, i[class*="fa-"], .ts-icon)) {
+        font-size: var(--ts-btn-icon-size, var(--ts-icon));
+        width: fit-content;
+    
+        position: relative;
+    
+    
+    }
+    
+    
+    
+    &:hover:not(:disabled) {
+        --ts-btn-bg: var(--ts-btn-bg-hover);
+        --ts-btn-color: var(--ts-btn-color-hover);
+        --ts-btn-border: var(--ts-btn-border-hover);
+    }
+    
+    &:active:not(:disabled) {
+        --ts-btn-bg: var(--ts-btn-bg-active);
+        --ts-btn-color: var(--ts-btn-color-active);
+        --ts-btn-border: var(--ts-btn-border-active);
+    }
+    
+    &:focus:not(:disabled) {
+        --ts-btn-bg: var(--ts-btn-bg-focus);
+        --ts-btn-color: var(--ts-btn-color-focus);
+        --ts-btn-border: var(--ts-btn-border-focus);
+    }
+}
 #wdp-playlist-manager button:not(:disabled) {
     cursor: pointer;
+    
 }
-#wdp-playlist-manager :focus-visible {
+#wdp-playlist-manager :is(input,textarea,select):focus-visible {
     outline: 2px solid var(--ts-accent, #f7931a);
     outline-offset: 2px;
 }
@@ -115,10 +273,25 @@
 }
 #wdp-playlist-manager h2 {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: 1.42rem;
+    font-weight: 500;
 }
 #wdp-manager-help {
-    font-size: .85rem;
+    font-size: .75rem;
+    font-size: var(--ts-fs-3xs);
+    padding: 1rem;
+    padding: var(--ts-card-sp);
+    background: var(--ts-this-bg-dark);
+
+    border: 1px solid var(--ts-this-bg-border, #3d4149);
+
+    border-radius: var(--ts-btn-radius, 10px);
+    background: var(--ts-this-bg);
+
+    border: 1px solid var(--ts-border-1, #3d4149);
+
+    border-radius: var(--ts-card-radius, 10px);
+font-family: var(--ts-font-mono);
     color: var(--ts-text-secondary, #b9bdc7);
 }
 #wdp-playlist-manager .wdp-manager-transfer {
