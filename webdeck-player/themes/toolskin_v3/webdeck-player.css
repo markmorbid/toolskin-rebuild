@@ -48,11 +48,10 @@ body:has(#web-deck-player) {
     --ts-svg-chevron-down: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20512%20512'%3E%3Cpath%20fill%3D'none'%20stroke%3D'hsl(0,0%25,50%25)'%20stroke-linecap%3D'square'%20stroke-miterlimit%3D'10'%20stroke-width%3D'48'%20d%3D'M112%20184l144%20144%20144-144'%2F%3E%3C%2Fsvg%3E");
     --ts-svg-chevron-down-hover: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20512%20512'%3E%3Cpath%20fill%3D'none'%20stroke%3D'hsl(0,0%25,100%25)'%20stroke-linecap%3D'square'%20stroke-miterlimit%3D'10'%20stroke-width%3D'48'%20d%3D'M112%20184l144%20144%20144-144'%2F%3E%3C%2Fsvg%3E");
         --ts-btn-rad-ratio: 0.12;
-    --ts-btn-radius:calc(var(--ts-btn-h) * var(--ts-btn-rad-ratio));
+    --ts-btn-radius:calc(var(--ts-btn-h) * var(--ts-btn-rad-ratio))!important;
 	--ts-btn-base: 40;
 	--ts-btn-fs-ratio: 0.28;
 --ts-this-bg: var(--ts-bg-2);
-
     --ts-btn-fs: calc(var(--ts-btn-size) * var(--ts-btn-fs-ratio) * 1px);
     --ts-input-fs: var(--ts-btn-fs);
     --ts-input-pad-x: var(--ts-btn-pad-x);
@@ -2286,13 +2285,26 @@ select.ts-ui-select_css {
         cursor: text;
     }
 
-   
-
+:where(:root) :is(#wdp-manager-saved,#wdp-manager-saved *), 
+:where(#wdp-playlist-manager) *:is(
+    select:not(.ts-ui-select__native),
+    #wdp-manager-saved,
+    #wdp-manager-saved *,
+    select.ts-ui-select_css, 
+    select *){
+    --ts-btn-base: 36!important;
+    --ts-btn-h-ratio: 1;
+    --ts-btn-size: calc(var(--ts-btn-base) * var(--ts-btn-scale))!important;
+    --ts-btn-fs-ratio: .3!important;
+}
 
     /* ── Customizable select ── */
-    select:not(.ts-ui-select__native),
-    select.ts-ui-select_css {
 
+    select:not(.ts-ui-select__native),
+    dialog select,
+    #wdp-manager-saved,
+    select.ts-ui-select_css {
+   
         --ts-input-bg: var(--ts-this-bg);
         --ts-input-bg-hover: var(--ts-this-bg-hover);
         --ts-input-bg-focus: var(--ts-this-bg-focus);
@@ -2300,9 +2312,10 @@ select.ts-ui-select_css {
         --ts-input-border-hover: var(--ts-this-bg-border-hover);
         --ts-input-border-focus: var(--ts-this-bg-border-focus);
         --ts-input-border-active: var(--ts-input-border-focus);
-        min-block-size: var(--ts-btn-h);
-        min-inline-size: var(--ts-btn-h);
-        padding: 0 var(--ts-btn-pad-x) 0 var(--ts-btn-pad-x);
+        min-block-size: var(--ts-btn-h)!important;
+        max-block-size: var(--ts-btn-h)!important;
+        min-inline-size: var(--ts-btn-h)!important;
+        padding: var(--ts-btn-pad-y) var(--ts-btn-pad-x) var(--ts-btn-pad-y) var(--ts-btn-pad-x)!important;
         letter-spacing: normal;
         text-transform: uppercase;
         color: var(--ts-btn-color);
@@ -2324,7 +2337,7 @@ select.ts-ui-select_css {
 
         
         /*here  i erged two rules with significant declarations. on top is the one that was before this one, allocating the styles before the current rule block.*/
-        --ts-btn-pad-y-ratio: 0.3;
+        --ts-btn-pad-y-ratio: 0.23;
         --ts-btn-bg: var(--ts-this-bg);
         --ts-input-bg: var(--ts-this-bg);
         
@@ -2336,6 +2349,8 @@ select.ts-ui-select_css {
         border-radius: var(--ts-btn-radius);
         outline: none;
         padding: 0 var(--ts-btn-pad-x);
+        font-weight: var(--ts-btn-fw) !important;
+        letter-spacing: var(--ts-btn-ls) !important;
         font-size: var(--ts-btn-fs) !important;
         color: var(--ts-input-color);
         text-overflow: ellipsis;
@@ -2360,7 +2375,7 @@ select.ts-ui-select_css {
         --ts-input-border-hover: var(--ts-this-bg-border-hover);
         --ts-input-border-focus: var(--ts-this-bg-border-focus);
         --ts-input-border-active: var(--ts-input-border-focus);
-        --ts-select-option-h: 35px;
+        --ts-select-option-h: 32px;
         appearance: base-select;
         display: flex;
         align-items: center;
