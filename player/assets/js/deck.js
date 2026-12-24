@@ -1,7 +1,7 @@
 import { loadCover, fetchDurations } from './metadata.js'
 import { parse, validate } from './sources.js'
 import { queue, clock } from './queue.js'
-import { icon, button } from './icons.js'
+import { icon, button } from './icons.js?v=b319713'
 import { appearance } from './appearance.js'
 import { movableDeck } from './window-position.js'
 const $ = (id) => document.getElementById(id)
