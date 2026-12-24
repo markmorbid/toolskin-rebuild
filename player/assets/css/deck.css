@@ -398,44 +398,14 @@ input::-moz-range-thumb {
   gap: var(--ts-sp-1);
   justify-content: space-between;
 }
-#play,
 .primary {
   background: var(--accent);
   color: var(--ts-on-accent);
   font-weight: var(--ts-fw-bold, 700);
 }
-#play {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  box-shadow:
-    inset 0 2px #ffffff36,
-    0 3px 8px #0003;
-}
-#play:hover,
-.primary:hover {
-  filter: brightness(1.12);
-}
-#play svg {
-  width: 26px;
-  height: 26px;
-}
-#prev,
-#next,
-#stop {
-  color: var(--ink);
-}
-#prev svg,
-#next svg {
-  width: 21px;
-  height: 21px;
-}
+.primary:hover { filter: brightness(1.12); }
 .volume {
   position: relative;
-}
-#volume-toggle[aria-expanded='true'] {
-  color: var(--accent);
-  background: var(--base);
 }
 #volume-panel {
   --ts-this-bg: var(--panel);
@@ -662,11 +632,6 @@ dialog {
   }
 }
 @container (max-width:370px) {
-  .controls .ts-btn:not(#play) {
-    min-width: 0;
-    padding-inline: var(--ts-sp-1);
-    width: clamp(28px, 11cqi, 36px);
-  }
   .status {
     letter-spacing: normal;
   }
@@ -1155,20 +1120,52 @@ main {
   left: var(--deck-offset-x, 0px);
   top: var(--deck-offset-y, 0px);
 }
-#move-player { display: none; }
-@container (min-width: 681px) {
-  main > header {
-    cursor: grab;
-    user-select: none;
-  }
-  main > header :is(button, select, label) { cursor: pointer; }
-  main > header #move-player {
-    display: inline-flex;
-    min-width: var(--ts-btn-h);
-    padding-inline: 0;
-    cursor: grab;
-    touch-action: none;
-  }
-  main[data-dragging] > header,
-  main[data-dragging] > header #move-player { cursor: grabbing; }
+/* A native-feeling title bar: only free surface drags. Inputs remain normal. */
+main[data-movable] > header {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+main[data-movable] > header :is(button, select, label, input, a) { cursor: pointer; }
+main[data-dragging] > header { cursor: grabbing; }
+main > header {
+  --header-gap: var(--ts-sp-2);
+  height: calc(var(--field-height) + var(--ts-sp-3) * 2);
+  gap: var(--header-gap);
+}
+main > header :is(#video, #settings, .choice) {
+  --ts-this-bg: var(--panel);
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink);
+}
+main > header .choice > select {
+  --ts-this-bg: var(--panel);
+  --ts-input-bg: transparent;
+  font-weight: 500;
+}
+main > header :is(#video, #settings, .choice):is(:hover, :focus-within) {
+  background: color-mix(in oklab, var(--panel), var(--ink) 7%);
+  border-color: var(--ts-this-bg-border-0);
+}
+main > header #video[aria-pressed=true] {
+  color: var(--accent);
+  border-color: var(--ts-this-bg-border-0);
+}
+main > header #settings {
+  --ts-btn-icon-ratio: .48;
+  padding: 0;
+}
+main > header #settings > svg {
+  width: calc(var(--field-height) * .48);
+  height: calc(var(--field-height) * .48);
+}
+main > header #settings:hover { color: var(--accent); }
+main > header .choice > select:is(:hover, :focus-visible, :open) { background: transparent; }
+main > header .choice:has(select:open) { border-color: var(--accent); }
+main > header small { padding-inline-start: var(--ts-sp-2); }
+@container (max-width:475px) {
+  main > header { --header-gap: var(--ts-sp-1); }
+  main > header #video { padding-inline: var(--ts-sp-1); }
+  main > header .choice { flex: 0 1 auto; }
 }

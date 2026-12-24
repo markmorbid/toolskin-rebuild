@@ -34,9 +34,6 @@
   background: transparent;
   border-color: transparent;
 }
-#play {
-  --ts-btn-base: 52;
-}
 .row .ts-btn:first-child {
   font-size: 14px;
   line-height: 1.3;

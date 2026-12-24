@@ -100,25 +100,31 @@ def run(browser, url, width, height):
         assert get('skin').evaluate("el=>getComputedStyle(el,'::picker-icon').display") != 'none'
         assert get('skin').evaluate("el=>getComputedStyle(el.closest('.choice'),'::after').display") == 'none'
         assert get('skin').evaluate("el=>getComputedStyle(el,'::picker-icon').transform") != 'none'
-    if width >= 1000:
-        handle=get('move-player')
-        rect=handle.bounding_box()
+    assert page.locator('#move-player').count()==0
+    handle=page.locator('main > header')
+    if page.locator('main').get_attribute('data-movable') is not None:
+        assert handle.evaluate("e=>getComputedStyle(e).cursor")=="grab"
+        assert get('skin').evaluate("e=>getComputedStyle(e).cursor")=="pointer"
+        label=handle.locator('strong').bounding_box()
         before=page.locator('main').bounding_box()
-        page.mouse.move(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
+        x,y=label['x']+label['width']/2,label['y']+label['height']/2
+        page.mouse.move(x,y)
         page.mouse.down()
-        page.mouse.move(rect['x']+rect['width']/2+60,rect['y']+rect['height']/2+40,steps=6)
+        page.mouse.move(width+600,height+600,steps=5)
         page.mouse.up()
         after=page.locator('main').bounding_box()
-        assert abs(after['x']-before['x']-60)<2 and abs(after['y']-before['y']-40)<2,(before,after)
+        assert after['x']>=3 and after['y']>=3 and after['x']+after['width']<=width-3 and after['y']+after['height']<=height-3,(width,after)
         handle.focus()
         page.keyboard.press('Home')
         assert abs(page.locator('main').bounding_box()['x']-before['x'])<1
-    else:
-        if width < 681: assert not get('move-player').is_visible()
-
+        assert abs(page.locator('main').bounding_box()['y']-before['y'])<1
     def check_minimal():
         result=page.locator('.controls').evaluate("e=>{const kids=[...e.children], rects=kids.map(x=>(x.matches('button')?x:x.querySelector('button')).getBoundingClientRect()), s=getComputedStyle;return {h:rects.map(x=>x.height),w:rects.map(x=>x.width),div:kids.slice(1).map(x=>s(x).borderInlineStartWidth),border:s(e).borderBlockStartWidth}}")
-        assert max(result['h'])-min(result['h']) < 2,(width,result)
+        assert max(result['h'])-min(result['h']) < 2 and min(result['h']) >= 59,(width,result)
+        rail=page.locator('.controls').bounding_box()
+        footer=page.locator('#queue footer').bounding_box()
+        if page.locator('html').get_attribute('data-skin')=='pulse' or page.locator('main').bounding_box()['width']<683:
+            assert abs(rail['y']+rail['height']-footer['y'])<1.1,(width,rail,footer)
         assert max(result['w'])-min(result['w']) < 2,(width,result)
         assert all(v=='1px' for v in result['div']) and result['border']=='0px',(width,result)
         assert abs(get('skin').locator('..').bounding_box()['height']-get('settings').bounding_box()['height']) < 1
@@ -258,8 +264,8 @@ def run(browser, url, width, height):
         # Drag while video is off, then enable video. It must not cover the
         # shifted player, change playback, or remount the frame.
         get('video').click()
-        handle=get('move-player')
-        r=handle.bounding_box()
+        handle=page.locator('main > header')
+        r=handle.locator('strong').bounding_box()
         page.mouse.move(r['x']+10,r['y']+10)
         page.mouse.down()
         page.mouse.move(r['x']+110,r['y']+310,steps=6)
@@ -279,35 +285,45 @@ def run(browser, url, width, height):
     assert compact() and not pressed() and not page.locator('.media').is_visible()
     assert page.evaluate("()=>{const s=getComputedStyle(document.documentElement);return s.getPropertyValue('--wave-progress').trim()===s.getPropertyValue('--accent').trim()}")
     shot(page, width, 'pulse')
-    for preset in ('classic', 'studio', 'compact', 'minimal'):
-        get('settings').click()
-        get('preset').select_option(preset)
-        get('done').click()
-        assert page.locator('html').get_attribute('data-controls') == preset
-        assert page.evaluate('document.documentElement.scrollWidth') == width
-        assert page.locator('.controls').evaluate("e=>Array.from(e.children).every(c=>c.getBoundingClientRect().left>=e.getBoundingClientRect().left-1 && c.getBoundingClientRect().right<=e.getBoundingClientRect().right+1)")
-        if preset == 'minimal':
-            check_minimal()
-            assert get('play').evaluate("el=>getComputedStyle(el).borderRadius") == '0px'
-            assert get('play').evaluate("el=>{const s=getComputedStyle(el);const p=document.createElement('i');p.style.color='var(--accent)';el.append(p);const color=getComputedStyle(p).color;p.remove();return s.color===color}")
-            assert get('next').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)") == 1 or page.locator('.controls > :nth-child(2)').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)") == 1
-        shot(page, width, preset)
-    get('skin').select_option('arctic')
-    assert compact()
-    check_desktop_rail()
-    shot(page, width, 'arctic')
-    for preset in ('classic', 'studio', 'compact', 'minimal'):
-        get('settings').click()
-        get('preset').select_option(preset)
-        get('done').click()
-        check_desktop_rail()
-        if preset == 'minimal': check_minimal()
+    for theme in ('pulse','arctic','carbon'):
+        get('skin').select_option(theme)
+        for preset in ('classic','studio','compact','minimal'):
+            get('settings').click()
+            get('preset').select_option(preset)
+            get('done').click()
+            assert page.locator('html').get_attribute('data-controls') == preset
+            assert page.evaluate('document.documentElement.scrollWidth') == width
+            assert page.locator('.controls').evaluate("e=>Array.from(e.children).every(c=>c.getBoundingClientRect().left>=e.getBoundingClientRect().left-1 && c.getBoundingClientRect().right<=e.getBoundingClientRect().right+1)")
+            check_desktop_rail()
+            if preset=='minimal': check_minimal()
+            page.mouse.move(1,1)
+            get('play').evaluate("e=>e.blur()")
+            page.wait_for_timeout(250)
+            assert get('play').evaluate("e=>{const s=getComputedStyle(e);const p=document.createElement('i');p.style.backgroundColor='var(--accent)';e.append(p);const c=getComputedStyle(p).backgroundColor;p.remove();return s.backgroundImage==='none' && (e.classList.contains('playing') ? (document.documentElement.dataset.controls==='minimal' ? s.color===c && s.backgroundColor!==c : s.backgroundColor===c) : s.backgroundColor!==c)}"),(theme,preset)
+            shot(page,width,theme+'-'+preset)
+            # Real play/pause state changes, with no accent on the idle key.
+            get('play').click()
+            page.mouse.move(1,1)
+            get('play').evaluate("e=>e.blur()")
+            page.wait_for_timeout(250)
+            assert get('play').evaluate("e=>{const p=document.createElement('i');p.style.color='var(--accent)';e.append(p);const accent=getComputedStyle(p).color;p.remove();const s=getComputedStyle(e);return !e.classList.contains('playing') && s.color!==accent && s.backgroundColor!==accent && s.backgroundImage==='none'}"),(theme,preset,'idle')
+            shot(page,width,theme+'-'+preset+'-idle')
+            get('play').hover()
+            page.wait_for_timeout(250)
+            assert get('play').evaluate("e=>{const p=document.createElement('i');p.style.color='var(--accent)';e.append(p);const accent=getComputedStyle(p).color;p.remove();return getComputedStyle(e).color===accent && !e.classList.contains('playing')}"),(theme,preset,'hover')
+            get('play').click()
     get('skin').select_option('carbon')
     get('settings').click()
     get('preset').select_option('minimal')
     get('done').click()
     check_minimal()
-    shot(page,width,'carbon-minimal')
+    get('play').click()
+    page.mouse.move(1,1)
+    get('play').evaluate("e=>e.blur()")
+    page.wait_for_timeout(250)
+    assert get('play').evaluate("e=>!e.classList.contains('playing') && getComputedStyle(e).color!==getComputedStyle(document.querySelector('#state')).color")
+    shot(page,width,'carbon-minimal-idle')
+    get('play').click()
     get('skin').select_option('arctic')
     get('settings').click()
     get('accent').fill('#ff6600')

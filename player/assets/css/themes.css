@@ -57,112 +57,153 @@
 }
 
 
-/* Transport presets are independent of the color theme. */
-:root[data-controls='studio'] .controls {
-  padding: var(--ts-sp-1);
-  border-radius: var(--ts-radius-8);
-  border: 1px solid var(--edge);
-  background: var(--base);
-  gap: var(--ts-sp-1);
-}
-:root[data-controls='studio'] .controls > * { flex: 1; }
-:root[data-controls='studio'] .controls .ts-btn {
-  width: 100%;
-  height: var(--field-height);
-  min-width: 0;
-  border-radius: var(--ts-radius-4);
-  border: 1px solid var(--edge);
-  padding: 0;
-}
-:root[data-controls='studio'] .controls button:not(#play) {
-  background: linear-gradient(var(--ts-this-bg-bright, var(--panel)), var(--ts-this-bg-dark, var(--base)));
-}
-:root[data-controls='studio'] .controls #play {
-  flex: 1.45;
-  min-width: 0;
-  height: var(--field-height);
-  border-radius: var(--ts-radius-4);
-}
-:root[data-controls='compact'] .controls {
-  --compact-control: calc(var(--field-height) * .76);
-  justify-content: center;
-  gap: var(--ts-sp-1);
-}
-:root[data-controls='compact'] .controls .ts-btn:not(#play) {
-  width: var(--compact-control);
-  min-width: 0;
-  height: var(--compact-control);
-  padding: 0;
-}
-:root[data-controls='compact'] .controls #play {
-  width: var(--field-height);
-  height: var(--field-height);
-  min-width: 0;
-  border-radius: 50%;
-}
-:root[data-controls='compact'] .controls svg { width: 17px; height: 17px; }
-
-/* Minimal transport: one token-driven rail shared by all themes. */
-:root[data-controls='minimal'] .controls {
+/* Shared transport instance. Presets alter geometry and token mappings,
+   not playback state. No decorative gradients on the control surfaces. */
+main .controls {
   --ts-this-bg: var(--panel);
   --transport-divider: var(--ts-this-bg-border-0);
-  /* Cartesian mixing avoids a violet hue excursion when the near-neutral
-     Carbon surface interpolates toward a warm user accent. */
-  --ts-this-bg-focus: color-mix(in oklab, var(--ts-this-bg), var(--ts-accent) var(--ts-mix-perc-focus));
-  --transport-hover: var(--ts-this-bg-focus);
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-  min-block-size: var(--field-height);
-  background: transparent;
-}
-:root[data-controls='minimal'] .controls > * {
-  flex: 1 1 0;
+  --transport-neutral: color-mix(in oklab, var(--ts-this-bg), var(--ink) 5%);
+  --transport-hover: color-mix(in oklab, var(--ts-this-bg), var(--ink) 10%);
+  --transport-active: var(--ts-accent);
+  --transport-height: var(--field-height);
+  --transport-icon-ratio: .45;
+  --transport-gap: var(--ts-sp-1);
+  gap: var(--transport-gap);
   min-width: 0;
 }
-:root[data-controls='minimal'] .controls :is(.ts-btn, #play) {
+main .controls > * { flex: 1 1 0; min-width: 0; }
+main .controls .volume { display: grid; align-items: stretch; }
+main .controls .ts-btn {
   --ts-btn-base: var(--deck-field-base);
-  --ts-btn-radius-ratio: 0;
   --ts-btn-surface: transparent;
   --ts-btn-ink: var(--ink);
   --ts-btn-border: transparent;
-  width: 100%;
-  min-width: 0;
-  min-block-size: var(--ts-btn-h);
-  height: auto;
+  --ts-btn-icon-ratio: var(--transport-icon-ratio);
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--transport-height);
   padding: 0;
-  border: 0;
-  border-radius: var(--ts-btn-radius);
   background: var(--ts-btn-surface);
   color: var(--ts-btn-ink);
+  border: var(--ts-btn-border-w) solid var(--ts-btn-border);
+  border-radius: var(--ts-btn-radius);
   box-shadow: none;
   filter: none;
 }
-:root[data-controls='minimal'] .controls > * + :is(.ts-btn, #play, .volume) {
+main .controls .ts-btn > svg {
+  inline-size: calc(var(--field-height) * var(--transport-icon-ratio));
+  block-size: calc(var(--field-height) * var(--transport-icon-ratio));
+}
+main .controls #play { --transport-icon-ratio: .55; }
+main .controls .ts-btn:is(:hover, :focus-visible) {
+  --ts-btn-surface: var(--transport-hover);
+  --ts-btn-ink: var(--transport-active);
+}
+main .controls .ts-btn:is(:active, .playing, [aria-pressed=true], [aria-expanded=true]) {
+  --ts-btn-surface: var(--transport-active);
+  --ts-btn-ink: var(--ts-on-accent);
+  --ts-btn-border: var(--transport-active);
+}
+/* Classic: a restrained circular play key, open surrounding controls. */
+:root[data-controls='classic'] main .controls #play {
+  --ts-btn-radius-ratio: .5;
+  --ts-btn-surface: var(--transport-neutral);
+  --ts-btn-border: var(--transport-divider);
+  inline-size: min(100%, calc(var(--field-height) * 1.2));
+  block-size: calc(var(--transport-height) * 1.2);
+  flex: 0 1 calc(var(--field-height) * 1.2);
+}
+:root[data-controls='classic'] main .controls #play:is(:hover, :focus-visible) {
+  --ts-btn-surface: var(--transport-hover);
+}
+:root[data-controls='classic'] main .controls #play:is(.playing, :active) {
+  --ts-btn-surface: var(--transport-active);
+  --ts-btn-border: var(--transport-active);
+}
+/* Studio: individual flat, tactile-looking keys of a common proportion. */
+:root[data-controls='studio'] main .controls {
+  --transport-height: calc(var(--field-height) * 1.15);
+  --transport-gap: var(--ts-sp-2);
+}
+:root[data-controls='studio'] main .controls .ts-btn {
+  --ts-btn-radius-ratio: .18;
+  --ts-btn-surface: var(--transport-neutral);
+  --ts-btn-border: var(--transport-divider);
+}
+:root[data-controls='studio'] main .controls #play { flex: 1.25 1 0; }
+/* Compact: a continuous segmented strip; density comes from grouping,
+   not shrinking the click targets or stripping the visual structure. */
+:root[data-controls='compact'] main .controls {
+  --transport-gap: 0;
+  --transport-height: var(--field-height);
+  background: var(--transport-neutral);
+  border: 1px solid var(--transport-divider);
+  border-radius: var(--ts-input-radius);
+}
+:root[data-controls='compact'] main .controls .ts-btn {
+  --ts-btn-radius-ratio: 0;
+  border: 0;
+}
+:root[data-controls='compact'] main .controls > :first-child {
+  border-start-start-radius: var(--ts-input-radius);
+  border-end-start-radius: var(--ts-input-radius);
+}
+:root[data-controls='compact'] main .controls .volume > .ts-btn {
+  border-start-end-radius: var(--ts-input-radius);
+  border-end-end-radius: var(--ts-input-radius);
+}
+:root[data-controls='compact'] main .controls > :nth-child(2),
+:root[data-controls='compact'] main .controls > :nth-child(5),
+:root[data-controls='compact'] main .controls > :last-child {
   border-inline-start: 1px solid var(--transport-divider);
 }
-:root[data-controls='minimal'] .controls .volume {
-  display: grid;
-  align-items: stretch;
-}
-:root[data-controls='minimal'] .controls :is(.ts-btn, #play):is(:hover, :focus-visible, :active, [aria-pressed=true], .playing, [aria-expanded=true]) {
+:root[data-controls='studio'] main .controls .ts-btn:is(:hover, :focus-visible) {
   --ts-btn-surface: var(--transport-hover);
-  --ts-btn-ink: var(--accent);
-  background: var(--ts-btn-surface);
-  color: var(--ts-btn-ink);
-  box-shadow: none;
-  filter: none;
+  --ts-btn-border: var(--transport-active);
 }
-:root[data-controls='minimal'] .controls #play svg {
-  width: calc(var(--field-height) * .525);
-  height: calc(var(--field-height) * .525);
+:root:is([data-controls='classic'], [data-controls='studio'], [data-controls='compact']) main .controls .ts-btn:is(.playing, :active, [aria-pressed=true], [aria-expanded=true]) {
+  --ts-btn-surface: var(--transport-active);
+  --ts-btn-ink: var(--ts-on-accent);
+  --ts-btn-border: var(--transport-active);
 }
-:root[data-skin='pulse'][data-controls='minimal'] .info {
-  gap: 0;
+/* Minimal: a single flush rail. Only the glyph takes the accent. */
+:root[data-controls='minimal'] main .controls {
+  --transport-gap: 0;
+  --transport-height: calc(var(--field-height) * 1.5);
+  --transport-icon-ratio: .48;
+  align-items: stretch;
+  min-block-size: var(--transport-height);
+}
+:root[data-controls='minimal'] main .controls .ts-btn {
+  --ts-btn-radius-ratio: 0;
+  --ts-btn-surface: transparent;
+  --ts-btn-border: transparent;
+  border: 0;
+  block-size: auto;
+  min-block-size: var(--transport-height);
+  transform: none;
+}
+:root[data-controls='minimal'] main .controls > * + :is(.ts-btn, .volume) {
+  border-inline-start: 1px solid var(--transport-divider);
+}
+:root[data-controls='minimal'] main .controls .ts-btn:is(:hover, :focus-visible, :active, .playing, [aria-pressed=true], [aria-expanded=true]) {
+  --ts-btn-ink: var(--transport-active);
+  --ts-btn-surface: var(--transport-neutral);
+}
+:root[data-controls='minimal'][data-skin='pulse'] main .console {
+  padding-block-end: 0;
+}
+:root[data-controls='minimal'][data-skin='pulse'] main .info {
+  gap: var(--ts-sp-2);
+}
+:root[data-controls='minimal'][data-skin='pulse'] main .transport-dock {
+  margin-inline: calc(-1 * var(--pad));
 }
 @container (max-width: 680px) {
-  :root[data-controls='minimal'] .info { gap: 0; }
-  :root[data-controls='minimal'] .console { padding-block-end: 0; }
+  :root[data-controls='minimal'] main .console { padding-block-end: 0; }
+  :root[data-controls='minimal'] main .info { gap: var(--ts-sp-2); }
+  :root[data-controls='minimal'] main .transport-dock { margin-inline: calc(-1 * var(--pad)); }
+  :root[data-controls='studio'] main .controls { --transport-gap: var(--ts-sp-1); }
 }
 @container (min-width: 681px) {
   :root:not([data-skin='pulse'])[data-controls='minimal'] main .transport-dock {
@@ -170,7 +211,6 @@
     padding: 0;
   }
 }
-
 /* Pulse is cover-first, with an optional video surface outside the console flow. */
 :root[data-skin='pulse'] body { align-items: start; }
 :root[data-skin='pulse'] .console {
