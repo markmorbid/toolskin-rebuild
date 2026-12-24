@@ -167,20 +167,42 @@ def run(browser, url, width, height):
     page.wait_for_function("!document.querySelector('#drawer').open")
     assert state() == 'reproduciendo'
     get('skin').select_option('pulse')
-    assert get('video').is_visible() and compact()
+    assert get('video').is_visible() and not pressed() and compact()
+    assert not page.locator('.media').is_visible()
+    assert get('player-info').bounding_box()['height'] >= 272
+    shot(page,width,'pulse-cover')
     before = get('screen').bounding_box()
     get('play').click()
     assert not get('embed').is_visible() and not pressed()
     assert get('screen').bounding_box() == before
     get('play').click()
     assert not get('embed').is_visible() and compact()
-    assert get('art').is_visible()
+    assert not page.locator('.media').is_visible()
+    assert 'url(' in get('player-info').evaluate("e=>getComputedStyle(e).backgroundImage")
     assert get('screen').bounding_box() == before
     before_calls = calls()
     get('video').click()
     assert calls() == before_calls and not compact() and pressed()
+    frame=get('embed').locator('iframe').bounding_box()
+    assert frame and frame['width']>=200 and frame['height']>=200
+    # The optional video must never cover transport/playlist actions.
+    for target in ('.controls','#queue footer'):
+        rect=page.locator(target).bounding_box()
+        intersect=(frame['x']<rect['x']+rect['width'] and
+                   frame['x']+frame['width']>rect['x'] and
+                   frame['y']<rect['y']+rect['height'] and
+                   frame['y']+frame['height']>rect['y'])
+        assert not intersect,(width,target,frame,rect)
+    if height>800:
+        assert frame['y']>=page.locator('main').bounding_box()['y']+page.locator('main').bounding_box()['height']
+    assert page.evaluate("originalFrame===document.querySelector('#embed iframe')")
+    shot(page,width,'pulse-video')
+    get('skin').select_option('arctic')
+    assert not pressed() and not get('embed').is_visible()
+    get('skin').select_option('pulse')
+    assert pressed() and get('embed').is_visible() and calls()==before_calls
     get('video').click()
-    assert compact() and not pressed()
+    assert compact() and not pressed() and not page.locator('.media').is_visible()
     assert page.evaluate("()=>{const s=getComputedStyle(document.documentElement);return s.getPropertyValue('--wave-progress').trim()===s.getPropertyValue('--accent').trim()}")
     shot(page, width, 'pulse')
     for preset in ('classic', 'studio', 'compact', 'minimal'):

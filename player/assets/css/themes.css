@@ -137,11 +137,51 @@
   height: 21px;
 }
 
-/* Pulse retains the cover behind the information panel in every state. */
+/* Pulse is cover-first, with an optional video surface outside the console flow. */
+:root[data-skin='pulse'] body { align-items: start; }
+:root[data-skin='pulse'] .console {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-skin='pulse'] .media {
+  display: none;
+}
 :root[data-skin='pulse'] #player-info {
+  --pulse-info-height: clamp(17rem, 37svh, 23rem);
+  min-block-size: var(--pulse-info-height);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   padding: var(--ts-sp-4);
+  gap: var(--ts-sp-3);
   background:
-    linear-gradient(105deg, color-mix(in srgb, var(--base) 96%, transparent),
-      color-mix(in srgb, var(--base) 79%, transparent)),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--base) 76%, transparent),
+      color-mix(in srgb, var(--base) 38%, transparent) 32%,
+      color-mix(in srgb, var(--base) 91%, transparent) 80%, var(--base)),
     var(--cover, none) center / cover, var(--base);
+}
+:root[data-skin='pulse'] #info-screen {
+  align-self: end;
+}
+:root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) {
+  display: flex;
+  position: fixed;
+  inset: auto var(--ts-sp-4) var(--ts-sp-4) auto;
+  inline-size: min(300px, calc(100vw - var(--ts-sp-4) * 2));
+  block-size: 200px;
+  z-index: 6;
+  border-radius: var(--round);
+  box-shadow: 0 var(--ts-sp-3) var(--ts-sp-6) color-mix(in srgb, var(--base) 72%, transparent);
+}
+:root[data-skin='pulse'] .media #screen {
+  min-height: 200px;
+  height: 200px;
+  max-height: none;
+}
+@media (max-height: 800px) {
+  /* On short screens, keep the optional video clear of the transport controls. */
+  :root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) {
+    position: static;
+    order: 1;
+    justify-self: end;
+    inline-size: min(100%, 300px);
+  }
 }

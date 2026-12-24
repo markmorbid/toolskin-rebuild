@@ -23,6 +23,7 @@ function waveform(id) {
 }
 
 let styles = {}
+let videoViews = {}
 let lists = [],
   likes = [],
   selected = 0,
@@ -57,7 +58,7 @@ function save() {
         likes,
         selected,
         pinned: playlist.pinned,
-        videoExpanded,
+        videoViews,
         styles,
         skin: $('skin').value,
         volume: $('volume').value,
@@ -185,6 +186,8 @@ $('lists').onchange = $('quickList').onchange = switchList
 $('favorites').onclick = () => select(selected, !favorites)
 $('skin').onchange = () => {
   appearance(styles, save)
+  videoExpanded = videoViews[$('skin').value] === true
+  updateVideoPresentation()
   save()
 }
 $('delete').onclick = () => {
@@ -386,11 +389,15 @@ function showVideo(visible) {
   $('video').title = label
   $('video').setAttribute('aria-label', label)
 }
-$('video').onclick = () => {
-  videoExpanded = !videoExpanded
+function updateVideoPresentation() {
   // Keep the existing player mounted; CSS controls its presentation.
   const active = playing || ['Cargando', 'Conectando'].includes($('state').textContent)
   showVideo(!!player && (active || videoExpanded))
+}
+$('video').onclick = () => {
+  videoExpanded = !videoExpanded
+  videoViews[$('skin').value] = videoExpanded
+  updateVideoPresentation()
   save()
 }
 function stop(label = 'Listo', explicit = false) {
@@ -581,7 +588,10 @@ async function init() {
       selected = saved.selected
       $('skin').value = saved.skin
       $('volume').value = saved.volume
-      videoExpanded = saved.videoExpanded === true
+      // Preserve legacy preference for its current non-Pulse theme only.
+      videoViews = saved.videoViews || (saved.videoExpanded && saved.skin !== 'pulse'
+        ? { [saved.skin]: true } : {})
+      videoExpanded = videoViews[$('skin').value] === true
       styles = saved.styles || {}
       playlist.setPinned(saved.pinned === true)
       const demos = await examples().catch(() => [])

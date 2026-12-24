@@ -29,7 +29,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 ]
 ```
 
-**Pulse** conserva la portada en el panel de información y comparte el mismo botón de video con Carbon y Arctic. Play/Pausa conservan la preferencia de presentación y la geometría del panel.
+**Pulse** usa un panel alto con la portada de fondo, sin duplicar la imagen. Video está apagado por defecto y su preferencia se guarda por tema. Si se activa, se muestra una vista flotante del iframe oficial, adaptada en pantallas bajas para mantener libres los controles del player.
 
 ## Integración
 
