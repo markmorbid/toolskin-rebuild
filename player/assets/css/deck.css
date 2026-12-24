@@ -143,24 +143,24 @@ main > header #video,
 }
 .choice i {
   position: absolute;
-  left: 10px;
+  inset-inline-start: var(--field-pad-x);
   pointer-events: none;
 }
 .choice:after {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: var(--select-arrow-size);
+  height: var(--select-arrow-size);
   border: solid var(--muted);
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
   position: absolute;
-  right: 13px;
-  top: calc(50% - 5px);
+  inset-inline-end: var(--field-pad-x);
+  top: calc(50% - var(--select-arrow-size) / 2 - 1px);
   pointer-events: none;
 }
 select {
   appearance: none;
-  padding: 0 31px 0 36px;
+  padding: 0 var(--select-pad-end) 0 var(--field-pad-x);
   height: 100%;
   border-radius: inherit;
   color: var(--ink);
@@ -168,6 +168,9 @@ select {
   max-width: none;
   min-width: 0;
   width: 100%;
+}
+.choice:has(> i) select {
+  padding-inline-start: calc(var(--field-pad-x) + var(--field-icon-size) + var(--field-icon-gap));
 }
 option {
   background: var(--panel);
@@ -207,6 +210,16 @@ iframe {
 }
 #art {
   object-fit: cover;
+}
+/* YouTube minimum viewport is 200 × 200 CSS pixels; never cover the iframe. */
+#screen.video-compact #embed {
+  --deck-video-min: 200px;
+  inset: auto 0 0 auto;
+  width: min(100%, max(var(--deck-video-min), 65%));
+  height: var(--deck-video-min);
+  border-radius: var(--round) 0 0 0;
+  overflow: hidden;
+  background: var(--base);
 }
 .info {
   display: flex;
@@ -248,32 +261,16 @@ iframe {
   box-shadow: 0 0 9px currentColor;
 }
 #video {
-  --ts-chip-radius: var(--ts-radius-full);
-  --ts-chip-gap: var(--ts-sp-2);
-  --ts-chip-pad-y: var(--ts-sp-1);
-  --ts-chip-fs: 12px;
-  --ts-chip-tracking: normal;
-  min-height: 34px;
+  flex: none;
+  padding-inline: var(--field-pad-x);
   color: var(--muted);
   background: var(--base);
-  border: 1px solid var(--edge);
-  text-transform: none;
+  border-color: var(--edge);
 }
-#video::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-#video[aria-pressed=true] {
-  --ts-this-bg: var(--accent);
+#video:is(:hover, [aria-pressed=true]) {
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--base));
-  border-color: color-mix(in srgb, var(--accent) 48%, var(--base));
-}
-#video[aria-pressed=true]::before {
-  box-shadow: 0 0 8px currentColor;
+  background: color-mix(in srgb, var(--base), var(--accent) 10%);
+  border-color: color-mix(in srgb, var(--base), var(--accent) 48%);
 }
 #info-toggle[aria-expanded=false] i {
   transform: rotate(180deg);
@@ -661,9 +658,8 @@ dialog {
   header {
     gap: 3px;
   }
-  header select {
-    padding-left: 6px;
-    padding-right: 22px;
+  header .choice:has(> i) select {
+    padding-inline-start: var(--field-pad-x);
   }
   header .choice i {
     display: none;
@@ -704,8 +700,8 @@ dialog {
 @container (max-width: 475px) {
   main > header {gap: var(--ts-sp-1)}
   header .choice i, #video i {display: none}
-  header select {padding-inline: 9px 24px}
-  #video {--ts-chip-pad-x: var(--ts-sp-2)}
+  header .choice:has(> i) select {padding-inline-start: var(--field-pad-x)}
+  #video {padding-inline: var(--field-pad-x)}
 }
 @container (max-width: 340px) {
   main > header .brand {display: none}
@@ -742,16 +738,17 @@ dialog {
 #drawer {
   --ts-this-bg: var(--panel);
   --pad: clamp(0.75rem, 4vw, 1.25rem);
-  --ts-btn-base: 34;
+  --ts-btn-base: var(--deck-field-base);
   background: var(--ts-this-bg);
   margin: 0 0 0 auto;
   inset: 0;
-  width: min(100%, 30rem);
+  width: min(30rem, calc(100% - clamp(2rem, 12vw, 4rem)));
   height: 100dvh;
   max-width: none;
   max-height: none;
   border-radius: 0;
   border-width: 0 0 0 1px;
+  box-shadow: calc(-1 * var(--ts-sp-3)) 0 var(--ts-sp-6) color-mix(in srgb, var(--ts-bg-body) 65%, transparent);
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   overscroll-behavior: contain;
 }
@@ -777,6 +774,12 @@ body:has(#drawer[open]) {
 }
 #dock {
   margin-left: auto;
+  min-width: 0;
+}
+#dock span {
+  white-space: normal;
+  line-height: 1.15;
+  text-align: start;
 }
 #dismiss {
   margin-left: 0;
@@ -838,7 +841,6 @@ body:has(#drawer[open]) {
   flex: 1;
   min-width: 0;
 }
-#quickList { padding-left: var(--ts-sp-3); }
 #quickList,
 #lists {
   width: 100%;

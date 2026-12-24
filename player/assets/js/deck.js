@@ -36,6 +36,7 @@ let player,
   timeout,
   playing = false,
   ready = false,
+  videoExpanded = false,
   version = 0
 const current = () => (favorites ? { name: 'Favoritos', tracks: likes } : lists[selected])
 const tracks = () => current()?.tracks ?? []
@@ -56,6 +57,7 @@ function save() {
         likes,
         selected,
         pinned: playlist.pinned,
+        videoExpanded,
         styles,
         skin: $('skin').value,
         volume: $('volume').value,
@@ -181,6 +183,7 @@ $('lists').onchange = $('quickList').onchange = switchList
 $('favorites').onclick = () => select(selected, !favorites)
 $('skin').onchange = () => {
   appearance(styles, save)
+  showVideo(!!player && ($('skin').value !== 'pulse' || $('state').textContent !== 'En pausa'))
   save()
 }
 $('delete').onclick = () => {
@@ -371,17 +374,22 @@ function status(label, on = false) {
   clearInterval(timer)
   if (on) timer = setInterval(progress, 500)
 }
+// Presentation is independent of transport. Keep the official iframe visible
+// when playing, and never call playback methods merely to resize it.
 function showVideo(visible) {
+  const expanded = $('skin').value === 'pulse' || videoExpanded
   $('embed').hidden = !visible
-  art.hidden = visible
-  toggle('video', visible)
-  $('video').title = visible ? 'Pausar y volver a la portada' : 'Reproducir video'
-  $('video').setAttribute('aria-label', 'Video')
+  art.hidden = visible && expanded
+  $('screen').classList.toggle('video-compact', visible && !expanded)
+  toggle('video', videoExpanded)
+  const label = videoExpanded ? 'Reducir video' : 'Ampliar video'
+  $('video').title = label
+  $('video').setAttribute('aria-label', label)
 }
 $('video').onclick = () => {
-  if ($('embed').hidden) $('play').click()
-  else if (ready && playing) player.pauseVideo()
-  else stop()
+  videoExpanded = !videoExpanded
+  showVideo(!$('embed').hidden)
+  save()
 }
 function stop() {
   clearInterval(playlistTimer)
@@ -477,17 +485,15 @@ async function start(i, refresh = false) {
         onStateChange({ data }) {
           if (attempt !== version || !ready) return
           if (loadList && data === 5) return readList()
-          if ($('embed').hidden && data !== 2) {
-            if (data === 1) player.pauseVideo()
-            return
-          }
           if (data === 0) return step(repeat ? 0 : 1)
           if (data === 3) status('Cargando')
           if (data === 2) {
             status('En pausa')
-            showVideo(false)
+            // Pulse retains its cover-first paused view; other themes keep size.
+            showVideo($('skin').value !== 'pulse')
           }
           if (data === 1) {
+            showVideo(true)
             clearTimeout(timeout)
             status('Reproduciendo', true)
             const meta = player.getVideoData()
@@ -561,6 +567,7 @@ async function init() {
       selected = saved.selected
       $('skin').value = saved.skin
       $('volume').value = saved.volume
+      videoExpanded = saved.videoExpanded === true
       styles = saved.styles || {}
       playlist.setPinned(saved.pinned === true)
       const demos = await examples().catch(() => [])

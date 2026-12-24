@@ -1,10 +1,17 @@
 :root {
-  --field-height: 34px;
-  --field-font: 0.8125rem;
-  --ts-btn-base: 34;
-  --ts-btn-pad-x-ratio: 0.2;
+  --deck-field-base: 38;
+  --field-height: calc(var(--deck-field-base) * 1px);
+  --field-font: calc(var(--field-height) * var(--ts-btn-fs-ratio));
+  --field-pad-x: calc(var(--field-height) * var(--ts-btn-pad-x-ratio));
+  --field-icon-size: calc(var(--field-height) * 0.42);
+  --field-icon-gap: var(--ts-sp-2);
+  --select-arrow-size: calc(var(--field-height) * 0.18);
+  --select-arrow-gap: var(--ts-sp-3);
+  --select-pad-end: calc(var(--field-pad-x) + var(--select-arrow-size) + var(--select-arrow-gap));
+  --ts-btn-base: var(--deck-field-base);
+  --ts-btn-pad-x-ratio: 0.25;
   --ts-btn-pad-y-ratio: 0;
-  --ts-btn-fs-ratio: 0.38;
+  --ts-btn-fs-ratio: 0.35;
   --ts-btn-letter: normal;
   --ts-btn-weight: 500;
   --ts-this-bg: var(--panel);
@@ -50,7 +57,7 @@
 select.ts-ui-select_css {
   --ts-this-bg: var(--base);
   --ts-select-dropdown-bg: var(--panel);
-  --ts-select-option-height: calc(var(--ts-sp-5) * 2);
+  --ts-select-option-height: calc(var(--field-height) + var(--ts-sp-1));
   --ts-select-dropdown-max-height: calc(var(--ts-select-option-height) * var(--ts-playlist-rows, 4) + 2px);
   --ts-input-border: var(--edge);
   --ts-input-color: var(--ink);
@@ -122,6 +129,7 @@ select.ts-ui-select_css {
   }
   .ts-ui-select_css option:checked {
     color: var(--accent);
+    font-weight: var(--ts-fw-semibold);
   }
 }
 
@@ -157,5 +165,5 @@ select.ts-ui-select_css {
 .choice:focus-within {outline: 2px solid var(--accent);}
 .choice select:focus-visible {outline: none;}
 @media (pointer:coarse) {
-  :root { --field-height: 38px; }
+  :root { --deck-field-base: 42; }
 }
