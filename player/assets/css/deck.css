@@ -1030,3 +1030,87 @@ body:has(#drawer[open]) {
 #metadataStatus { display: block; margin-top: var(--ts-sp-2); }
 #apiKey { width: 100%; margin-top: var(--ts-sp-2); }
 #info-toggle { padding-inline: var(--ts-sp-1); }
+
+/* Wide console: information and artwork are one display; the bottom rail is
+   transport + playlist. Keep mobile and the cover-first Pulse layout intact. */
+:root:not([data-skin='pulse']) main {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+:root:not([data-skin='pulse']) main > * {
+  grid-column: 1 / -1;
+}
+@container (min-width: 681px) {
+  :root:not([data-skin='pulse']) main :is(.console, .info, #queue) {
+    display: contents;
+  }
+  :root:not([data-skin='pulse']) main .media {
+    grid-column: 1 / 6;
+    grid-row: 2;
+    margin: var(--pad) calc(var(--pad) / 2) var(--pad) var(--pad);
+    align-self: stretch;
+  }
+  :root:not([data-skin='pulse']) main #screen {
+    flex: 1 0 auto;
+    aspect-ratio: 16 / 9;
+    min-height: 200px;
+    height: auto;
+    background: var(--base);
+    outline: 1px solid var(--edge);
+    box-shadow: none;
+  }
+  :root:not([data-skin='pulse']) main #player-info {
+    grid-column: 6 / -1;
+    grid-row: 2;
+    margin: var(--pad) var(--pad) var(--pad) calc(var(--pad) / 2);
+    padding: var(--ts-sp-4);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--ts-sp-3);
+  }
+  :root:not([data-skin='pulse']) main #info-screen {
+    align-self: center;
+  }
+  :root:not([data-skin='pulse']) main #player-info .time {
+    gap: var(--ts-sp-3);
+  }
+  :root:not([data-skin='pulse']) main .transport-dock {
+    grid-column: 1 / 8;
+    grid-row: 3;
+    min-width: 0;
+    display: grid;
+    align-items: center;
+    padding: var(--ts-sp-3) calc(var(--pad) / 2) var(--ts-sp-3) var(--pad);
+    border-block-start: 1px solid var(--edge);
+    background: var(--panel);
+  }
+  :root:not([data-skin='pulse']) main #queue footer {
+    grid-column: 8 / -1;
+    grid-row: 3;
+    min-width: 0;
+    padding-inline: calc(var(--pad) / 2) var(--pad);
+    gap: var(--ts-sp-2);
+  }
+  :root:not([data-skin='pulse']) main #queue .choice {
+    max-width: none;
+  }
+  :root:not([data-skin='pulse']) main #openQueue {
+    margin-inline-start: 0;
+    padding-inline: var(--ts-sp-2);
+  }
+  :root:not([data-skin='pulse']) main #note {
+    grid-row: 4;
+  }
+  :root:not([data-skin='pulse']) main #note:not(:empty) {
+    padding-block: var(--ts-sp-2);
+    border-block-start: 1px solid var(--edge);
+  }
+  :root:not([data-skin='pulse']) main #compact {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+}
+@container (681px <= width < 840px) {
+  :root:not([data-skin='pulse']) main #openQueue span {
+    display: none;
+  }
+}

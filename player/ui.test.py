@@ -91,6 +91,28 @@ def run(browser, url, width, height):
     assert get('info-screen').is_visible()
     assert page.evaluate("()=>{const s=getComputedStyle(document.documentElement);return s.getPropertyValue('--wave-progress').trim()===s.getPropertyValue('--accent').trim()}")
     assert get('skin').evaluate("el=>parseFloat(getComputedStyle(el).paddingRight)") >= 28
+    def check_desktop_rail():
+        main=page.locator('main').bounding_box()
+        if main['width'] < 683 or page.locator('html').get_attribute('data-skin') == 'pulse':
+            return
+        info=get('player-info').bounding_box()
+        stage=get('screen').bounding_box()
+        footer=page.locator('#queue footer').bounding_box()
+        transport=page.locator('.transport-dock').bounding_box()
+        buttons=page.locator('.controls').bounding_box()
+        assert abs(stage['y']-info['y']) < 1, (stage,info)
+        assert abs(stage['height']-info['height']) < 3, (stage,info)
+        assert transport['y'] >= max(stage['y']+stage['height'],info['y']+info['height'])
+        assert abs(footer['y']-transport['y']) < 1 and abs(footer['height']-transport['height']) < 1
+        assert abs(transport['x']+transport['width']-footer['x']) < 1
+        for target in ('.controls','#queue footer'):
+            assert page.locator(target).evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (width,target)
+        assert page.locator('.controls').evaluate("e=>Array.from(e.children).every(c=>c.getBoundingClientRect().left>=e.getBoundingClientRect().left-1 && c.getBoundingClientRect().right<=e.getBoundingClientRect().right+1)")
+        get('volume-toggle').click()
+        volume=get('volume-panel').bounding_box()
+        assert volume['y'] >= main['y'] and volume['x'] >= main['x']
+        get('volume-toggle').click()
+    check_desktop_rail()
     shot(page, width, 'idle')
 
     if page.evaluate("CSS.supports('appearance','base-select')"):
@@ -219,7 +241,13 @@ def run(browser, url, width, height):
         shot(page, width, preset)
     get('skin').select_option('arctic')
     assert compact()
+    check_desktop_rail()
     shot(page, width, 'arctic')
+    for preset in ('classic', 'studio', 'compact', 'minimal'):
+        get('settings').click()
+        get('preset').select_option(preset)
+        get('done').click()
+        check_desktop_rail()
     get('settings').click()
     get('accent').fill('#ff6600')
     get('done').click()
@@ -256,7 +284,7 @@ if __name__ == '__main__':
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True)
-            for size in ((1440, 900), (768, 900), (390, 844), (320, 640)):
+            for size in ((1440, 900), (768, 900), (710, 844), (390, 844), (320, 640)):
                 run(browser, f'http://127.0.0.1:{server.server_port}/', *size)
             browser.close()
     finally:

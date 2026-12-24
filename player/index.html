@@ -75,64 +75,66 @@
               <span class="timenum" role="timer" aria-label="Tiempo transcurrido y total"><span id="elapsed">00:00</span>/<span id="duration">--:--</span></span>
             </div>
           </div>
-          <div class="controls">
-            <button
-              class="ts-btn ts-btn--ghost"
-              id="shuffle"
-              title="Aleatorio"
-              data-icon="shuffle"
-            ></button>
-            <button
-              class="ts-btn ts-btn--ghost"
-              id="prev"
-              title="Anterior"
-              data-icon="prev"
-            ></button>
-            <button
-              class="ts-btn ts-btn--primary"
-              id="play"
-              title="Reproducir"
-              data-icon="play"
-            ></button>
-            <button
-              class="ts-btn ts-btn--ghost"
-              id="next"
-              title="Siguiente"
-              data-icon="next"
-            ></button>
-            <button
-              class="ts-btn ts-btn--ghost"
-              id="stop"
-              title="Detener"
-              data-icon="stop"
-            ></button>
-            <button
-              class="ts-btn ts-btn--ghost"
-              id="repeat"
-              title="Repetir tema"
-              data-icon="repeat"
-            ></button>
-            <div class="volume">
+          <div class="transport-dock">
+            <div class="controls">
               <button
                 class="ts-btn ts-btn--ghost"
-                id="volume-toggle"
-                aria-controls="volume-panel"
-                aria-expanded="false"
-                title="Volumen"
-                data-icon="volume"
+                id="shuffle"
+                title="Aleatorio"
+                data-icon="shuffle"
               ></button>
-              <div id="volume-panel" hidden>
-                <output id="level" for="volume"></output>
-                <input
-                  class="ts-range"
-                  type="range"
-                  aria-label="Volumen"
-                  aria-orientation="vertical"
-                  id="volume"
-                  min="0"
-                  max="100"
-                  value="75"
-                />
+              <button
+                class="ts-btn ts-btn--ghost"
+                id="prev"
+                title="Anterior"
+                data-icon="prev"
+              ></button>
+              <button
+                class="ts-btn ts-btn--primary"
+                id="play"
+                title="Reproducir"
+                data-icon="play"
+              ></button>
+              <button
+                class="ts-btn ts-btn--ghost"
+                id="next"
+                title="Siguiente"
+                data-icon="next"
+              ></button>
+              <button
+                class="ts-btn ts-btn--ghost"
+                id="stop"
+                title="Detener"
+                data-icon="stop"
+              ></button>
+              <button
+                class="ts-btn ts-btn--ghost"
+                id="repeat"
+                title="Repetir tema"
+                data-icon="repeat"
+              ></button>
+              <div class="volume">
+                <button
+                  class="ts-btn ts-btn--ghost"
+                  id="volume-toggle"
+                  aria-controls="volume-panel"
+                  aria-expanded="false"
+                  title="Volumen"
+                  data-icon="volume"
+                ></button>
+                <div id="volume-panel" hidden>
+                  <output id="level" for="volume"></output>
+                  <input
+                    class="ts-range"
+                    type="range"
+                    aria-label="Volumen"
+                    aria-orientation="vertical"
+                    id="volume"
+                    min="0"
+                    max="100"
+                    value="75"
+                  />
+                </div>
               </div>
             </div>
           </div>
