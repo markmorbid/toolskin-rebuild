@@ -215,16 +215,10 @@ iframe {
 #art {
   object-fit: cover;
 }
-/* YouTube minimum viewport is 200 × 200 CSS pixels; never cover the iframe. */
-#screen.video-compact #embed {
-  --deck-video-min: 200px;
-  inset: 50% auto auto 50%;
-  transform: translate(-50%, -50%);
-  width: min(100%, max(var(--deck-video-min), 65%));
-  height: var(--deck-video-min);
-  border-radius: var(--round);
-  overflow: hidden;
-  background: var(--base);
+/* Presentation only: keep the mounted frame and its transport untouched. */
+#screen.video-compact #embed,
+#screen.video-compact #embed iframe {
+  display: none !important;
 }
 .info {
   display: flex;
@@ -278,7 +272,7 @@ iframe {
   background: var(--base);
   border-color: var(--edge);
 }
-#video:is(:hover, [aria-pressed=true]) {
+#video[aria-pressed=true] {
   color: var(--accent);
   background: color-mix(in srgb, var(--base), var(--accent) 10%);
   border-color: color-mix(in srgb, var(--base), var(--accent) 48%);

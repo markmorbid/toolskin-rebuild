@@ -375,21 +375,20 @@ function status(label, on = false) {
   clearInterval(timer)
   if (on) timer = setInterval(progress, 500)
 }
-// Presentation is independent of transport. Keep the official iframe visible
-// when playing, and never call playback methods merely to resize it.
+// Presentation is independent of transport; do not remount or seek the iframe.
 function showVideo(visible) {
   const expanded = videoExpanded
   $('embed').hidden = !visible
   art.hidden = visible && expanded
   $('screen').classList.toggle('video-compact', visible && !expanded)
   toggle('video', videoExpanded)
-  const label = videoExpanded ? 'Reducir video' : 'Ampliar video'
+  const label = videoExpanded ? 'Ocultar video' : 'Mostrar video'
   $('video').title = label
   $('video').setAttribute('aria-label', label)
 }
 $('video').onclick = () => {
   videoExpanded = !videoExpanded
-  // Cover-only is available while paused/stopped, never during active loading/playback.
+  // Keep the existing player mounted; CSS controls its presentation.
   const active = playing || ['Cargando', 'Conectando'].includes($('state').textContent)
   showVideo(!!player && (active || videoExpanded))
   save()

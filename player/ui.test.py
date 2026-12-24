@@ -117,6 +117,9 @@ def run(browser, url, width, height):
     get('play').click()
     page.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
     assert compact() and not pressed()
+    assert get('art').is_visible() and not get('embed').is_visible()
+    assert get('embed').locator('iframe').evaluate("e=>getComputedStyle(e).display")=='none'
+    page.evaluate("window.originalFrame=document.querySelector('#embed iframe')")
     assert page.evaluate("playerVars.controls===0 && playerVars.rel===0 && playerVars.fs===0 && playerVars.start===0")
     get('seek').evaluate("e=>{e.value=45;e.dispatchEvent(new Event('input',{bubbles:true}))}")
     assert get('elapsed').inner_text()=='00:45'
@@ -124,6 +127,8 @@ def run(browser, url, width, height):
     get('video').click()
     assert calls() == before and state() == 'reproduciendo'
     assert pressed() and not compact()
+    assert get('embed').is_visible() and not get('art').is_visible()
+    assert page.evaluate("originalFrame===document.querySelector('#embed iframe')")
     assert get('video').evaluate("el=>getComputedStyle(el,'::before').boxShadow") != 'none'
     get('play').click()
     assert state() == 'en pausa' and pressed()
@@ -132,9 +137,11 @@ def run(browser, url, width, height):
     assert state() == 'reproduciendo' and pressed() and not compact()
     get('video').click()
     assert compact() and not pressed()
-    box = get('embed').locator('iframe').bounding_box()
-    assert box['width'] >= 200 and box['height'] >= 200, box
-    shot(page, width, 'compact')
+    assert get('art').is_visible() and not get('embed').is_visible()
+    assert get('embed').locator('iframe').evaluate("e=>getComputedStyle(e).display")=='none'
+    assert page.evaluate("originalFrame===document.querySelector('#embed iframe')")
+    assert get('elapsed').inner_text()=='00:45'
+    shot(page, width, 'cover-only')
     get('play').click()
     assert state()=='en pausa' and not pressed()
     assert not get('embed').is_visible()
@@ -162,7 +169,8 @@ def run(browser, url, width, height):
     assert not get('embed').is_visible() and not pressed()
     assert get('screen').bounding_box() == before
     get('play').click()
-    assert get('embed').is_visible() and compact()
+    assert not get('embed').is_visible() and compact()
+    assert get('art').is_visible()
     assert get('screen').bounding_box() == before
     before_calls = calls()
     get('video').click()
