@@ -173,7 +173,9 @@ function favorite(t) {
 $('info-toggle').onclick = () => {
   const closed = ($('info-screen').hidden = !$('info-screen').hidden)
   $('info-toggle').setAttribute('aria-expanded', !closed)
-  $('info-toggle').title = (closed ? 'Mostrar' : 'Ocultar') + ' detalles del tema'
+  const label = (closed ? 'Mostrar' : 'Ocultar') + ' detalles del tema'
+  $('info-toggle').title = label
+  $('info-toggle').setAttribute('aria-label', label)
 }
 function switchList({ target }) {
   if (target.value === 'likes') select(selected, true)
@@ -183,7 +185,6 @@ $('lists').onchange = $('quickList').onchange = switchList
 $('favorites').onclick = () => select(selected, !favorites)
 $('skin').onchange = () => {
   appearance(styles, save)
-  showVideo(!!player && ($('skin').value !== 'pulse' || $('state').textContent !== 'En pausa'))
   save()
 }
 $('delete').onclick = () => {
@@ -377,7 +378,7 @@ function status(label, on = false) {
 // Presentation is independent of transport. Keep the official iframe visible
 // when playing, and never call playback methods merely to resize it.
 function showVideo(visible) {
-  const expanded = $('skin').value === 'pulse' || videoExpanded
+  const expanded = videoExpanded
   $('embed').hidden = !visible
   art.hidden = visible && expanded
   $('screen').classList.toggle('video-compact', visible && !expanded)
@@ -428,7 +429,6 @@ async function start(i, refresh = false) {
   render()
   playlist.reveal()
   if (ready && !refresh && track()) {
-    showVideo(true)
     status('Cargando')
     playlist.updateTime('00:00', track().duration ? clock(track().duration) : '--:--')
     player.loadVideoById(track().id)
@@ -487,13 +487,8 @@ async function start(i, refresh = false) {
           if (loadList && data === 5) return readList()
           if (data === 0) return step(repeat ? 0 : 1)
           if (data === 3) status('Cargando')
-          if (data === 2) {
-            status('En pausa')
-            // Pulse retains its cover-first paused view; other themes keep size.
-            showVideo($('skin').value !== 'pulse')
-          }
+          if (data === 2) status('En pausa')
           if (data === 1) {
-            showVideo(true)
             clearTimeout(timeout)
             status('Reproduciendo', true)
             const meta = player.getVideoData()
@@ -536,10 +531,7 @@ $('play').onclick = () => {
   if (!ready) return start(index)
   if (!track()) return
   if (playing) player.pauseVideo()
-  else {
-    showVideo(true)
-    player.playVideo()
-  }
+  else player.playVideo()
 }
 $('next').onclick = () => step(1)
 $('prev').onclick = () => step(-1)

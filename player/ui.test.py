@@ -78,7 +78,17 @@ def run(browser, url, width, height):
     assert page.evaluate('document.documentElement.scrollWidth') == width
     for prop in ('height', 'borderRadius', 'fontSize'):
         assert get('video').evaluate(f"el=>getComputedStyle(el).{prop}") == get('settings').evaluate(f"el=>getComputedStyle(el).{prop}")
-    assert get('quickList').bounding_box()['height'] >= 36
+    assert get('quickList').bounding_box()['height'] >= 38
+    assert get('video').evaluate("el=>getComputedStyle(el,'::before').content") != 'none'
+    assert get('position').evaluate("el=>el.parentElement.classList.contains('choice--playlist')")
+    assert get('position').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)") == 1
+    assert get('info-toggle').get_attribute('aria-label') == 'Ocultar detalles del tema'
+    assert get('info-toggle').inner_text() == ''
+    get('info-toggle').click()
+    assert not get('info-screen').is_visible()
+    get('info-toggle').click()
+    assert get('info-screen').is_visible()
+    assert page.evaluate("()=>{const s=getComputedStyle(document.documentElement);return s.getPropertyValue('--wave-progress').trim()===s.getPropertyValue('--accent').trim()}")
     assert get('skin').evaluate("el=>parseFloat(getComputedStyle(el).paddingRight)") >= 28
     shot(page, width, 'idle')
 
@@ -86,7 +96,7 @@ def run(browser, url, width, height):
         get('quickList').click()
         page.wait_for_function("document.querySelector('#quickList').matches(':open')")
         picker = get('quickList').evaluate("e=>({h:parseFloat(getComputedStyle(e,'::picker(select)').maxBlockSize), option:parseFloat(getComputedStyle(e.querySelector('option')).minHeight)})")
-        assert picker['option'] >= 42, picker
+        assert picker['option'] >= 44, picker
         assert picker['h'] <= picker['option'] * 4 + 2, picker
         shot(page, width, 'picker')
         page.keyboard.press('Escape')
@@ -110,6 +120,7 @@ def run(browser, url, width, height):
     get('video').click()
     assert calls() == before and state() == 'reproduciendo'
     assert pressed() and not compact()
+    assert get('video').evaluate("el=>getComputedStyle(el,'::before').boxShadow") != 'none'
     get('play').click()
     assert state() == 'en pausa' and pressed()
     get('play').click()
@@ -130,14 +141,40 @@ def run(browser, url, width, height):
     page.wait_for_function("!document.querySelector('#drawer').open")
     assert state() == 'reproduciendo'
     get('skin').select_option('pulse')
-    assert not get('video').is_visible()
+    assert get('video').is_visible() and compact()
+    before = get('screen').bounding_box()
     get('play').click()
-    assert not get('embed').is_visible()
+    assert get('embed').is_visible() and compact()
+    assert get('screen').bounding_box() == before
     get('play').click()
-    assert get('embed').is_visible()
+    assert get('embed').is_visible() and compact()
+    assert get('screen').bounding_box() == before
+    before_calls = calls()
+    get('video').click()
+    assert calls() == before_calls and not compact() and pressed()
+    get('video').click()
+    assert compact() and not pressed()
+    assert page.evaluate("()=>{const s=getComputedStyle(document.documentElement);return s.getPropertyValue('--wave-progress').trim()===s.getPropertyValue('--accent').trim()}")
+    shot(page, width, 'pulse')
+    for preset in ('classic', 'studio', 'compact', 'minimal'):
+        get('settings').click()
+        get('preset').select_option(preset)
+        get('done').click()
+        assert page.locator('html').get_attribute('data-controls') == preset
+        assert page.evaluate('document.documentElement.scrollWidth') == width
+        assert page.locator('.controls').evaluate("e=>Array.from(e.children).every(c=>c.getBoundingClientRect().left>=e.getBoundingClientRect().left-1 && c.getBoundingClientRect().right<=e.getBoundingClientRect().right+1)")
+        if preset == 'minimal':
+            assert get('play').evaluate("el=>getComputedStyle(el).borderRadius") == '0px'
+            assert get('play').evaluate("el=>{const s=getComputedStyle(el);const p=document.createElement('i');p.style.color='var(--accent)';el.append(p);const color=getComputedStyle(p).color;p.remove();return s.color===color}")
+            assert get('next').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)") == 1 or page.locator('.controls > :nth-child(2)').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)") == 1
+        shot(page, width, preset)
     get('skin').select_option('arctic')
     assert compact()
     shot(page, width, 'arctic')
+    get('settings').click()
+    get('accent').fill('#ff6600')
+    get('done').click()
+    assert page.locator('#spectrum').evaluate("el=>getComputedStyle(el).backgroundImage.includes('255, 102, 0')")
     get('stop').click()
     assert not get('embed').is_visible()
     get('video').click()

@@ -44,8 +44,7 @@
   --hue: 248deg;
 }
 
-:root { --wave-progress: var(--ts-success); }
-:root[data-skin='arctic'] { --wave-progress: color-mix(in oklch, var(--ts-success), var(--ink) 36%); }
+:root { --wave-progress: var(--accent); }
 
 /* Transport presets are independent of the color theme. */
 :root[data-controls='studio'] .controls {
@@ -58,7 +57,7 @@
 :root[data-controls='studio'] .controls > * { flex: 1; }
 :root[data-controls='studio'] .controls .ts-btn {
   width: 100%;
-  height: 42px;
+  height: var(--field-height);
   min-width: 0;
   border-radius: var(--ts-radius-4);
   border: 1px solid var(--edge);
@@ -70,36 +69,79 @@
 :root[data-controls='studio'] .controls #play {
   flex: 1.45;
   min-width: 0;
-  height: 42px;
+  height: var(--field-height);
   border-radius: var(--ts-radius-4);
 }
 :root[data-controls='compact'] .controls {
+  --compact-control: calc(var(--field-height) * .76);
   justify-content: center;
-  gap: clamp(0px, 0.7cqi, 8px);
+  gap: var(--ts-sp-1);
+}
+:root[data-controls='compact'] .controls .ts-btn:not(#play) {
+  width: var(--compact-control);
+  min-width: 0;
+  height: var(--compact-control);
+  padding: 0;
 }
 :root[data-controls='compact'] .controls #play {
-  --ts-btn-base: 38;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--ts-radius-8);
+  width: var(--field-height);
+  height: var(--field-height);
+  min-width: 0;
+  border-radius: 50%;
 }
 :root[data-controls='compact'] .controls svg { width: 17px; height: 17px; }
 
-/* Pulse folds the idle artwork into the information panel. */
-:root[data-skin='pulse'] #video,
-:root[data-skin='pulse'] .media:has(#embed[hidden]) {
-  display: none;
+/* Minimal: single unfilled strip, a shared rhythm and state-only accent. */
+:root[data-controls='minimal'] .controls {
+  gap: 0;
+  border-block: 1px solid var(--edge);
+  background: transparent;
 }
-:root[data-skin='pulse'] .console:has(#embed[hidden]) {
-  grid-template-columns: minmax(0, 1fr);
+:root[data-controls='minimal'] .controls > * {
+  flex: 1;
+  min-width: 0;
 }
+:root[data-controls='minimal'] .controls .ts-btn {
+  width: 100%;
+  min-width: 0;
+  height: var(--field-height);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+}
+:root[data-controls='minimal'] .controls #play {
+  width: 100%;
+  height: var(--field-height);
+  color: var(--ink);
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-controls='minimal'] .controls > .ts-btn + .ts-btn,
+:root[data-controls='minimal'] .controls > .volume {
+  border-inline-start: 1px solid var(--edge);
+}
+:root[data-controls='minimal'] .controls .ts-btn:is(:hover, :focus-visible, [aria-pressed=true], .playing, [aria-expanded=true]) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--base), var(--accent) 8%);
+}
+:root[data-controls='minimal'] .controls #play:is(:hover, :focus-visible, .playing) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--base), var(--accent) 8%);
+}
+:root[data-controls='minimal'] .controls #play svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* Pulse retains the cover behind the information panel in every state. */
 :root[data-skin='pulse'] #player-info {
   padding: var(--ts-sp-4);
   background:
     linear-gradient(105deg, color-mix(in srgb, var(--base) 96%, transparent),
       color-mix(in srgb, var(--base) 79%, transparent)),
     var(--cover, none) center / cover, var(--base);
-}
-:root[data-skin='pulse'] .console:has(#embed[hidden]) #info-screen {
-  padding-block: var(--ts-sp-3);
 }

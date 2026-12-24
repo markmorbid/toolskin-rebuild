@@ -17,7 +17,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 - **Video** en el encabezado alterna entre vista compacta y ampliada, independientemente de Play/Pausa. La preferencia se conserva al cambiar de tema, avanzar, pausar o reanudar. El iframe oficial permanece visible durante la reproducción (mínimo 200 × 200 px), sin iniciar ni pausar el tema al cambiar su tamaño. Antes de reproducir se muestra la portada. Las imágenes se solicitan por ID. Si falla la primera solicitud, se prueba la ruta opcional de Vercel `player/art/:id` y otro dominio de miniaturas de YouTube antes de recurrir a la ilustración local. YouTube puede mostrar su marca, avisos o enlaces propios.
 - **Detalles** oculta o muestra el título y artista sin detener la reproducción. El estado, los tiempos y la barra de posición siguen visibles.
 - **Volumen** abre un control vertical sobre el botón. Bajalo a cero para silenciar. Se cierra con Escape, al pulsar de nuevo o al interactuar fuera.
-- **Personalizar** ajusta acento, ancho, altura de fila, altura del menú de playlists y onda decorativa por tema. El menú muestra hasta 4 filas por defecto, ajustables de 2 a 10 según el espacio disponible. En navegadores sin `base-select`, el sistema controla el menú nativo. La onda es una máscara decorativa por ID sobre el control de posición real. Su parte verde indica el tiempo transcurrido. Desactivala para usar la barra clásica. Los controles Clásicos, Estudio y Compactos se eligen por tema.
+- **Personalizar** ajusta acento, ancho, altura de fila, altura del menú de playlists y onda decorativa por tema. El menú muestra hasta 4 filas por defecto, ajustables de 2 a 10 según el espacio disponible. En navegadores sin `base-select`, el sistema controla el menú nativo. La onda es una máscara decorativa por ID sobre el control de posición real. Su parte con el color de acento del tema indica el tiempo transcurrido. Desactivala para usar la barra clásica. Los controles Clásicos, Estudio, Compactos y Minimalista se eligen por tema.
 - La barra espaciadora alterna reproducción y pausa fuera de los controles. Detener destruye el iframe.
 
 `library.json` se lee al inicio si todavía no hay una biblioteca guardada. Podés distribuirlo vacío con `[]`. Las siete listas de ejemplo contienen títulos e IDs del catálogo de WebDeck. Si solo está guardada la lista de ejemplo original intacta, se agregan las otras seis una vez. En bibliotecas personalizadas, usá **Biblioteca JSON → Sumar listas de ejemplo** para agregar las que falten por nombre. No se incluye audio.
@@ -29,7 +29,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 ]
 ```
 
-**Pulse** integra la portada en el panel de información y prescinde del chip de video. Al reproducir se muestra el iframe oficial. Al pausar o detener vuelve la vista compacta.
+**Pulse** conserva la portada en el panel de información y comparte el mismo botón de video con Carbon y Arctic. Play/Pausa no cambian la presentación seleccionada ni la distribución del panel.
 
 ## Integración
 

@@ -1,5 +1,5 @@
 :root {
-  --deck-field-base: 38;
+  --deck-field-base: 40;
   --field-height: calc(var(--deck-field-base) * 1px);
   --field-font: calc(var(--field-height) * var(--ts-btn-fs-ratio));
   --field-pad-x: calc(var(--field-height) * var(--ts-btn-pad-x-ratio));
@@ -11,7 +11,7 @@
   --ts-btn-base: var(--deck-field-base);
   --ts-btn-pad-x-ratio: 0.25;
   --ts-btn-pad-y-ratio: 0;
-  --ts-btn-fs-ratio: 0.35;
+  --ts-btn-fs-ratio: 0.31;
   --ts-btn-letter: normal;
   --ts-btn-weight: 500;
   --ts-this-bg: var(--panel);
@@ -165,5 +165,5 @@ select.ts-ui-select_css {
 .choice:focus-within {outline: 2px solid var(--accent);}
 .choice select:focus-visible {outline: none;}
 @media (pointer:coarse) {
-  :root { --deck-field-base: 42; }
+  :root { --deck-field-base: 44; }
 }

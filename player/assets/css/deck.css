@@ -119,7 +119,6 @@ svg {
   height: 28px;
 }
 main > header #video,
-:root[data-skin='pulse'] main > header label,
 #done,
 #exit,
 #close,
@@ -214,10 +213,11 @@ iframe {
 /* YouTube minimum viewport is 200 × 200 CSS pixels; never cover the iframe. */
 #screen.video-compact #embed {
   --deck-video-min: 200px;
-  inset: auto 0 0 auto;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
   width: min(100%, max(var(--deck-video-min), 65%));
   height: var(--deck-video-min);
-  border-radius: var(--round) 0 0 0;
+  border-radius: var(--round);
   overflow: hidden;
   background: var(--base);
 }
@@ -250,14 +250,20 @@ iframe {
   letter-spacing: 1.3px;
   font-size: 11px;
 }
-#state:before {
+/* Reuse the existing status indicator for the video toggle. */
+:is(#state, #video)::before {
   content: '';
   display: inline-block;
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: currentColor;
-  margin-right: 8px;
+}
+#state::before {
+  margin-inline-end: var(--ts-sp-2);
+}
+:is(#state, #video[aria-pressed=true])::before {
   box-shadow: 0 0 9px currentColor;
 }
 #video {
@@ -276,6 +282,10 @@ iframe {
   transform: rotate(180deg);
 }
 #info-toggle {
+  --details-size: calc(var(--field-height) * .7);
+  height: var(--details-size);
+  min-width: var(--details-size);
+  width: var(--details-size);
   padding: 0;
 }
 .track {
@@ -678,10 +688,38 @@ dialog {
 }
 #queue .choice {
   flex: 1;
-  max-width: 22rem;
+  max-width: 24rem;
+}
+#queue .choice--playlist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+}
+#queue .choice--playlist select {
+  grid-column: 1 / 3;
+  grid-row: 1;
+}
+#queue .choice--playlist::after {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  margin-inline: var(--field-pad-x);
+  z-index: 1;
+}
+#queue #position {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  border-inline-start: 1px solid var(--edge);
+  margin: 0;
+  padding-inline: var(--field-pad-x);
+  font-size: calc(var(--field-font) * .85);
 }
 #openQueue {
   flex: none;
+  margin-inline-start: auto;
   padding-inline: var(--ts-sp-3);
   font-weight: var(--ts-fw-semibold);
   border-color: var(--edge);
@@ -695,13 +733,12 @@ dialog {
   #openQueue span {display: none}
   #openQueue {width: var(--field-height); padding: 0;}
   #queue footer {gap: var(--ts-sp-1)}
-  #position {font-size: 11px}
 }
 @container (max-width: 475px) {
   main > header {gap: var(--ts-sp-1)}
   header .choice i, #video i {display: none}
   header .choice:has(> i) select {padding-inline-start: var(--field-pad-x)}
-  #video {padding-inline: var(--field-pad-x)}
+  #video {padding-inline: calc(var(--field-pad-x) * .8); gap: var(--ts-sp-1)}
 }
 @container (max-width: 340px) {
   main > header .brand {display: none}
