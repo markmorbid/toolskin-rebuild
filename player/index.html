@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Waveline · Toolskin</title>
+    <link rel="stylesheet" href="assets/css/toolskin.css" />
+    <link rel="stylesheet" href="assets/css/themes.css" />
+    <link rel="stylesheet" href="assets/css/controls.css" />
+    <link rel="stylesheet" href="assets/css/deck.css" />
+    <script type="module" src="assets/js/deck.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg class="brand" viewBox="0 0 36 28" aria-hidden="true">
+          <path fill="currentColor" d="M0 6h6l4 14L15 2h6l5 18 4-14h6l-7 21h-6L18 11l-5 16H7z" />
+        </svg>
+        <strong>Waveline</strong><small>TOOLSKIN</small>
+        <label class="choice"
+          ><i data-icon="palette"></i
+          ><select class="ts-select ts-ui-select_css" id="skin" aria-label="Tema">
+            <option value="carbon">Carbon</option>
+            <option value="arctic">Arctic</option>
+            <option value="pulse">Pulse</option>
+          </select></label
+        >
+        <button
+          class="ts-btn ts-btn--ghost"
+          id="settings"
+          title="Personalizar"
+          data-icon="settings"
+        ></button>
+        <button
+          class="ts-btn ts-btn--ghost"
+          id="compact"
+          title="Ocultar lista"
+          data-icon="minus"
+        ></button>
+      </header>
+      <section class="console" aria-label="Reproductor">
+        <div id="screen">
+          <img id="art" src="assets/images/sunset.webp" alt="" />
+          <div id="embed"></div>
+        </div>
+        <div class="info">
+          <div class="status">
+            <span id="state" role="status">Listo</span
+            ><span class="yt"><i data-icon="yt"></i>YouTube</span>
+          </div>
+          <div class="track">
+            <div>
+              <h1></h1>
+              <div id="artist"></div>
+            </div>
+            <button
+              class="ts-btn ts-btn--ghost"
+              id="like"
+              title="Favorito"
+              data-icon="heart"
+            ></button>
+          </div>
+          <div id="spectrum" aria-hidden="true"></div>
+          <div class="time">
+            <output id="elapsed">00:00</output
+            ><input
+              class="ts-range"
+              type="range"
+              id="seek"
+              aria-label="Posición"
+              value="0"
+              disabled
+            /><output id="duration">--:--</output>
+          </div>
+          <div class="controls">
+            <button
+              class="ts-btn ts-btn--ghost"
+              id="shuffle"
+              title="Aleatorio"
+              data-icon="shuffle"
+            ></button>
+            <button
+              class="ts-btn ts-btn--ghost"
+              id="prev"
+              title="Anterior"
+              data-icon="prev"
+            ></button>
+            <button
+              class="ts-btn ts-btn--primary"
+              id="play"
+              title="Reproducir"
+              data-icon="play"
+            ></button>
+            <button
+              class="ts-btn ts-btn--ghost"
+              id="next"
+              title="Siguiente"
+              data-icon="next"
+            ></button>
+            <button
+              class="ts-btn ts-btn--ghost"
+              id="stop"
+              title="Detener"
+              data-icon="stop"
+            ></button>
+            <button
+              class="ts-btn ts-btn--ghost"
+              id="repeat"
+              title="Repetir tema"
+              data-icon="repeat"
+            ></button>
+            <div class="volume">
+              <button
+                class="ts-btn ts-btn--ghost"
+                id="mute"
+                title="Silenciar"
+                data-icon="volume"
+              ></button
+              ><input
+                class="ts-range"
+                type="range"
+                aria-label="Volumen"
+                id="volume"
+                value="75"
+              /><output id="level"></output>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="queue" aria-label="Lista de reproducción">
+        <nav>
+          <label class="choice"
+            ><i data-icon="list"></i
+            ><select class="ts-select ts-ui-select_css" id="lists" aria-label="Playlist"></select
+          ></label>
+          <span id="count"></span>
+          <button
+            class="ts-btn ts-btn--ghost"
+            id="edit"
+            title="Editar lista"
+            data-icon="edit"
+          ></button
+          ><button
+            class="ts-btn ts-btn--ghost"
+            id="files"
+            title="Importar o exportar JSON"
+            data-icon="files"
+          ></button
+          ><button
+            class="ts-btn ts-btn--ghost"
+            id="sync"
+            title="Actualizar desde YouTube"
+            data-icon="sync"
+          ></button>
+          <button
+            class="ts-btn ts-btn--ghost"
+            id="delete"
+            title="Eliminar playlist"
+            data-icon="trash"
+          ></button>
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              class="ts-input"
+              id="filter"
+              type="search"
+              placeholder="Buscar en la lista"
+              aria-label="Buscar en la lista"
+          /></label>
+          <button class="ts-btn ts-btn--outline" id="add"><i data-icon="plus"></i>Agregar</button>
+        </nav>
+        <div id="rows"></div>
+        <footer>
+          <span id="position"></span><span id="note" role="status"></span
+          ><button class="ts-btn ts-btn--ghost" id="favorites" data-icon="heart">Favoritos</button>
+        </footer>
+      </section>
+    </main>
+    <dialog id="editor">
+      <form>
+        <header>
+          <strong>Agregar a Waveline</strong
+          ><button
+            class="ts-btn ts-btn--ghost"
+            type="button"
+            id="close"
+            title="Cerrar"
+            data-icon="close"
+          ></button>
+        </header>
+        <label
+          >Playlist de YouTube o videos, uno por línea (ID | título)<textarea
+            class="ts-textarea ts-input"
+            required
+            rows="4"
+            placeholder="https://www.youtube.com/watch?v=…"
+          ></textarea>
+        </label>
+        <label
+          >Nombre de la lista<input
+            class="ts-input"
+            id="name"
+            maxlength="100"
+            placeholder="Opcional"
+        /></label>
+        <label
+          ><input class="ts-checkbox" type="checkbox" id="append" /> Sumar videos a la lista
+          actual</label
+        >
+        <div id="error" role="alert"></div>
+        <button class="ts-btn ts-btn--primary primary">Guardar y cargar</button>
+      </form>
+    </dialog>
+    <dialog id="library">
+      <header>
+        <strong>Biblioteca JSON</strong
+        ><button class="ts-btn ts-btn--ghost" id="exit" title="Cerrar" data-icon="close"></button>
+      </header>
+      <p>Importá listas o guardá una copia en tu equipo.</p>
+      <input class="ts-input" type="file" accept=".json" id="upload" /><button
+        class="ts-btn ts-btn--primary primary"
+        id="download"
+      >
+        Exportar JSON
+      </button>
+      <p id="feedback" role="alert"></p>
+    </dialog>
+    <dialog id="appearance" aria-label="Personalizar">
+      <header>
+        <strong>Personalizar</strong
+        ><button class="ts-btn ts-btn--ghost" id="done" title="Cerrar" data-icon="close"></button>
+      </header>
+      <label>Color de acento<input id="accent" type="color" class="ts-input" /></label>
+      <label
+        >Ancho máximo<input
+          class="ts-range"
+          id="width"
+          type="range"
+          min="560"
+          max="1200"
+          step="20"
+          value="940"
+      /></label>
+      <label
+        >Alto de las filas<input
+          class="ts-range"
+          id="density"
+          type="range"
+          min="44"
+          max="72"
+          step="2"
+          value="50"
+      /></label>
+      <label
+        >Mostrar onda decorativa<input class="ts-checkbox" id="wave" type="checkbox" checked
+      /></label>
+      <button class="ts-btn ts-btn--outline" id="reset">Restablecer tema</button>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+const paths = {
+  settings:
+    'M3 7H8M12 7H21M3 17H13M17 17H21M12 7a2 2 0 1 1-4 0a2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
+  play: 'M6 3L21 12 6 21Z',
+  pause: 'M5 4H10V20H5ZM14 4H19V20H14Z',
+  prev: 'M4 4H7V20H4ZM20 4L8 12 20 20Z',
+  next: 'M17 4H20V20H17ZM4 4L16 12 4 20Z',
+  stop: 'M5 5H19V19H5Z',
+  yt: 'M5 4Q1 4 1 9V15Q1 20 5 20H19Q23 20 23 15V9Q23 4 19 4ZM10 8L17 12L10 16Z',
+  heart: 'M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z',
+  palette: 'M12 22A10 10 0 1 1 22 12Q22 16 17 16T14 20Q15 22 12 22M6 12h.5M9 7h.5M15 7h.5M18 11h.5',
+  minus: 'M5 12h14',
+  plus: 'M5 12h14M12 5v14',
+  close: 'M5 5l14 14M5 19L19 5',
+  shuffle: 'M3 6h3C11 6 13 18 18 18h3m-3-3 3 3-3 3M3 18h3q2 0 4-3M14 9q2-3 4-3h3l-3-3m3 3-3 3',
+  repeat: 'M3 11V9Q3 6 6 6H21L18 3M21 6l-3 3M21 13V15Q21 18 18 18H3l3 3M3 18l3-3',
+  volume: 'M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q6 7 0 14',
+  silent: 'M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6',
+  list: 'M3 5h14M3 10h11M3 15h7M18 17V7l4 2M18 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+  search: 'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6',
+  edit: 'M4 16L17 3l4 4-13 13-5 1ZM14 6l4 4',
+  files: 'M5 2H15L20 7V22H5ZM14 2V8H20M9 13H16M9 17H14',
+  trash: 'M3 6H21M6 6L7 21H17L18 6M9 6V3H15V6M10 10V17M14 10V17',
+  sync: 'M3 10A9 9 0 0 1 19 6L21 9M21 4V9H16M21 14A9 9 0 0 1 5 18L3 15M3 20V15H8',
+  bars: 'M4 9V15M9 4V20M14 7V17M19 10V14',
+}
+export function icon(key) {
+  const filled = ['play', 'pause', 'prev', 'next', 'stop', 'yt'].includes(key)
+  return `<svg aria-hidden="true" class="icon-${key}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="${filled ? 'none' : 'currentColor'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill-rule="evenodd" d="${paths[key]}"/></svg>`
+}
+export function button(el, key, title) {
+  el.innerHTML = icon(key)
+  el.title = title
+  el.setAttribute('aria-label', title)
+}
