@@ -84,3 +84,22 @@
   border-radius: var(--ts-radius-8);
 }
 :root[data-controls='compact'] .controls svg { width: 17px; height: 17px; }
+
+/* Pulse folds the idle artwork into the information panel. */
+:root[data-skin='pulse'] #video,
+:root[data-skin='pulse'] .media:has(#embed[hidden]) {
+  display: none;
+}
+:root[data-skin='pulse'] .console:has(#embed[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-skin='pulse'] #player-info {
+  padding: var(--ts-sp-4);
+  background:
+    linear-gradient(105deg, color-mix(in srgb, var(--base) 96%, transparent),
+      color-mix(in srgb, var(--base) 79%, transparent)),
+    var(--cover, none) center / cover, var(--base);
+}
+:root[data-skin='pulse'] .console:has(#embed[hidden]) #info-screen {
+  padding-block: var(--ts-sp-3);
+}

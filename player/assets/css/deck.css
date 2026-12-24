@@ -118,7 +118,8 @@ svg {
 .brand {
   height: 28px;
 }
-header label,
+main > header #video,
+:root[data-skin='pulse'] main > header label,
 #done,
 #exit,
 #close,
@@ -128,10 +129,10 @@ header label,
 .choice,
 .search,
 #add {
-  height: 34px;
+  height: var(--field-height);
   border-radius: var(--ts-radius-6);
   border: 1px solid var(--edge);
-  font-size: 13px;
+  font-size: var(--field-font);
 }
 .choice,
 .search {
@@ -154,7 +155,7 @@ header label,
   transform: rotate(45deg);
   position: absolute;
   right: 13px;
-  top: 11px;
+  top: calc(50% - 5px);
   pointer-events: none;
 }
 select {
@@ -300,17 +301,18 @@ h1,
 }
 h1 {
   font-size: clamp(24px, 3.1vw, 34px);
-  letter-spacing: -1.3px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  letter-spacing: -1.1px;
   line-height: 1.25;
   margin: 0 0 3px;
 }
 #artist {
   color: var(--muted);
   font-size: 16px;
-}
-#like svg {
-  width: 22px;
-  height: 22px;
 }
 .timeline {
   position: relative;
@@ -603,8 +605,11 @@ textarea,
   margin: 18px;
   max-width: calc(100% - 36px);
 }
-.time output {
+.timenum {
+  display: inline-flex;
+  gap: 0.25em;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 dialog {
   overflow-y: auto;
@@ -672,10 +677,42 @@ dialog {
 }
 #queue footer {
   height: auto;
-  min-height: 3.2rem;
-  gap: var(--ts-sp-1);
+  padding-block: var(--ts-sp-3);
+  gap: var(--ts-sp-2);
 }
-#openQueue,
+#queue .choice {
+  flex: 1;
+  max-width: 22rem;
+}
+#openQueue {
+  flex: none;
+  padding-inline: var(--ts-sp-3);
+  font-weight: var(--ts-fw-semibold);
+  border-color: var(--edge);
+  color: var(--ink);
+}
+#openQueue:is(:hover, [aria-expanded=true]) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+@container (max-width: 560px) {
+  #openQueue span {display: none}
+  #openQueue {width: var(--field-height); padding: 0;}
+  #queue footer {gap: var(--ts-sp-1)}
+  #position {font-size: 11px}
+}
+@container (max-width: 475px) {
+  main > header {gap: var(--ts-sp-1)}
+  header .choice i, #video i {display: none}
+  header select {padding-inline: 9px 24px}
+  #video {--ts-chip-pad-x: var(--ts-sp-2)}
+}
+@container (max-width: 340px) {
+  main > header .brand {display: none}
+  main > header {padding-inline: var(--ts-sp-2)}
+  .time {gap: var(--ts-sp-2);font-size: 11px}
+}
+
 #locate,
 .row > button:first-child,
 #choices button {
@@ -686,9 +723,6 @@ dialog {
   text-align: left;
   color: var(--ink);
 }
-#openQueue {
-  min-height: 2.75rem;
-}
 #openQueue .icon-list,
 #activeState,
 #browse,
@@ -696,14 +730,10 @@ dialog {
 #choices [aria-current='true'] {
   color: var(--accent);
 }
-#playlistName,
 #activeTitle {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-#playlistName {
-  font-weight: 600;
 }
 #position {
   margin-right: auto;
@@ -712,8 +742,7 @@ dialog {
 #drawer {
   --ts-this-bg: var(--panel);
   --pad: clamp(0.75rem, 4vw, 1.25rem);
-  --ts-btn-base: 38;
-  --ts-btn-fs-ratio: 0.35;
+  --ts-btn-base: 34;
   background: var(--ts-this-bg);
   margin: 0 0 0 auto;
   inset: 0;
@@ -809,16 +838,15 @@ body:has(#drawer[open]) {
   flex: 1;
   min-width: 0;
 }
+#quickList { padding-left: var(--ts-sp-3); }
+#quickList,
 #lists {
   width: 100%;
   min-width: 0;
   max-width: none;
   field-sizing: fixed;
   font-weight: 600;
-  font-size: 1rem;
-}
-.list-heading .choice {
-  height: 2.5rem;
+  font-size: var(--field-font);
 }
 #count {
   display: block;
@@ -835,9 +863,6 @@ body:has(#drawer[open]) {
 }
 #add {
   margin-right: auto;
-}
-#drawer .search {
-  height: 2.5rem;
 }
 #queueBody {
   flex: 1;

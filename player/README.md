@@ -4,7 +4,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 
 ## Playlists
 
-- La barra inferior muestra la lista activa y la posición del tema. **Playlists** abre el panel lateral. **Fijar en player** deja una versión compacta debajo del reproductor. Podés quitarla desde la barra o el panel. La preferencia se guarda en el navegador.
+- El selector de la barra inferior permite cambiar de lista directamente y muestra la posición del tema a su lado. En pantallas pequeñas, el botón Playlists muestra solo el ícono. **Playlists** abre el panel lateral. **Fijar en player** deja una versión compacta debajo del reproductor. Podés quitarla desde la barra o el panel. La preferencia se guarda en el navegador.
 - **Explorar** busca por nombre de playlist e incluye Favoritos. Abrir o cerrar el panel, buscar y fijar la cola mantienen la reproducción. Elegir otra playlist detiene la anterior.
 - La búsqueda por tema o artista y las acciones de gestión quedan en el panel. Pulsá el título del pie para quitar el filtro y volver al tema actual.
 - Las duraciones se leen de `duration` en segundos enteros, se reutilizan por ID y se aprenden al reproducir. **Personalizar → Precargar duraciones** permite consultar los tiempos faltantes con una clave propia de YouTube Data API v3. Restringila a esta API y a los orígenes autorizados. Se envía directamente a Google, no se guarda en la biblioteca. Las siguientes listas se consultan automáticamente durante esa sesión, en lotes de hasta 50 IDs. Se conservan al exportar. `--:--` indica que todavía se desconoce el tiempo.
@@ -14,7 +14,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 - **Agregar** acepta un enlace de playlist pública o varios videos de YouTube, uno por línea. Si el enlace incluye `list`, se interpreta como playlist. Para agregar solo un video, pegá su ID o quitá ese parámetro.
 - **Editar** permite renombrar, reordenar y eliminar líneas en las listas locales. Cada línea admite `ID | Artista - Tema`. Las playlists remotas se actualizan con el botón de sincronización. Al sumarles videos se crea una copia local.
 - **Biblioteca JSON** importa listas sin borrar las existentes. La exportación incluye favoritos como una lista más. Las preferencias y las listas se guardan en el navegador, por origen. Exportá una copia antes de cambiar de dominio.
-- **Video** o **Reproducir** abre el video sin la barra de controles de YouTube. El punto encendido del chip **Video** indica que el iframe está visible. Al pausar o apagar el chip vuelve la miniatura. Volvé a pulsarlo para seguir desde la misma posición. Si la imagen falla se usa la ilustración local. YouTube puede mostrar su marca, avisos o enlaces propios.
+- **Video** en el encabezado o **Reproducir** abre el video sin la barra de controles de YouTube. El punto encendido del chip **Video** indica que el iframe está visible. Al pausar o apagar el chip vuelve la miniatura. Volvé a pulsarlo para seguir desde la misma posición. Las imágenes se solicitan por ID. Si falla la primera solicitud, se prueba la ruta opcional de Vercel `player/art/:id` y otro dominio de miniaturas de YouTube antes de recurrir a la ilustración local. YouTube puede mostrar su marca, avisos o enlaces propios.
 - **Detalles** oculta o muestra el título y artista sin detener la reproducción. El estado, los tiempos y la barra de posición siguen visibles.
 - **Volumen** abre un control vertical sobre el botón. Bajalo a cero para silenciar. Se cierra con Escape, al pulsar de nuevo o al interactuar fuera.
 - **Personalizar** ajusta acento, ancho, altura de fila, altura del menú de playlists y onda decorativa por tema. El menú muestra hasta 4 filas por defecto, ajustables de 2 a 10 según el espacio disponible. En navegadores sin `base-select`, el sistema controla el menú nativo. La onda es una máscara decorativa por ID sobre el control de posición real. Su parte verde indica el tiempo transcurrido. Desactivala para usar la barra clásica. Los controles Clásicos, Estudio y Compactos se eligen por tema.
@@ -28,6 +28,8 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
   {"name":"Lista pública","listId":"PL_REEMPLAZAR"}
 ]
 ```
+
+**Pulse** integra la portada en el panel de información y prescinde del chip de video. Al reproducir se muestra el iframe oficial. Al pausar o detener vuelve la vista compacta.
 
 ## Integración
 

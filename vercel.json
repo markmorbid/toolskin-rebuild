@@ -2,5 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "node expert-designer/_scripts/build-manifest.mjs",
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "rewrites": [
+    {
+      "source": "/player/art/:id([a-zA-Z0-9_-]{11})",
+      "destination": "https://i.ytimg.com/vi/:id/hqdefault.jpg"
+    }
+  ]
 }

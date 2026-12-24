@@ -1,4 +1,4 @@
-import { thumbnail } from './metadata.js'
+import { loadCover } from './metadata.js'
 import { icon, button } from './icons.js'
 
 const $ = (id) => document.getElementById(id)
@@ -71,8 +71,9 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
   }
 
   $('openQueue').onclick = () => {
-    if (drawer.open) return
+    if (drawer.open) return drawer.close()
     drawer.showModal()
+    $('openQueue').setAttribute('aria-expanded', 'true')
     setPinned(pinned)
     render()
     reveal()
@@ -83,6 +84,7 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
   }
   drawer.onclose = () => {
     if (drawer.open) return
+    $('openQueue').setAttribute('aria-expanded', 'false')
     browse(false)
     setPinned(pinned)
     render()
@@ -136,7 +138,7 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
     const active = items[index]
     const query = drawer.open ? normalize($('filter').value) : ''
     const name = current?.name || 'Sin playlist'
-    $('playlistName').textContent = name
+    $('quickList').title = name
     $('lists').title = name
     $('openQueue').title = 'Abrir playlists · ' + name
     $('position').textContent = active ? String(index + 1).padStart(2, '0') + ' / ' + items.length : ''
@@ -161,12 +163,7 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
         <span class="metadata"><span class="name"></span><span class="author"></span></span>
         <span class="length"></span></button><button class="ts-btn ts-btn--ghost"></button>`
       const [play, heart] = row.children
-      const img = play.querySelector('.thumb')
-      img.onerror = () => {
-        img.onerror = null
-        img.src = 'assets/images/sunset.webp'
-      }
-      img.src = thumbnail(t.id)
+      loadCover(play.querySelector('.thumb'), t.id)
       const [name, author] = parts(t)
       play.querySelector('.number').textContent = String(i + 1).padStart(2, '0')
       play.querySelector('.name').textContent = name

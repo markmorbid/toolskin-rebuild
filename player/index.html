@@ -18,6 +18,9 @@
           <path fill="currentColor" d="M0 6h6l4 14L15 2h6l5 18 4-14h6l-7 21h-6L18 11l-5 16H7z" />
         </svg>
         <strong>Waveline</strong><small>TOOLSKIN</small>
+        <button class="ts-chip" id="video" aria-controls="screen" aria-pressed="false">
+          <i data-icon="yt"></i> Video
+        </button>
         <label class="choice"
           ><i data-icon="palette"></i
           ><select class="ts-select ts-ui-select_css" id="skin" aria-label="Tema">
@@ -39,9 +42,6 @@
             <img id="art" alt="" />
             <div id="embed" hidden></div>
           </div>
-          <button class="ts-chip" id="video" aria-controls="screen" aria-pressed="false">
-            <i data-icon="yt"></i> Video
-          </button>
         </div>
         <div class="info">
           <div id="player-info" role="group" aria-label="Tema actual">
@@ -58,24 +58,21 @@
                   <h1></h1>
                   <div id="artist"></div>
                 </div>
-                <button
-                  class="ts-btn ts-btn--ghost"
-                  id="like"
-                  title="Favorito"
-                  data-icon="heart"
-                ></button>
               </div>
             </div>
             <div class="time">
-              <output id="elapsed">00:00</output
-              ><span class="timeline"><span id="spectrum" aria-hidden="true"></span><input
-                class="ts-range"
-                type="range"
-                id="seek"
-                aria-label="Posición"
-                value="0"
-                disabled
-              /></span><output id="duration">--:--</output>
+              <span class="timeline">
+                <span id="spectrum" aria-hidden="true"></span>
+                <input
+                  class="ts-range"
+                  type="range"
+                  id="seek"
+                  aria-label="Posición"
+                  value="0"
+                  disabled
+                />
+              </span>
+              <span class="timenum" role="timer" aria-label="Tiempo transcurrido y total"><span id="elapsed">00:00</span>/<span id="duration">--:--</span></span>
             </div>
           </div>
           <div class="controls">
@@ -144,9 +141,13 @@
       <div id="note" role="status"></div>
       <section id="queue" aria-label="Lista de reproducción">
         <footer>
-          <button id="openQueue" class="ts-btn ts-btn--ghost" aria-haspopup="dialog" aria-controls="drawer">
-            <i data-icon="list"></i><span id="playlistName"></span>
-            <span id="position"></span><span>Playlists</span><i data-icon="right"></i>
+          <label class="choice">
+            <select class="ts-select ts-ui-select_css" id="quickList" aria-label="Playlist activa"></select>
+          </label>
+          <span id="position"></span>
+          <button id="openQueue" class="ts-btn ts-btn--sm ts-btn--outline" aria-label="Playlists"
+            aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">
+            <i data-icon="list"></i><span>Playlists</span>
           </button>
           <button class="ts-btn ts-btn--ghost" id="undock" title="Quitar del player" data-icon="undock" hidden></button>
         </footer>

@@ -1,4 +1,6 @@
 :root {
+  --field-height: 34px;
+  --field-font: 0.8125rem;
   --ts-btn-base: 34;
   --ts-btn-pad-x-ratio: 0.2;
   --ts-btn-pad-y-ratio: 0;
@@ -96,6 +98,7 @@ select.ts-ui-select_css {
   #skin::picker(select) {
     min-inline-size: 14ch;
   }
+  #quickList::picker(select),
   #lists::picker(select) {
     max-block-size: min(var(--ts-select-dropdown-max-height), 45dvh);
     position-try-fallbacks: flip-block;
@@ -120,4 +123,39 @@ select.ts-ui-select_css {
   .ts-ui-select_css option:checked {
     color: var(--accent);
   }
+}
+
+
+/* Keep utility controls on the same scale across the player and its dialogs. */
+:where(header, nav, .status, .filter-line, .list-heading, #browser, #queue footer, form, #library, #appearance) .ts-btn {
+  height: var(--field-height);
+  min-width: var(--field-height);
+  border-radius: var(--ts-radius-6);
+  font-size: var(--field-font);
+  gap: var(--ts-sp-2);
+}
+:where(header, nav, .choice, .search, .status, #queue footer, .filter-line, .list-heading) i svg,
+:where(header, nav, .filter-line) button > svg {
+  width: 16px;
+  height: 16px;
+}
+#settings, #undock, #favorites, nav button:not(#add) {
+  border: 1px solid var(--edge);
+  background: var(--base);
+  color: var(--muted);
+}
+:is(#settings, #undock, #favorites, nav button:not(#add)):is(:hover, [aria-pressed=true]) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#name, #apiKey, #upload {
+  height: var(--field-height);
+  padding: var(--ts-sp-2);
+  font-size: var(--field-font);
+  border-radius: var(--ts-radius-6);
+}
+.choice:focus-within {outline: 2px solid var(--accent);}
+.choice select:focus-visible {outline: none;}
+@media (pointer:coarse) {
+  :root { --field-height: 38px; }
 }

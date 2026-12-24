@@ -1,5 +1,5 @@
 import test from 'node:test'
-import { thumbnail, seconds, fetchDurations } from './assets/js/metadata.js'
+import { thumbnail, loadCover, seconds, fetchDurations } from './assets/js/metadata.js'
 import assert from 'node:assert/strict'
 import { parse, validate } from './assets/js/sources.js'
 test('videos y edición por línea', () => {
@@ -89,4 +89,20 @@ test('fallo de la API no modifica la playlist', async t => {
   const tracks = [{id:'abcdefghijk'}]
   await assert.rejects(fetchDurations(tracks,'invalid'), /duraciones/)
   assert.deepEqual(tracks,[{id:'abcdefghijk'}])
+})
+
+test('las portadas reintentan el mismo ID y agotan las alternativas antes de usar la ilustración', () => {
+  const img = {}
+  loadCover(img, 'abcdefghijk', 'hqdefault')
+  assert.equal(img.src, 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg')
+  img.onerror()
+  assert.equal(img.src, 'art/abcdefghijk')
+  img.onerror()
+  assert.equal(img.src, 'https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg')
+  img.onerror()
+  assert.equal(img.src, 'assets/images/sunset.webp')
+  img.onerror()
+  assert.equal(img.onerror, null)
+  loadCover(img, '')
+  assert.equal(img.src, 'assets/images/sunset.webp')
 })

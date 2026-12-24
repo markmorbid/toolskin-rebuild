@@ -1,4 +1,4 @@
-import { thumbnail, fetchDurations } from './metadata.js'
+import { loadCover, fetchDurations } from './metadata.js'
 import { parse, validate } from './sources.js'
 import { queue, clock } from './queue.js'
 import { icon, button } from './icons.js'
@@ -76,11 +76,9 @@ function artwork(id = '') {
   if (art.dataset.video === id) return
   art.dataset.video = id
   waveform(id || 'empty')
-  art.onerror = () => {
-    art.onerror = null
-    art.src = 'assets/images/sunset.webp'
-  }
-  art.src = id ? thumbnail(id, 'hqdefault') : 'assets/images/sunset.webp'
+  loadCover(art, id, 'hqdefault', (url) => {
+    $('player-info').style.setProperty('--cover', 'url("' + url + '")')
+  })
 }
 let durationRequest
 function rememberDurations(durations) {
@@ -130,9 +128,7 @@ function render() {
   $('artist').textContent = artist
   $('sync').hidden = !current()?.listId
   $('edit').hidden = $('delete').hidden = favorites || !current()
-  $('like').disabled = !track()
   $('video').disabled = !track() && !current()?.listId
-  toggle('like', liked(track()))
   toggle('favorites', favorites)
   playlist.render()
 }
@@ -142,14 +138,20 @@ function select(i, showLikes = false) {
   favorites = showLikes
   index = 0
   $('filter').value = ''
-  $('lists').replaceChildren(...lists.map((list, i) => new Option(list.name, i)))
-  if (favorites) $('lists').add(new Option('Favoritos', 'likes'))
-  $('lists').value = favorites ? 'likes' : i
-  $('lists').disabled = !lists.length
+  updatePickers()
   $('rows').scrollTop = 0
   render()
   prefetch()
   save()
+}
+function updatePickers() {
+  for (const picker of [$('quickList'), $('lists')]) {
+    picker.replaceChildren(...lists.map((list, i) => new Option(list.name, i)))
+    if (favorites || likes.length) picker.add(new Option('Favoritos', 'likes'))
+    if (!picker.length) picker.add(new Option('Sin playlists', '0'))
+    picker.value = favorites ? 'likes' : selected
+    picker.disabled = !lists.length
+  }
 }
 function favorite(t) {
   if (liked(t)) {
@@ -162,6 +164,7 @@ function favorite(t) {
       } else index = likes.indexOf(active)
     }
   } else likes.push(t)
+  updatePickers()
   save()
   render()
 }
@@ -170,9 +173,12 @@ $('info-toggle').onclick = () => {
   $('info-toggle').setAttribute('aria-expanded', !closed)
   $('info-toggle').title = (closed ? 'Mostrar' : 'Ocultar') + ' detalles del tema'
 }
-$('lists').onchange = (e) => select(+e.target.value)
+function switchList({ target }) {
+  if (target.value === 'likes') select(selected, true)
+  else select(Number(target.value))
+}
+$('lists').onchange = $('quickList').onchange = switchList
 $('favorites').onclick = () => select(selected, !favorites)
-$('like').onclick = () => favorite(track())
 $('skin').onchange = () => {
   appearance(styles, save)
   save()

@@ -2,6 +2,22 @@ export function thumbnail(id, size = 'mqdefault') {
   return 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/' + size + '.jpg'
 }
 
+// The optional same-origin route serves only public thumbnails for an 11-character video ID.
+export function loadCover(img, id, size = 'mqdefault', onLoad) {
+  const fallback = 'assets/images/sunset.webp'
+  const candidates = id && /^[\w-]{11}$/.test(id)
+    ? [thumbnail(id, size), 'art/' + id, 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg']
+    : []
+  candidates.push(fallback)
+  img.referrerPolicy = 'no-referrer'
+  img.onload = () => onLoad?.(img.src)
+  img.onerror = () => {
+    if (candidates.length) img.src = candidates.shift()
+    else img.onerror = null
+  }
+  img.src = candidates.shift()
+}
+
 export function seconds(duration) {
   const parts = /^P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(duration)
   if (!parts) return 0
