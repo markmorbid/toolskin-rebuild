@@ -6,10 +6,10 @@
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Waveline · Toolskin</title>
     <link rel="stylesheet" href="assets/css/toolskin.css" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=20261224-2010" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=20261224-2010" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=20261224-2010" />
-    <script type="module" src="assets/js/deck.js?v=20261224-2010"></script>
+    <link rel="stylesheet" href="assets/css/themes.css?v=20261224-2030" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=20261224-2030" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=20261224-2030" />
+    <script type="module" src="assets/js/deck.js?v=20261224-2030"></script>
   </head>
   <body>
     <main>
@@ -38,6 +38,11 @@
       </header>
       <section class="console" aria-label="Reproductor">
         <div class="media">
+          <div class="video-chrome">
+            <span>Video</span>
+            <button class="ts-btn ts-btn--ghost" id="video-resize" type="button" title="Redimensionar video (arrastrar o usar flechas)" data-icon="resize"></button>
+            <button class="ts-btn ts-btn--ghost" id="video-close" type="button" title="Ocultar video" data-icon="close"></button>
+          </div>
           <div id="screen">
             <img id="art" src="assets/images/sunset.webp" alt="" />
             <div id="embed" hidden></div>
@@ -165,44 +170,46 @@
         </button>
         <button class="ts-btn ts-btn--ghost" id="dismiss" title="Cerrar playlists" data-icon="close" autofocus></button>
       </header>
-      <section id="playlistTools" aria-label="Playlist activa">
-        <div class="list-heading">
-          <div>
-            <label class="choice">
-              <i data-icon="list"></i>
-              <select class="ts-select ts-ui-select_css" id="lists" aria-label="Playlist"></select>
-            </label>
-            <span id="count"></span>
+      <div class="drawer-content">
+        <section id="playlistTools" aria-label="Playlist activa">
+          <div class="list-heading">
+            <div>
+              <label class="choice">
+                <i data-icon="list"></i>
+                <select class="ts-select ts-ui-select_css" id="lists" aria-label="Playlist"></select>
+              </label>
+              <span id="count"></span>
+            </div>
+            <button class="ts-btn ts-btn--ghost" id="browse" aria-controls="browser">
+              <i data-icon="list"></i>Explorar
+            </button>
           </div>
-          <button class="ts-btn ts-btn--ghost" id="browse" aria-controls="browser">
-            <i data-icon="list"></i>Explorar
-          </button>
-        </div>
-        <nav aria-label="Gestionar playlist">
-          <button class="ts-btn ts-btn--outline" id="add"><i data-icon="plus"></i>Agregar</button>
-          <button class="ts-btn ts-btn--ghost" id="edit" title="Editar lista" data-icon="edit"></button>
-          <button class="ts-btn ts-btn--ghost" id="sync" title="Actualizar desde YouTube" data-icon="sync"></button>
-          <button class="ts-btn ts-btn--ghost" id="files" title="Importar o exportar JSON" data-icon="files"></button>
-          <button class="ts-btn ts-btn--ghost" id="delete" title="Eliminar playlist" data-icon="trash"></button>
-        </nav>
-        <div class="filter-line">
+          <nav aria-label="Gestionar playlist">
+            <button class="ts-btn ts-btn--outline" id="add"><i data-icon="plus"></i>Agregar</button>
+            <button class="ts-btn ts-btn--ghost" id="edit" title="Editar lista" data-icon="edit"></button>
+            <button class="ts-btn ts-btn--ghost" id="sync" title="Actualizar desde YouTube" data-icon="sync"></button>
+            <button class="ts-btn ts-btn--ghost" id="files" title="Importar o exportar JSON" data-icon="files"></button>
+            <button class="ts-btn ts-btn--ghost" id="delete" title="Eliminar playlist" data-icon="trash"></button>
+          </nav>
+          <div class="filter-line">
+            <label class="search">
+              <i data-icon="search"></i>
+              <input class="ts-input" id="filter" type="search" placeholder="Buscar tema o artista" aria-label="Buscar tema o artista" />
+            </label>
+            <button class="ts-btn ts-btn--ghost" id="favorites" title="Favoritos" data-icon="heart"></button>
+          </div>
+        </section>
+        <section id="browser" aria-label="Explorar playlists" hidden>
+          <button class="ts-btn ts-btn--ghost" id="back"><i data-icon="left"></i>Volver a la lista</button>
           <label class="search">
             <i data-icon="search"></i>
-            <input class="ts-input" id="filter" type="search" placeholder="Buscar tema o artista" aria-label="Buscar tema o artista" />
+            <input class="ts-input" id="findList" type="search" placeholder="Buscar playlists" aria-label="Buscar playlists" />
           </label>
-          <button class="ts-btn ts-btn--ghost" id="favorites" title="Favoritos" data-icon="heart"></button>
+          <div id="choices"></div>
+        </section>
+        <div id="queueBody">
+          <div id="rows" tabindex="0" role="region" aria-label="Temas"></div>
         </div>
-      </section>
-      <section id="browser" aria-label="Explorar playlists" hidden>
-        <button class="ts-btn ts-btn--ghost" id="back"><i data-icon="left"></i>Volver a la lista</button>
-        <label class="search">
-          <i data-icon="search"></i>
-          <input class="ts-input" id="findList" type="search" placeholder="Buscar playlists" aria-label="Buscar playlists" />
-        </label>
-        <div id="choices"></div>
-      </section>
-      <div id="queueBody">
-        <div id="rows" tabindex="0" role="region" aria-label="Temas"></div>
       </div>
       <footer>
         <button id="locate" class="ts-btn ts-btn--ghost" title="Ir al tema actual">

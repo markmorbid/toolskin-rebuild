@@ -105,12 +105,24 @@ main .controls .ts-btn:is(:active, .playing, [aria-pressed=true], [aria-expanded
   --ts-btn-border: var(--transport-active);
 }
 /* Classic: a restrained circular play key, open surrounding controls. */
+:root[data-controls='classic'] main .controls {
+  --transport-gap: var(--ts-sp-1);
+  justify-content: space-between;
+}
+:root[data-controls='classic'] main .controls > * {
+  flex: 0 1 var(--transport-height);
+}
+:root[data-controls='classic'] main .controls .ts-btn {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  align-self: center;
+}
 :root[data-controls='classic'] main .controls #play {
-  --ts-btn-radius-ratio: .5;
   --ts-btn-surface: var(--transport-neutral);
   --ts-btn-border: var(--transport-divider);
   inline-size: min(100%, calc(var(--field-height) * 1.2));
-  block-size: calc(var(--transport-height) * 1.2);
   flex: 0 1 calc(var(--field-height) * 1.2);
 }
 :root[data-controls='classic'] main .controls #play:is(:hover, :focus-visible) {
@@ -235,27 +247,67 @@ main .controls .ts-btn:is(:active, .playing, [aria-pressed=true], [aria-expanded
 :root[data-skin='pulse'] #info-screen {
   align-self: end;
 }
+/* Pulse uses the same mounted iframe inside an independently movable
+   window. Native browser PiP is not impersonated. */
+.video-chrome { display: none; }
 :root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) {
   display: flex;
   position: fixed;
   inset: auto var(--ts-sp-4) var(--ts-sp-4) auto;
-  inline-size: min(300px, calc(100vw - var(--ts-sp-4) * 2));
-  block-size: 200px;
+  inline-size: min(302px, calc(100vw - var(--ts-sp-4) * 2));
+  block-size: auto;
+  aspect-ratio: auto;
   z-index: 6;
+  border: 1px solid var(--ts-this-bg-border-0);
   border-radius: var(--round);
+  background: var(--panel);
+  gap: 0;
+  overflow: hidden;
   box-shadow: 0 var(--ts-sp-3) var(--ts-sp-6) color-mix(in srgb, var(--base) 72%, transparent);
 }
+:root[data-skin='pulse'] .media .video-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  align-self: stretch;
+  min-height: calc(var(--field-height) * .85);
+  padding-inline: var(--ts-sp-3) var(--ts-sp-1);
+  gap: var(--ts-sp-1);
+  font-size: var(--field-font);
+  color: var(--ink);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.video-chrome span { margin-inline-end: auto; }
+.video-chrome .ts-btn {
+  --ts-btn-base: var(--deck-field-base);
+  inline-size: calc(var(--field-height) * .78);
+  min-inline-size: 0;
+  block-size: calc(var(--field-height) * .78);
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.video-chrome #video-resize { cursor: nwse-resize; touch-action: none; }
+.media[data-moving] .video-chrome { cursor: grabbing; }
 :root[data-skin='pulse'] .media #screen {
   min-height: 200px;
-  height: 200px;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  flex: none;
   max-height: none;
+  border-radius: 0;
+  outline: 0;
 }
-@media (max-height: 800px) {
-  /* On short screens, keep the optional video clear of the transport controls. */
-  :root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) {
-    position: static;
-    order: 1;
-    justify-self: end;
-    inline-size: min(100%, 300px);
-  }
+/* If the *visual* viewport is too short/narrow (including browser zoom),
+   use an inline surface rather than trapping either window off-screen. */
+:root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media[data-inline]:has(#embed:not([hidden])) {
+  position: static;
+  order: 1;
+  justify-self: end;
+  inline-size: min(100%, 302px);
 }
+:root[data-skin='pulse'] .media[data-inline] .video-chrome { cursor: default; touch-action: auto; }
+:root[data-skin='pulse'] .media[data-inline] #video-resize { display: none; }

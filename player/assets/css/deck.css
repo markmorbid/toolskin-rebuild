@@ -757,9 +757,13 @@ dialog {
   margin: 0 0 0 auto;
   inset: 0;
   width: min(30rem, calc(100% - clamp(2rem, 12vw, 4rem)));
+  position: fixed;
+  inset-block-start: 0;
+  inset-block-end: auto;
   height: 100dvh;
   max-width: none;
-  max-height: none;
+  max-height: 100dvh;
+  overflow: hidden;
   border-radius: 0;
   border-width: 0 0 0 1px;
   box-shadow: calc(-1 * var(--ts-sp-3)) 0 var(--ts-sp-6) color-mix(in srgb, var(--ts-bg-body) 65%, transparent);
@@ -769,6 +773,14 @@ dialog {
 #drawer[open] {
   display: flex;
   flex-direction: column;
+}
+.drawer-content {
+  flex: 1 1 0;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 body:has(#drawer[open]) {
   overflow: hidden;
@@ -838,8 +850,8 @@ body:has(#drawer[open]) {
   flex: none;
 }
 #browser {
-  min-height: 0;
-  flex: 1;
+  min-height: min(9rem, 30dvh);
+  flex: 1 1 0;
   grid-template-rows: auto auto minmax(0, 1fr);
 }
 #back {
@@ -910,8 +922,9 @@ body:has(#drawer[open]) {
   margin-right: auto;
 }
 #queueBody {
-  flex: 1;
-  min-height: 0;
+  flex: 1 1 0;
+  min-height: min(9rem, 30dvh);
+  overflow: hidden;
 }
 #drawer #rows {
   height: 100%;
@@ -1000,19 +1013,6 @@ body:has(#drawer[open]) {
   }
   #activeTime {
     font-size: 0.67rem;
-  }
-}
-@media (max-height: 500px) {
-  #drawer {
-    overflow-y: auto;
-  }
-  #queueBody,
-  #browser {
-    min-height: 14rem;
-  }
-  #drawer footer {
-    position: sticky;
-    bottom: 0;
   }
 }
 #appearance .choice {
@@ -1117,8 +1117,8 @@ body:has(#drawer[open]) {
 /* The title bar moves the console without transforming or remounting the iframe. */
 main {
   position: relative;
-  left: var(--deck-offset-x, 0px);
-  top: var(--deck-offset-y, 0px);
+  left: 0;
+  top: 0;
 }
 /* A native-feeling title bar: only free surface drags. Inputs remain normal. */
 main[data-movable] > header {
