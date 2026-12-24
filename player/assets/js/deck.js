@@ -1,4 +1,5 @@
 import { parse, validate } from './sources.js'
+import { queue, clock } from './queue.js'
 import { icon, button } from './icons.js'
 import { appearance } from './appearance.js'
 const $ = (id) => document.getElementById(id)
@@ -33,6 +34,10 @@ const tracks = () => current()?.tracks ?? []
 const track = () => tracks()[index]
 const liked = (t) => likes.some((item) => item.id === t?.id)
 const toggle = (id, on) => $(id).setAttribute('aria-pressed', on)
+const playlist = queue({
+  state: () => ({ lists, likes, current: current(), selected, favorites, index, playing }),
+  parts, liked, favorite, select, start, save,
+})
 function save() {
   try {
     localStorage.setItem(
@@ -42,6 +47,7 @@ function save() {
         examplesChecked: true,
         likes,
         selected,
+        pinned: playlist.pinned,
         styles,
         skin: $('skin').value,
         volume: $('volume').value,
@@ -69,52 +75,17 @@ function artwork(id = '') {
 }
 function render() {
   artwork(track()?.id)
-  const items = tracks()
   const [title, artist] = parts(track())
   document.querySelector('h1').textContent = title
   document.querySelector('h1').title = title
   $('artist').textContent = artist
-  $('count').textContent = items.length + ' temas'
-  $('position').textContent = items.length
-    ? String(index + 1).padStart(2, '0') + ' / ' + items.length
-    : 'Sin temas'
   $('sync').hidden = !current()?.listId
   $('edit').hidden = $('delete').hidden = favorites || !current()
   $('like').disabled = !track()
   $('video').disabled = !track() && !current()?.listId
   toggle('like', liked(track()))
   toggle('favorites', favorites)
-  const query = $('filter').value.trim().toLowerCase()
-  const rows = []
-  items.forEach((t, i) => {
-    if (!(t.title || t.id).toLowerCase().includes(query)) return
-    const row = document.createElement('div')
-    row.className = 'row'
-    row.setAttribute('aria-current', i === index)
-    row.innerHTML = `<button class="ts-btn ts-btn--ghost"><span class="number">${i === index ? icon('bars') : String(i + 1).padStart(2, '0')}</span><img class="thumb" src="assets/images/cover${i % 9}.webp" alt=""><span class="name"></span><span class="author"></span></button><button class="ts-btn ts-btn--ghost"></button>`
-    const [play, heart] = row.children
-    const [name, author] = parts(t)
-    play.querySelector('.name').textContent = name
-    play.querySelector('.author').textContent = author
-    play.title = t.title || t.id
-    play.onclick = () => start(i)
-    button(heart, 'heart', 'Favorito · ' + name)
-    heart.setAttribute('aria-pressed', liked(t))
-    heart.onclick = () => favorite(t)
-    rows.push(row)
-  })
-  $('rows').replaceChildren(...rows)
-  if (!rows.length) {
-    const p = document.createElement('p')
-    p.textContent = query
-      ? 'Sin coincidencias'
-      : favorites
-        ? 'Marcá un corazón para guardar temas.'
-        : current()?.listId
-          ? 'Pulsá reproducir para cargar la playlist.'
-          : 'Agregá videos o importá un JSON.'
-    $('rows').append(p)
-  }
+  playlist.render()
 }
 function select(i, showLikes = false) {
   stop()
@@ -125,6 +96,7 @@ function select(i, showLikes = false) {
   $('lists').replaceChildren(...lists.map((list, i) => new Option(list.name, i)))
   if (favorites) $('lists').add(new Option('Favoritos', 'likes'))
   $('lists').value = favorites ? 'likes' : i
+  $('lists').disabled = !lists.length
   $('rows').scrollTop = 0
   render()
   save()
@@ -155,11 +127,6 @@ $('info-toggle').onclick = () => {
 $('lists').onchange = (e) => select(+e.target.value)
 $('favorites').onclick = () => select(selected, !favorites)
 $('like').onclick = () => favorite(track())
-$('filter').oninput = render
-$('compact').onclick = () => {
-  const hidden = ($('queue').hidden = !$('queue').hidden)
-  button($('compact'), hidden ? 'plus' : 'minus', hidden ? 'Mostrar lista' : 'Ocultar lista')
-}
 $('skin').onchange = () => {
   appearance(styles, save)
   save()
@@ -196,6 +163,10 @@ form.onsubmit = (e) => {
     const list = parse(form.querySelector('textarea').value, $('name').value)
     if (form.dataset.mode === 'edit') {
       if (list.listId && list.listId === current().listId) list.tracks = tracks()
+      if (!list.listId) {
+        const durations = new Map(tracks().map((t) => [t.id, t.duration]))
+        for (const t of list.tracks) if (durations.get(t.id)) t.duration = durations.get(t.id)
+      }
       lists[selected] = list
       select(selected)
     } else if ($('append').checked) {
@@ -271,10 +242,6 @@ $('upload').onchange = async (e) => {
   }
 }
 
-function clock(seconds) {
-  const s = Math.floor(seconds || 0)
-  return [Math.floor(s / 60), s % 60].map((n) => String(n).padStart(2, '0')).join(':')
-}
 function fill(input) {
   input.style.setProperty('--fill', (input.value / input.max) * 100 + '%')
 }
@@ -288,6 +255,16 @@ function progress() {
   $('elapsed').textContent = clock(position)
   $('seek').setAttribute('aria-valuetext', clock(position))
   fill($('seek'))
+  const active = track()
+  const seconds = Math.floor(total)
+  if (
+    active && Number.isSafeInteger(seconds) && seconds > 0 && !active.duration &&
+    player.getVideoData().video_id === active.id
+  ) {
+    active.duration = seconds
+    save()
+  }
+  playlist.updateTime($('elapsed').textContent, total ? clock(total) : active?.duration ? clock(active.duration) : '--:--')
 }
 function volume() {
   const input = $('volume')
@@ -333,6 +310,7 @@ $('seek').oninput = (e) => {
 function status(label, on = false) {
   playing = on
   $('state').textContent = label
+  playlist.updateStatus(on, label)
   button($('play'), on ? 'pause' : 'play', on ? 'Pausar' : 'Reproducir')
   $('spectrum').classList.toggle('playing', on)
   clearInterval(timer)
@@ -381,22 +359,18 @@ function requestAPI() {
     document.head.append(script)
   })
 }
-function reveal() {
-  const row = $('rows').querySelector('[aria-current=true]')
-  if (row) {
-    const container = $('rows')
-    const top = row.getBoundingClientRect().top - container.getBoundingClientRect().top
-    if (top < 0 || top + row.offsetHeight > container.clientHeight) container.scrollTop += top
-  }
-}
 async function start(i, refresh = false) {
-  if (!current() || (!tracks().length && !current().listId)) return $('add').click()
+  if (!current() || (!tracks().length && !current().listId)) {
+    if (!$('drawer').open) $('openQueue').click()
+    return
+  }
   index = i
   render()
-  reveal()
+  playlist.reveal()
   if (ready && !refresh && track()) {
     showVideo(true)
     status('Cargando')
+    playlist.updateTime('00:00', track().duration ? clock(track().duration) : '--:--')
     player.loadVideoById(track().id)
     return
   }
@@ -478,8 +452,8 @@ async function start(i, refresh = false) {
     clearInterval(playlistTimer)
     received = true
     clearTimeout(timeout)
-    const titles = new Map(tracks().map((t) => [t.id, t.title]))
-    current().tracks = ids.map((id) => ({ id, title: titles.get(id) || '' }))
+    const previous = new Map(tracks().map((t) => [t.id, t]))
+    current().tracks = ids.map((id) => previous.get(id) || { id, title: '' })
     save()
     render()
     if (refresh) stop()
@@ -528,6 +502,7 @@ async function init() {
       $('skin').value = saved.skin
       $('volume').value = saved.volume
       styles = saved.styles || {}
+      playlist.setPinned(saved.pinned === true)
       // Extend only the original, untouched demo. Custom libraries opt in via JSON.
       if (!saved.examplesChecked && lists.length === 1 && lists[0].name === 'Rave Mix') {
         const demos = await examples().catch(() => [])

@@ -2,6 +2,13 @@
 
 Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o localhost. Para probar desde esta carpeta, ejecutá `python3 -m http.server 8000` y abrí http://localhost:8000/. No requiere compilación, archivos de la raíz, credenciales ni paquetes.
 
+## Playlists
+
+- La barra inferior muestra la lista activa y la posición del tema. **Playlists** abre el panel lateral. **Fijar en player** deja una versión compacta debajo del reproductor. Podés quitarla desde la barra o el panel. La preferencia se guarda en el navegador.
+- **Explorar** busca por nombre de playlist e incluye Favoritos. Abrir o cerrar el panel, buscar y fijar la cola mantienen la reproducción. Elegir otra playlist detiene la anterior.
+- La búsqueda por tema o artista y las acciones de gestión quedan en el panel. Pulsá el título del pie para quitar el filtro y volver al tema actual.
+- Las duraciones aparecen cuando el reproductor las informa o el JSON incluye `duration` en segundos enteros. Se conservan al exportar. `--:--` indica que todavía se desconoce el tiempo.
+
 ## Biblioteca
 
 - **Agregar** acepta un enlace de playlist pública o varios videos de YouTube, uno por línea. Si el enlace incluye `list`, se interpreta como playlist. Para agregar solo un video, pegá su ID o quitá ese parámetro.

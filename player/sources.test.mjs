@@ -34,3 +34,21 @@ test('el catálogo de ejemplos ofrece siete listas válidas con nombres distinto
   assert.equal(lists[0].name, 'Rave Mix')
   assert.ok(lists.every((list) => list.tracks.every((track) => track.title)))
 })
+
+test('duraciones opcionales, en segundos enteros positivos', () => {
+  const list = { name: 'Tiempos', tracks: [207, -1, null, '200', 1.3, 0, 4200].map(
+    (duration) => ({ id: 'abcdefghijk', duration }),
+  ) }
+  const [clean] = validate([list])
+  assert.deepEqual(clean.tracks.map(t => t.duration), [
+    207, undefined, undefined, undefined, undefined, undefined, 4200,
+  ])
+  assert.deepEqual(validate(JSON.parse(JSON.stringify([clean]))), [clean])
+})
+
+test('tiempos de la cola y sesiones de más de una hora', async () => {
+  const { clock } = await import('./assets/js/queue.js')
+  assert.equal(clock(0), '00:00')
+  assert.equal(clock(207.7), '03:27')
+  assert.equal(clock(3600), '01:00:00')
+})

@@ -1,6 +1,8 @@
-function video(id, title = '') {
+function video(id, title = '', duration) {
   if (!/^[\w-]{11}$/.test(id || '')) throw Error('ID de video inválido.')
-  return { id, title: String(title).slice(0, 300) }
+  const item = { id, title: String(title).slice(0, 300) }
+  if (Number.isSafeInteger(duration) && duration > 0) item.duration = duration
+  return item
 }
 function playlist(id) {
   if (!/^[\w-]{2,120}$/.test(id || '')) throw Error('ID de playlist inválido.')
@@ -12,7 +14,7 @@ export function validate(lists) {
     if (!name?.trim() || (!listId && !tracks.length)) throw Error('Faltan el nombre o los temas.')
     const list = {
       name: name.trim().slice(0, 100),
-      tracks: tracks.map((t) => video(t.id, t.title)),
+      tracks: tracks.map((t) => video(t.id, t.title, t.duration)),
     }
     if (listId) list.listId = playlist(listId)
     return list
