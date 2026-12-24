@@ -90,7 +90,38 @@ def run(browser, url, width, height):
     get('info-toggle').click()
     assert get('info-screen').is_visible()
     assert page.evaluate("()=>{const s=getComputedStyle(document.documentElement);return s.getPropertyValue('--wave-progress').trim()===s.getPropertyValue('--accent').trim()}")
-    assert get('skin').evaluate("el=>parseFloat(getComputedStyle(el).paddingRight)") >= 28
+    assert get('skin').evaluate("el=>parseFloat(getComputedStyle(el).paddingRight)") >= 10
+    assert get('skin').evaluate("el=>getComputedStyle(el).borderRadius") == '0px'
+    assert get('skin').evaluate("el=>getComputedStyle(el.closest('.choice')).overflow") == 'hidden'
+    get('skin').hover()
+    assert get('skin').evaluate("el=>getComputedStyle(el).borderRadius") == '0px'
+    page.mouse.move(1,1)
+    if page.evaluate("CSS.supports('appearance','base-select')"):
+        assert get('skin').evaluate("el=>getComputedStyle(el,'::picker-icon').display") != 'none'
+        assert get('skin').evaluate("el=>getComputedStyle(el.closest('.choice'),'::after').display") == 'none'
+        assert get('skin').evaluate("el=>getComputedStyle(el,'::picker-icon').transform") != 'none'
+    if width >= 1000:
+        handle=get('move-player')
+        rect=handle.bounding_box()
+        before=page.locator('main').bounding_box()
+        page.mouse.move(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
+        page.mouse.down()
+        page.mouse.move(rect['x']+rect['width']/2+60,rect['y']+rect['height']/2+40,steps=6)
+        page.mouse.up()
+        after=page.locator('main').bounding_box()
+        assert abs(after['x']-before['x']-60)<2 and abs(after['y']-before['y']-40)<2,(before,after)
+        handle.focus()
+        page.keyboard.press('Home')
+        assert abs(page.locator('main').bounding_box()['x']-before['x'])<1
+    else:
+        if width < 681: assert not get('move-player').is_visible()
+
+    def check_minimal():
+        result=page.locator('.controls').evaluate("e=>{const kids=[...e.children], rects=kids.map(x=>(x.matches('button')?x:x.querySelector('button')).getBoundingClientRect()), s=getComputedStyle;return {h:rects.map(x=>x.height),w:rects.map(x=>x.width),div:kids.slice(1).map(x=>s(x).borderInlineStartWidth),border:s(e).borderBlockStartWidth}}")
+        assert max(result['h'])-min(result['h']) < 2,(width,result)
+        assert max(result['w'])-min(result['w']) < 2,(width,result)
+        assert all(v=='1px' for v in result['div']) and result['border']=='0px',(width,result)
+        assert abs(get('skin').locator('..').bounding_box()['height']-get('settings').bounding_box()['height']) < 1
     def check_desktop_rail():
         main=page.locator('main').bounding_box()
         if main['width'] < 683 or page.locator('html').get_attribute('data-skin') == 'pulse':
@@ -119,14 +150,20 @@ def run(browser, url, width, height):
         get('quickList').click()
         page.wait_for_function("document.querySelector('#quickList').matches(':open')")
         picker = get('quickList').evaluate("e=>({h:parseFloat(getComputedStyle(e,'::picker(select)').maxBlockSize), option:parseFloat(getComputedStyle(e.querySelector('option')).minHeight)})")
-        assert picker['option'] >= 44, picker
+        assert picker['option'] >= 40, picker
         assert picker['h'] <= picker['option'] * 4 + 2, picker
+        assert get('quickList').evaluate("e=>{const o=e.selectedOptions[0]; const s=getComputedStyle(o);return s.backgroundColor!=='rgba(0, 0, 0, 0)' && Number(s.fontWeight)>=600}")
+        assert get('quickList').evaluate("e=>getComputedStyle(e.selectedOptions[0],'::checkmark').order")== '2'
         shot(page, width, 'picker')
         page.keyboard.press('Escape')
         page.wait_for_function("!document.querySelector('#quickList').matches(':open')")
 
+    page.emulate_media(reduced_motion='reduce')
     get('openQueue').click()
+    assert get('drawer').evaluate("e=>parseFloat(getComputedStyle(e).getPropertyValue('--drawer-duration'))") > 0
+    assert get('drawer').evaluate("e=>{const s=getComputedStyle(e);const duration=s.animationName!=='none'?s.animationDuration:s.transitionDuration;return parseFloat(duration)>0.05}"), 'drawer animation suppressed by Toolskin'
     page.wait_for_timeout(220)
+    page.emulate_media(reduced_motion='no-preference')
     drawer = get('drawer').bounding_box()
     assert 0 < drawer['x'] and drawer['width'] < width
     assert get('drawer').evaluate("el=>el.scrollWidth<=el.clientWidth")
@@ -217,6 +254,21 @@ def run(browser, url, width, height):
         assert not intersect,(width,target,frame,rect)
     if height>800:
         assert frame['y']>=page.locator('main').bounding_box()['y']+page.locator('main').bounding_box()['height']
+    if width>=1000 and height>800:
+        # Drag while video is off, then enable video. It must not cover the
+        # shifted player, change playback, or remount the frame.
+        get('video').click()
+        handle=get('move-player')
+        r=handle.bounding_box()
+        page.mouse.move(r['x']+10,r['y']+10)
+        page.mouse.down()
+        page.mouse.move(r['x']+110,r['y']+310,steps=6)
+        page.mouse.up()
+        get('video').click()
+        page.wait_for_function("()=>{const m=document.querySelector('main').getBoundingClientRect(),f=document.querySelector('#embed iframe').getBoundingClientRect();return m.bottom<=f.top || m.right<=f.left || m.left>=f.right}")
+        assert calls()==before_calls
+        handle.focus()
+        page.keyboard.press('Home')
     assert page.evaluate("originalFrame===document.querySelector('#embed iframe')")
     shot(page,width,'pulse-video')
     get('skin').select_option('arctic')
@@ -235,6 +287,7 @@ def run(browser, url, width, height):
         assert page.evaluate('document.documentElement.scrollWidth') == width
         assert page.locator('.controls').evaluate("e=>Array.from(e.children).every(c=>c.getBoundingClientRect().left>=e.getBoundingClientRect().left-1 && c.getBoundingClientRect().right<=e.getBoundingClientRect().right+1)")
         if preset == 'minimal':
+            check_minimal()
             assert get('play').evaluate("el=>getComputedStyle(el).borderRadius") == '0px'
             assert get('play').evaluate("el=>{const s=getComputedStyle(el);const p=document.createElement('i');p.style.color='var(--accent)';el.append(p);const color=getComputedStyle(p).color;p.remove();return s.color===color}")
             assert get('next').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)") == 1 or page.locator('.controls > :nth-child(2)').evaluate("el=>parseFloat(getComputedStyle(el).borderInlineStartWidth)") == 1
@@ -248,6 +301,14 @@ def run(browser, url, width, height):
         get('preset').select_option(preset)
         get('done').click()
         check_desktop_rail()
+        if preset == 'minimal': check_minimal()
+    get('skin').select_option('carbon')
+    get('settings').click()
+    get('preset').select_option('minimal')
+    get('done').click()
+    check_minimal()
+    shot(page,width,'carbon-minimal')
+    get('skin').select_option('arctic')
     get('settings').click()
     get('accent').fill('#ff6600')
     get('done').click()

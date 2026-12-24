@@ -1,22 +1,28 @@
 :root {
   --deck-field-base: 40;
-  --field-height: calc(var(--deck-field-base) * 1px);
-  --field-font: calc(var(--field-height) * var(--ts-btn-fs-ratio));
-  --field-pad-x: calc(var(--field-height) * var(--ts-btn-pad-x-ratio));
-  --field-icon-size: calc(var(--field-height) * 0.42);
-  --field-icon-gap: var(--ts-sp-2);
-  --select-arrow-size: calc(var(--field-height) * 0.18);
-  --select-arrow-gap: var(--ts-sp-3);
-  --select-pad-end: calc(var(--field-pad-x) + var(--select-arrow-size) + var(--select-arrow-gap));
+  --deck-field-fs-ratio: .31;
   --ts-btn-base: var(--deck-field-base);
-  --ts-btn-pad-x-ratio: 0.25;
+  --ts-btn-fs-ratio: var(--deck-field-fs-ratio);
+  --ts-btn-pad-x-ratio: .25;
   --ts-btn-pad-y-ratio: 0;
-  --ts-btn-fs-ratio: 0.31;
-  --ts-btn-letter: normal;
+  --ts-btn-radius-ratio: .15;
+  --ts-btn-letter-ratio: 0;
   --ts-btn-weight: 500;
+  --ts-input-base: var(--deck-field-base);
+  --ts-input-fs-ratio: var(--deck-field-fs-ratio);
+  --ts-input-pad-x-ratio: var(--ts-btn-pad-x-ratio);
+  --ts-input-radius: calc(var(--ts-input-h) * var(--ts-btn-radius-ratio));
+  --field-height: var(--ts-input-h);
+  --field-font: var(--ts-input-fs);
+  --field-pad-x: var(--ts-input-pad-x);
+  --field-icon-size: calc(var(--field-height) * .4);
+  --field-icon-gap: var(--ts-sp-2);
+  --select-arrow-size: calc(var(--field-height) * .15);
+  --select-arrow-border-w: calc(var(--field-height) * .04375);
+  --select-arrow-gap: var(--ts-sp-2);
+  --select-pad-end: calc(var(--field-pad-x) + var(--select-arrow-size) + var(--select-arrow-gap));
   --ts-this-bg: var(--panel);
-  --ts-btn-radius: var(--ts-radius-6);
-  --ts-range-thumb: 12px;
+  --ts-range-thumb: var(--ts-sp-3);
   --ts-range-accent: var(--accent);
 }
 .ts-btn {
@@ -57,17 +63,31 @@
 select.ts-ui-select_css {
   --ts-this-bg: var(--base);
   --ts-select-dropdown-bg: var(--panel);
-  --ts-select-option-height: calc(var(--field-height) + var(--ts-sp-1));
+  --ts-select-option-height: var(--ts-input-h);
+  --ts-select-option-fs: calc(var(--ts-input-fs) * .9);
   --ts-select-dropdown-max-height: calc(var(--ts-select-option-height) * var(--ts-playlist-rows, 4) + 2px);
-  --ts-input-border: var(--edge);
+  --ts-input-border: var(--ts-this-bg-border-0);
   --ts-input-color: var(--ink);
-  background: var(--ts-this-bg);
+  --ts-input-bg: var(--ts-this-bg);
+  background: var(--ts-input-bg);
   color: var(--ts-input-color);
   border: 0;
   font: inherit;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* The field wrapper owns the outline and corner clipping; the select's
+   interactive surface remains square, including hover and focus. */
+.choice:has(> .ts-ui-select_css) {
+  overflow: hidden;
+}
+.choice > .ts-ui-select_css {
+  border-radius: 0;
+}
+.choice > .ts-ui-select_css:is(:hover, :focus-visible, :open) {
+  --ts-input-bg: var(--ts-this-bg-dark-1);
+  background: var(--ts-input-bg);
 }
 .choice i {
   z-index: 1;
@@ -80,9 +100,32 @@ select.ts-ui-select_css {
   select.ts-ui-select_css {
     display: flex;
     align-items: center;
+    gap: var(--select-arrow-gap);
+    padding-inline-end: var(--field-pad-x);
+  }
+  .choice::after,
+  #queue .choice--playlist::after {
+    display: none;
   }
   .ts-ui-select_css::picker-icon {
-    display: none;
+    content: '';
+    flex: none;
+    inline-size: var(--select-arrow-size);
+    block-size: var(--select-arrow-size);
+    margin-inline-start: auto;
+    border: solid var(--muted);
+    border-width: 0 var(--select-arrow-border-w) var(--select-arrow-border-w) 0;
+    transform: rotate(-45deg);
+    transition: transform var(--ts-dur-fast) var(--ts-ease-out);
+    pointer-events: none;
+  }
+  .ts-ui-select_css:open::picker-icon {
+    transform: rotate(45deg);
+    border-color: var(--accent);
+  }
+  .choice:has(select:open) {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
   }
   .ts-ui-select_css::picker(select) {
     margin-block: var(--ts-sp-1);
@@ -115,31 +158,52 @@ select.ts-ui-select_css {
     align-items: center;
     min-height: var(--ts-select-option-height);
     padding: var(--ts-sp-2) var(--ts-sp-3);
-    background: transparent;
+    --ts-input-bg: transparent;
+    --ts-input-ink: var(--ink);
+    background: var(--ts-input-bg);
+    color: var(--ts-input-ink);
     cursor: pointer;
     font: inherit;
+    font-size: var(--ts-select-option-fs);
+    font-weight: var(--ts-fw-normal, 400);
     white-space: normal;
     overflow-wrap: anywhere;
+    gap: var(--ts-sp-2);
+  }
+  .ts-ui-select_css option::checkmark {
+    order: 2;
+    margin-inline-start: auto;
+    flex: none;
   }
   .ts-ui-select_css option + option {
     border-top: 1px solid var(--ts-input-border);
   }
   .ts-ui-select_css option:is(:hover, :focus-visible) {
-    background: var(--ts-bg-2);
+    --ts-input-bg: var(--ts-this-bg-dark-2);
+    --ts-input-ink: var(--accent);
   }
   .ts-ui-select_css option:checked {
-    color: var(--accent);
-    font-weight: var(--ts-fw-semibold);
+    --ts-input-bg: var(--accent);
+    --ts-input-ink: var(--ts-on-accent);
+    font-weight: var(--ts-fw-bold, 700);
+  }
+  @supports (color: contrast-color(red)) {
+    .ts-ui-select_css option:checked {
+      --ts-input-ink: contrast-color(var(--accent));
+    }
   }
 }
 
 
 /* Keep utility controls on the same scale across the player and its dialogs. */
 :where(header, nav, .status, .filter-line, .list-heading, #browser, #queue footer, form, #library, #appearance) .ts-btn {
-  height: var(--field-height);
-  min-width: var(--field-height);
-  border-radius: var(--ts-radius-6);
-  font-size: var(--field-font);
+  --ts-btn-scale: 1;
+  --ts-btn-h-ratio: 1;
+  --ts-btn-fs-ratio: var(--deck-field-fs-ratio);
+  height: var(--ts-btn-h);
+  min-width: var(--ts-btn-h);
+  border-radius: var(--ts-btn-radius);
+  font-size: var(--ts-btn-fs);
   gap: var(--ts-sp-2);
 }
 :where(header, nav, .choice, .search, .status, #queue footer, .filter-line, .list-heading) i svg,
@@ -166,4 +230,24 @@ select.ts-ui-select_css {
 .choice select:focus-visible {outline: none;}
 @media (pointer:coarse) {
   :root { --deck-field-base: 44; }
+}
+
+
+/* Waveline's explicit motion preference is scoped to its interactive UI.
+   Toolskin's reduced-motion rule is !important, so these two narrow
+   declarations intentionally restore the existing transitions, not animations
+   across every descendant. */
+@media (prefers-reduced-motion: reduce) {
+  :is(main, dialog) {
+    --ts-dur-fast: 140ms;
+    --ts-dur-base: 220ms;
+  }
+}
+@layer toolskin {
+  @media (prefers-reduced-motion: reduce) {
+    :is(main, dialog) :is(.ts-btn, .ts-ui-select_css),
+    :is(main, dialog) .ts-ui-select_css::picker-icon {
+      transition-duration: var(--ts-dur-fast) !important;
+    }
+  }
 }

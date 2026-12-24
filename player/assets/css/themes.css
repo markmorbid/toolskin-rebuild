@@ -45,6 +45,17 @@
 }
 
 :root { --wave-progress: var(--accent); }
+/* Local instance of Toolskin's on-accent token: relative linear luminance
+   chooses the readable black/white foreground for arbitrary user accents. */
+@supports (color: color(from red srgb-linear clamp(0, sign(.17913 - r), 1) 0 0)) {
+  :root {
+    --ts-on-accent: color(from var(--ts-accent) srgb-linear
+      clamp(0, sign(.17913 - (r * .2126 + g * .7152 + b * .0722)), 1)
+      clamp(0, sign(.17913 - (r * .2126 + g * .7152 + b * .0722)), 1)
+      clamp(0, sign(.17913 - (r * .2126 + g * .7152 + b * .0722)), 1));
+  }
+}
+
 
 /* Transport presets are independent of the color theme. */
 :root[data-controls='studio'] .controls {
@@ -91,50 +102,73 @@
 }
 :root[data-controls='compact'] .controls svg { width: 17px; height: 17px; }
 
-/* Minimal: single unfilled strip, a shared rhythm and state-only accent. */
+/* Minimal transport: one token-driven rail shared by all themes. */
 :root[data-controls='minimal'] .controls {
+  --ts-this-bg: var(--panel);
+  --transport-divider: var(--ts-this-bg-border-0);
+  /* Cartesian mixing avoids a violet hue excursion when the near-neutral
+     Carbon surface interpolates toward a warm user accent. */
+  --ts-this-bg-focus: color-mix(in oklab, var(--ts-this-bg), var(--ts-accent) var(--ts-mix-perc-focus));
+  --transport-hover: var(--ts-this-bg-focus);
+  display: flex;
+  align-items: stretch;
   gap: 0;
-  border-block: 1px solid var(--edge);
+  min-block-size: var(--field-height);
   background: transparent;
 }
 :root[data-controls='minimal'] .controls > * {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
 }
-:root[data-controls='minimal'] .controls .ts-btn {
+:root[data-controls='minimal'] .controls :is(.ts-btn, #play) {
+  --ts-btn-base: var(--deck-field-base);
+  --ts-btn-radius-ratio: 0;
+  --ts-btn-surface: transparent;
+  --ts-btn-ink: var(--ink);
+  --ts-btn-border: transparent;
   width: 100%;
   min-width: 0;
-  height: var(--field-height);
+  min-block-size: var(--ts-btn-h);
+  height: auto;
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
+  border-radius: var(--ts-btn-radius);
+  background: var(--ts-btn-surface);
+  color: var(--ts-btn-ink);
   box-shadow: none;
+  filter: none;
 }
-:root[data-controls='minimal'] .controls #play {
-  width: 100%;
-  height: var(--field-height);
-  color: var(--ink);
-  background: transparent;
-  border-radius: 0;
+:root[data-controls='minimal'] .controls > * + :is(.ts-btn, #play, .volume) {
+  border-inline-start: 1px solid var(--transport-divider);
+}
+:root[data-controls='minimal'] .controls .volume {
+  display: grid;
+  align-items: stretch;
+}
+:root[data-controls='minimal'] .controls :is(.ts-btn, #play):is(:hover, :focus-visible, :active, [aria-pressed=true], .playing, [aria-expanded=true]) {
+  --ts-btn-surface: var(--transport-hover);
+  --ts-btn-ink: var(--accent);
+  background: var(--ts-btn-surface);
+  color: var(--ts-btn-ink);
   box-shadow: none;
-}
-:root[data-controls='minimal'] .controls > .ts-btn + .ts-btn,
-:root[data-controls='minimal'] .controls > .volume {
-  border-inline-start: 1px solid var(--edge);
-}
-:root[data-controls='minimal'] .controls .ts-btn:is(:hover, :focus-visible, [aria-pressed=true], .playing, [aria-expanded=true]) {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--base), var(--accent) 8%);
-}
-:root[data-controls='minimal'] .controls #play:is(:hover, :focus-visible, .playing) {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--base), var(--accent) 8%);
+  filter: none;
 }
 :root[data-controls='minimal'] .controls #play svg {
-  width: 21px;
-  height: 21px;
+  width: calc(var(--field-height) * .525);
+  height: calc(var(--field-height) * .525);
+}
+:root[data-skin='pulse'][data-controls='minimal'] .info {
+  gap: 0;
+}
+@container (max-width: 680px) {
+  :root[data-controls='minimal'] .info { gap: 0; }
+  :root[data-controls='minimal'] .console { padding-block-end: 0; }
+}
+@container (min-width: 681px) {
+  :root:not([data-skin='pulse'])[data-controls='minimal'] main .transport-dock {
+    align-items: stretch;
+    padding: 0;
+  }
 }
 
 /* Pulse is cover-first, with an optional video surface outside the console flow. */

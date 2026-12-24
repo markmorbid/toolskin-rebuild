@@ -3,11 +3,13 @@ import { parse, validate } from './sources.js'
 import { queue, clock } from './queue.js'
 import { icon, button } from './icons.js'
 import { appearance } from './appearance.js'
+import { movableDeck } from './window-position.js'
 const $ = (id) => document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach((el) => {
   if (el.title) button(el, el.dataset.icon, el.title)
   else el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon))
 })
+movableDeck(document.querySelector('main'), $('move-player'))
 // Decorative seek mask. The iframe exposes playback time, not audio samples.
 function waveform(id) {
   const spectrum = $('spectrum')
