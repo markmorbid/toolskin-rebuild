@@ -389,20 +389,29 @@ function showVideo(visible) {
 }
 $('video').onclick = () => {
   videoExpanded = !videoExpanded
-  showVideo(!$('embed').hidden)
+  // Cover-only is available while paused/stopped, never during active loading/playback.
+  const active = playing || ['Cargando', 'Conectando'].includes($('state').textContent)
+  showVideo(!!player && (active || videoExpanded))
   save()
 }
-function stop() {
+function stop(label = 'Listo', explicit = false) {
   clearInterval(playlistTimer)
   version++
   clearTimeout(timeout)
-  ready = false
-  player?.destroy()
+  const previous = player
+  const wasReady = ready
   player = null
+  ready = false
+  // stopVideo may emit ENDED. Invalidate callbacks before issuing it so Stop
+  // cannot advance the playlist. Destroy guarantees the next Play starts fresh.
+  if (explicit && wasReady) {
+    try { previous?.stopVideo() } catch {}
+  }
+  try { previous?.destroy() } catch {}
   $('embed').replaceChildren()
   showVideo(false)
   $('note').textContent = ''
-  status('Listo')
+  status(label)
   progress()
 }
 function fail(message) {
@@ -429,6 +438,7 @@ async function start(i, refresh = false) {
   render()
   playlist.reveal()
   if (ready && !refresh && track()) {
+    showVideo(true)
     status('Cargando')
     playlist.updateTime('00:00', track().duration ? clock(track().duration) : '--:--')
     player.loadVideoById(track().id)
@@ -451,13 +461,16 @@ async function start(i, refresh = false) {
       height: '100%',
       videoId: loadList ? undefined : track().id,
       playerVars: {
-        origin: location.origin,
+        ...(/^https?:$/.test(location.protocol) ? { origin: location.origin } : {}),
         playsinline: 1,
         autoplay: 0,
         controls: 0,
         fs: 0,
         disablekb: 1,
         iv_load_policy: 3,
+        loop: 0,
+        start: 0,
+        // rel=0 limits recommendations to the same channel; it cannot disable them.
         rel: 0,
         ...(loadList ? { listType: 'playlist', list: current().listId } : {}),
       },
@@ -486,9 +499,16 @@ async function start(i, refresh = false) {
           if (attempt !== version || !ready) return
           if (loadList && data === 5) return readList()
           if (data === 0) return step(repeat ? 0 : 1)
-          if (data === 3) status('Cargando')
-          if (data === 2) status('En pausa')
+          if (data === 3) {
+            showVideo(true)
+            status('Cargando')
+          }
+          if (data === 2) {
+            status('En pausa')
+            showVideo(videoExpanded)
+          }
           if (data === 1) {
+            showVideo(true)
             clearTimeout(timeout)
             status('Reproduciendo', true)
             const meta = player.getVideoData()
@@ -531,11 +551,14 @@ $('play').onclick = () => {
   if (!ready) return start(index)
   if (!track()) return
   if (playing) player.pauseVideo()
-  else player.playVideo()
+  else {
+    showVideo(true)
+    player.playVideo()
+  }
 }
 $('next').onclick = () => step(1)
 $('prev').onclick = () => step(-1)
-$('stop').onclick = stop
+$('stop').onclick = () => stop('Detenido', true)
 $('sync').onclick = () => start(0, true)
 $('shuffle').onclick = () => toggle('shuffle', (shuffle = !shuffle))
 $('repeat').onclick = () => toggle('repeat', (repeat = !repeat))

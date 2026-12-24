@@ -30,7 +30,7 @@ MOCK = """
 window.calls=[];
 window.YT={Player:class {
   constructor(m,o){
-    this.o=o;this.id=o.videoId;this.time=45;this.state=-1;
+    this.o=o;this.id=o.videoId;this.time=0;this.state=-1;window.playerVars=o.playerVars;
     this.el=document.createElement('iframe');
     this.el.title='Simulador de playback sin audio';
     this.el.srcdoc='<body style="background:#222;color:white;display:grid;place-items:center;font-family:Arial">Simulación sin audio</body>';
@@ -38,6 +38,7 @@ window.YT={Player:class {
   }
   playVideo(){calls.push('play');this.state=1;this.o.events.onStateChange({data:1})}
   pauseVideo(){calls.push('pause');this.state=2;this.o.events.onStateChange({data:2})}
+  stopVideo(){calls.push('stop');this.time=0;this.state=0;this.o.events.onStateChange({data:0})}
   destroy(){calls.push('destroy');this.el.remove()}
   loadVideoById(id){calls.push('load');this.id=id;this.time=0;this.state=1;this.o.events.onStateChange({data:1})}
   getDuration(){return 240} getCurrentTime(){return this.time}
@@ -116,6 +117,9 @@ def run(browser, url, width, height):
     get('play').click()
     page.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
     assert compact() and not pressed()
+    assert page.evaluate("playerVars.controls===0 && playerVars.rel===0 && playerVars.fs===0 && playerVars.start===0")
+    get('seek').evaluate("e=>{e.value=45;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+    assert get('elapsed').inner_text()=='00:45'
     before = calls()
     get('video').click()
     assert calls() == before and state() == 'reproduciendo'
@@ -123,6 +127,7 @@ def run(browser, url, width, height):
     assert get('video').evaluate("el=>getComputedStyle(el,'::before').boxShadow") != 'none'
     get('play').click()
     assert state() == 'en pausa' and pressed()
+    assert get('elapsed').inner_text()=='00:45'
     get('play').click()
     assert state() == 'reproduciendo' and pressed() and not compact()
     get('video').click()
@@ -131,8 +136,18 @@ def run(browser, url, width, height):
     assert box['width'] >= 200 and box['height'] >= 200, box
     shot(page, width, 'compact')
     get('play').click()
+    assert state()=='en pausa' and not pressed()
+    assert not get('embed').is_visible()
+    assert get('embed').locator('iframe').evaluate("e=>getComputedStyle(e).display")=='none'
+    assert get('elapsed').inner_text()=='00:45'
+    shot(page, width, 'paused-cover')
+    prior=calls()
+    get('video').click()
+    assert get('embed').is_visible() and calls()==prior and state()=='en pausa'
+    get('video').click()
+    assert not get('embed').is_visible() and calls()==prior
     get('play').click()
-    assert compact()
+    assert compact() and get('elapsed').inner_text()=='00:45'
     get('next').click()
     assert compact() and state() == 'reproduciendo'
     get('openQueue').click()
@@ -144,7 +159,7 @@ def run(browser, url, width, height):
     assert get('video').is_visible() and compact()
     before = get('screen').bounding_box()
     get('play').click()
-    assert get('embed').is_visible() and compact()
+    assert not get('embed').is_visible() and not pressed()
     assert get('screen').bounding_box() == before
     get('play').click()
     assert get('embed').is_visible() and compact()
@@ -175,10 +190,25 @@ def run(browser, url, width, height):
     get('accent').fill('#ff6600')
     get('done').click()
     assert page.locator('#spectrum').evaluate("el=>getComputedStyle(el).backgroundImage.includes('255, 102, 0')")
+    get('seek').evaluate("e=>{e.value=64;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+    assert get('elapsed').inner_text()=='01:04'
+    position=get('position').inner_text()
+    title=page.locator('h1').inner_text()
+    before=calls()
     get('stop').click()
-    assert not get('embed').is_visible()
+    assert calls()==before+['stop','destroy'],calls()
+    assert state()=='detenido'
+    assert get('elapsed').inner_text()=='00:00' and get('seek').input_value()=='0'
+    assert get('position').inner_text()==position and page.locator('h1').inner_text()==title
+    assert not get('embed').is_visible() and get('embed').locator('iframe').count()==0
+    shot(page, width, 'stopped')
+    get('play').click()
+    page.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
+    assert get('elapsed').inner_text()=='00:00'
+    assert get('position').inner_text()==position and page.locator('h1').inner_text()==title
+    get('stop').click()
     get('video').click()
-    assert state() == 'listo'
+    assert state() == 'detenido'
     page.reload()
     page.wait_for_function("document.querySelector('#quickList').options.length >= 7")
     assert pressed() and state() == 'listo'

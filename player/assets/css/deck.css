@@ -4,6 +4,11 @@
 [hidden] {
   display: none !important;
 }
+/* In an actual cover-only state, hide both the mount and the embedded frame. */
+#embed[hidden],
+#embed[hidden] iframe {
+  display: none !important;
+}
 body {
   margin: 0;
   min-height: 100svh;
