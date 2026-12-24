@@ -127,7 +127,11 @@ def run(browser, url, width, height):
     get('video').click()
     assert calls() == before and state() == 'reproduciendo'
     assert pressed() and not compact()
-    assert get('embed').is_visible() and not get('art').is_visible()
+    assert get('embed').is_visible() and get('art').is_visible()
+    frame=get('embed').locator('iframe').bounding_box()
+    stage=get('screen').bounding_box()
+    assert all(abs(frame[key]-stage[key])<1 for key in ('x','y','width','height')), (frame,stage)
+    shot(page,width,'video-on')
     assert page.evaluate("originalFrame===document.querySelector('#embed iframe')")
     assert get('video').evaluate("el=>getComputedStyle(el,'::before').boxShadow") != 'none'
     get('play').click()

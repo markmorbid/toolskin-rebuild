@@ -215,7 +215,16 @@ iframe {
 #art {
   object-fit: cover;
 }
-/* Presentation only: keep the mounted frame and its transport untouched. */
+/* Video on fills the existing display; no inset margins or cropping of controls. */
+#screen:not(.video-compact) #embed:not([hidden]) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--base);
+}
+/* Presentation only; keep the mounted frame untouched. */
 #screen.video-compact #embed,
 #screen.video-compact #embed iframe {
   display: none !important;

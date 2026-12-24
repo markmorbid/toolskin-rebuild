@@ -379,7 +379,7 @@ function status(label, on = false) {
 function showVideo(visible) {
   const expanded = videoExpanded
   $('embed').hidden = !visible
-  art.hidden = visible && expanded
+  art.hidden = false
   $('screen').classList.toggle('video-compact', visible && !expanded)
   toggle('video', videoExpanded)
   const label = videoExpanded ? 'Ocultar video' : 'Mostrar video'
