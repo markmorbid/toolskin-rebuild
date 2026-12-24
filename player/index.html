@@ -18,7 +18,7 @@
           <path fill="currentColor" d="M0 6h6l4 14L15 2h6l5 18 4-14h6l-7 21h-6L18 11l-5 16H7z" />
         </svg>
         <strong>Waveline</strong><small>TOOLSKIN</small>
-        <button class="ts-chip" id="video" aria-controls="screen" aria-pressed="false">
+        <button class="ts-btn ts-btn--outline" id="video" aria-controls="screen" aria-pressed="false">
           <i data-icon="yt"></i> Video
         </button>
         <label class="choice"
@@ -39,7 +39,7 @@
       <section class="console" aria-label="Reproductor">
         <div class="media">
           <div id="screen">
-            <img id="art" alt="" />
+            <img id="art" src="assets/images/sunset.webp" alt="" />
             <div id="embed" hidden></div>
           </div>
         </div>
@@ -48,8 +48,8 @@
             <div class="status">
               <span id="state" role="status">Listo</span>
               <button class="ts-btn ts-btn--ghost" id="info-toggle" aria-controls="info-screen"
-                aria-expanded="true" title="Ocultar detalles del tema">
-                <span>Detalles</span><i data-icon="up"></i>
+                aria-expanded="true" aria-label="Ocultar detalles del tema" title="Ocultar detalles del tema">
+                <i data-icon="up"></i>
               </button>
             </div>
             <div id="info-screen">
@@ -141,10 +141,11 @@
       <div id="note" role="status"></div>
       <section id="queue" aria-label="Lista de reproducción">
         <footer>
-          <label class="choice">
+          <label class="choice choice--playlist">
+            <i data-icon="list" aria-hidden="true"></i>
             <select class="ts-select ts-ui-select_css" id="quickList" aria-label="Playlist activa"></select>
+            <span id="position"></span>
           </label>
-          <span id="position"></span>
           <button id="openQueue" class="ts-btn ts-btn--sm ts-btn--outline" aria-label="Playlists"
             aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">
             <i data-icon="list"></i><span>Playlists</span>
@@ -294,6 +295,7 @@
           <option value="classic">Clásicos</option>
           <option value="studio">Estudio</option>
           <option value="compact">Compactos</option>
+          <option value="minimal">Minimalista</option>
         </select></span>
       </label>
       <label

@@ -4,6 +4,11 @@
 [hidden] {
   display: none !important;
 }
+/* In an actual cover-only state, hide both the mount and the embedded frame. */
+#embed[hidden],
+#embed[hidden] iframe {
+  display: none !important;
+}
 body {
   margin: 0;
   min-height: 100svh;
@@ -119,7 +124,6 @@ svg {
   height: 28px;
 }
 main > header #video,
-:root[data-skin='pulse'] main > header label,
 #done,
 #exit,
 #close,
@@ -143,24 +147,24 @@ main > header #video,
 }
 .choice i {
   position: absolute;
-  left: 10px;
+  inset-inline-start: var(--field-pad-x);
   pointer-events: none;
 }
 .choice:after {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: var(--select-arrow-size);
+  height: var(--select-arrow-size);
   border: solid var(--muted);
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
   position: absolute;
-  right: 13px;
-  top: calc(50% - 5px);
+  inset-inline-end: var(--field-pad-x);
+  top: calc(50% - var(--select-arrow-size) / 2 - 1px);
   pointer-events: none;
 }
 select {
   appearance: none;
-  padding: 0 31px 0 36px;
+  padding: 0 var(--select-pad-end) 0 var(--field-pad-x);
   height: 100%;
   border-radius: inherit;
   color: var(--ink);
@@ -168,6 +172,9 @@ select {
   max-width: none;
   min-width: 0;
   width: 100%;
+}
+.choice:has(> i) select {
+  padding-inline-start: calc(var(--field-pad-x) + var(--field-icon-size) + var(--field-icon-gap));
 }
 option {
   background: var(--panel);
@@ -208,6 +215,17 @@ iframe {
 #art {
   object-fit: cover;
 }
+/* YouTube minimum viewport is 200 × 200 CSS pixels; never cover the iframe. */
+#screen.video-compact #embed {
+  --deck-video-min: 200px;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(100%, max(var(--deck-video-min), 65%));
+  height: var(--deck-video-min);
+  border-radius: var(--round);
+  overflow: hidden;
+  background: var(--base);
+}
 .info {
   display: flex;
   flex-direction: column;
@@ -237,48 +255,42 @@ iframe {
   letter-spacing: 1.3px;
   font-size: 11px;
 }
-#state:before {
+/* Reuse the existing status indicator for the video toggle. */
+:is(#state, #video)::before {
   content: '';
   display: inline-block;
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: currentColor;
-  margin-right: 8px;
+}
+#state::before {
+  margin-inline-end: var(--ts-sp-2);
+}
+:is(#state, #video[aria-pressed=true])::before {
   box-shadow: 0 0 9px currentColor;
 }
 #video {
-  --ts-chip-radius: var(--ts-radius-full);
-  --ts-chip-gap: var(--ts-sp-2);
-  --ts-chip-pad-y: var(--ts-sp-1);
-  --ts-chip-fs: 12px;
-  --ts-chip-tracking: normal;
-  min-height: 34px;
+  flex: none;
+  padding-inline: var(--field-pad-x);
   color: var(--muted);
   background: var(--base);
-  border: 1px solid var(--edge);
-  text-transform: none;
+  border-color: var(--edge);
 }
-#video::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-#video[aria-pressed=true] {
-  --ts-this-bg: var(--accent);
+#video:is(:hover, [aria-pressed=true]) {
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--base));
-  border-color: color-mix(in srgb, var(--accent) 48%, var(--base));
-}
-#video[aria-pressed=true]::before {
-  box-shadow: 0 0 8px currentColor;
+  background: color-mix(in srgb, var(--base), var(--accent) 10%);
+  border-color: color-mix(in srgb, var(--base), var(--accent) 48%);
 }
 #info-toggle[aria-expanded=false] i {
   transform: rotate(180deg);
 }
 #info-toggle {
+  --details-size: calc(var(--field-height) * .7);
+  height: var(--details-size);
+  min-width: var(--details-size);
+  width: var(--details-size);
   padding: 0;
 }
 .track {
@@ -661,9 +673,8 @@ dialog {
   header {
     gap: 3px;
   }
-  header select {
-    padding-left: 6px;
-    padding-right: 22px;
+  header .choice:has(> i) select {
+    padding-inline-start: var(--field-pad-x);
   }
   header .choice i {
     display: none;
@@ -682,10 +693,38 @@ dialog {
 }
 #queue .choice {
   flex: 1;
-  max-width: 22rem;
+  max-width: 24rem;
+}
+#queue .choice--playlist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+}
+#queue .choice--playlist select {
+  grid-column: 1 / 3;
+  grid-row: 1;
+}
+#queue .choice--playlist::after {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  margin-inline: var(--field-pad-x);
+  z-index: 1;
+}
+#queue #position {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  border-inline-start: 1px solid var(--edge);
+  margin: 0;
+  padding-inline: var(--field-pad-x);
+  font-size: calc(var(--field-font) * .85);
 }
 #openQueue {
   flex: none;
+  margin-inline-start: auto;
   padding-inline: var(--ts-sp-3);
   font-weight: var(--ts-fw-semibold);
   border-color: var(--edge);
@@ -699,13 +738,12 @@ dialog {
   #openQueue span {display: none}
   #openQueue {width: var(--field-height); padding: 0;}
   #queue footer {gap: var(--ts-sp-1)}
-  #position {font-size: 11px}
 }
 @container (max-width: 475px) {
   main > header {gap: var(--ts-sp-1)}
   header .choice i, #video i {display: none}
-  header select {padding-inline: 9px 24px}
-  #video {--ts-chip-pad-x: var(--ts-sp-2)}
+  header .choice:has(> i) select {padding-inline-start: var(--field-pad-x)}
+  #video {padding-inline: calc(var(--field-pad-x) * .8); gap: var(--ts-sp-1)}
 }
 @container (max-width: 340px) {
   main > header .brand {display: none}
@@ -742,16 +780,17 @@ dialog {
 #drawer {
   --ts-this-bg: var(--panel);
   --pad: clamp(0.75rem, 4vw, 1.25rem);
-  --ts-btn-base: 34;
+  --ts-btn-base: var(--deck-field-base);
   background: var(--ts-this-bg);
   margin: 0 0 0 auto;
   inset: 0;
-  width: min(100%, 30rem);
+  width: min(30rem, calc(100% - clamp(2rem, 12vw, 4rem)));
   height: 100dvh;
   max-width: none;
   max-height: none;
   border-radius: 0;
   border-width: 0 0 0 1px;
+  box-shadow: calc(-1 * var(--ts-sp-3)) 0 var(--ts-sp-6) color-mix(in srgb, var(--ts-bg-body) 65%, transparent);
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   overscroll-behavior: contain;
 }
@@ -777,6 +816,12 @@ body:has(#drawer[open]) {
 }
 #dock {
   margin-left: auto;
+  min-width: 0;
+}
+#dock span {
+  white-space: normal;
+  line-height: 1.15;
+  text-align: start;
 }
 #dismiss {
   margin-left: 0;
@@ -838,7 +883,6 @@ body:has(#drawer[open]) {
   flex: 1;
   min-width: 0;
 }
-#quickList { padding-left: var(--ts-sp-3); }
 #quickList,
 #lists {
   width: 100%;

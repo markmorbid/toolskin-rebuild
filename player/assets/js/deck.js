@@ -36,6 +36,7 @@ let player,
   timeout,
   playing = false,
   ready = false,
+  videoExpanded = false,
   version = 0
 const current = () => (favorites ? { name: 'Favoritos', tracks: likes } : lists[selected])
 const tracks = () => current()?.tracks ?? []
@@ -56,6 +57,7 @@ function save() {
         likes,
         selected,
         pinned: playlist.pinned,
+        videoExpanded,
         styles,
         skin: $('skin').value,
         volume: $('volume').value,
@@ -171,7 +173,9 @@ function favorite(t) {
 $('info-toggle').onclick = () => {
   const closed = ($('info-screen').hidden = !$('info-screen').hidden)
   $('info-toggle').setAttribute('aria-expanded', !closed)
-  $('info-toggle').title = (closed ? 'Mostrar' : 'Ocultar') + ' detalles del tema'
+  const label = (closed ? 'Mostrar' : 'Ocultar') + ' detalles del tema'
+  $('info-toggle').title = label
+  $('info-toggle').setAttribute('aria-label', label)
 }
 function switchList({ target }) {
   if (target.value === 'likes') select(selected, true)
@@ -371,29 +375,43 @@ function status(label, on = false) {
   clearInterval(timer)
   if (on) timer = setInterval(progress, 500)
 }
+// Presentation is independent of transport. Keep the official iframe visible
+// when playing, and never call playback methods merely to resize it.
 function showVideo(visible) {
+  const expanded = videoExpanded
   $('embed').hidden = !visible
-  art.hidden = visible
-  toggle('video', visible)
-  $('video').title = visible ? 'Pausar y volver a la portada' : 'Reproducir video'
-  $('video').setAttribute('aria-label', 'Video')
+  art.hidden = visible && expanded
+  $('screen').classList.toggle('video-compact', visible && !expanded)
+  toggle('video', videoExpanded)
+  const label = videoExpanded ? 'Reducir video' : 'Ampliar video'
+  $('video').title = label
+  $('video').setAttribute('aria-label', label)
 }
 $('video').onclick = () => {
-  if ($('embed').hidden) $('play').click()
-  else if (ready && playing) player.pauseVideo()
-  else stop()
+  videoExpanded = !videoExpanded
+  // Cover-only is available while paused/stopped, never during active loading/playback.
+  const active = playing || ['Cargando', 'Conectando'].includes($('state').textContent)
+  showVideo(!!player && (active || videoExpanded))
+  save()
 }
-function stop() {
+function stop(label = 'Listo', explicit = false) {
   clearInterval(playlistTimer)
   version++
   clearTimeout(timeout)
-  ready = false
-  player?.destroy()
+  const previous = player
+  const wasReady = ready
   player = null
+  ready = false
+  // stopVideo may emit ENDED. Invalidate callbacks before issuing it so Stop
+  // cannot advance the playlist. Destroy guarantees the next Play starts fresh.
+  if (explicit && wasReady) {
+    try { previous?.stopVideo() } catch {}
+  }
+  try { previous?.destroy() } catch {}
   $('embed').replaceChildren()
   showVideo(false)
   $('note').textContent = ''
-  status('Listo')
+  status(label)
   progress()
 }
 function fail(message) {
@@ -443,13 +461,16 @@ async function start(i, refresh = false) {
       height: '100%',
       videoId: loadList ? undefined : track().id,
       playerVars: {
-        origin: location.origin,
+        ...(/^https?:$/.test(location.protocol) ? { origin: location.origin } : {}),
         playsinline: 1,
         autoplay: 0,
         controls: 0,
         fs: 0,
         disablekb: 1,
         iv_load_policy: 3,
+        loop: 0,
+        start: 0,
+        // rel=0 limits recommendations to the same channel; it cannot disable them.
         rel: 0,
         ...(loadList ? { listType: 'playlist', list: current().listId } : {}),
       },
@@ -477,17 +498,17 @@ async function start(i, refresh = false) {
         onStateChange({ data }) {
           if (attempt !== version || !ready) return
           if (loadList && data === 5) return readList()
-          if ($('embed').hidden && data !== 2) {
-            if (data === 1) player.pauseVideo()
-            return
-          }
           if (data === 0) return step(repeat ? 0 : 1)
-          if (data === 3) status('Cargando')
+          if (data === 3) {
+            showVideo(true)
+            status('Cargando')
+          }
           if (data === 2) {
             status('En pausa')
-            showVideo(false)
+            showVideo(videoExpanded)
           }
           if (data === 1) {
+            showVideo(true)
             clearTimeout(timeout)
             status('Reproduciendo', true)
             const meta = player.getVideoData()
@@ -537,7 +558,7 @@ $('play').onclick = () => {
 }
 $('next').onclick = () => step(1)
 $('prev').onclick = () => step(-1)
-$('stop').onclick = stop
+$('stop').onclick = () => stop('Detenido', true)
 $('sync').onclick = () => start(0, true)
 $('shuffle').onclick = () => toggle('shuffle', (shuffle = !shuffle))
 $('repeat').onclick = () => toggle('repeat', (repeat = !repeat))
@@ -561,6 +582,7 @@ async function init() {
       selected = saved.selected
       $('skin').value = saved.skin
       $('volume').value = saved.volume
+      videoExpanded = saved.videoExpanded === true
       styles = saved.styles || {}
       playlist.setPinned(saved.pinned === true)
       const demos = await examples().catch(() => [])
