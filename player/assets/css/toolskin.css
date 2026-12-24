@@ -1903,4 +1903,147 @@
   color: var(--ts-input-ink);
   &::placeholder { color: color-mix(in oklab, var(--ts-on-accent), transparent 50%); }
 }
+
+/* components/ts-chip */
+.ts-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ts-sp-1);
+}
+.ts-chip {
+  --ts-chip-pad-y:        var(--ts-sp-2);
+  --ts-chip-pad-x:        var(--ts-sp-3);
+  --ts-chip-gap:          var(--ts-sp-1);
+  --ts-chip-fs:           var(--ts-fs-xs);
+  --ts-chip-fw:           var(--ts-fw-bold, 700);
+  --ts-chip-tracking:     var(--ts-tracking-wider, 0.08em);
+  --ts-chip-radius:       var(--ts-radius-sm);
+  --ts-chip-border-w:     1px;
+  --ts-this-bg: var(--ts-bg-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ts-chip-gap);
+  padding-block:  var(--ts-chip-pad-y);
+  padding-inline: var(--ts-chip-pad-x);
+  font-family: inherit;
+  font-size: var(--ts-chip-fs);
+  font-weight: var(--ts-chip-fw);
+  letter-spacing: var(--ts-chip-tracking);
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: var(--ts-chip-radius);
+  border: var(--ts-chip-border-w) solid var(--ts-this-bg-border);
+  background-color: var(--ts-this-bg-dim);
+  color: var(--ts-accent);
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--ts-dur-fast) var(--ts-ease-out),
+    border-color     var(--ts-dur-fast) var(--ts-ease-out),
+    color            var(--ts-dur-fast) var(--ts-ease-out);
+  & .ts-icon,
+  & > i[class*="fa-"],
+  & > svg,
+  & > ion-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width:  1em;
+    height: 1em;
+    font-size: inherit;
+    line-height: 1;
+    vertical-align: middle;
+    color: currentColor;
+  }
+  &:hover {
+    background-color: var(--ts-this-bg-hover);
+    border-color:     var(--ts-this-bg-border-hover);
+    color:            var(--ts-this-bg-border-active);
+  }
+  &:focus-visible {
+    outline: var(--ts-chip-border-w) solid var(--ts-this-bg-focus-ring);
+    outline-offset: 2px;
+    border-color: var(--ts-this-bg-border-focus);
+  }
+  &:disabled,
+  &[aria-disabled="true"] {
+    background-color: var(--ts-this-bg-disabled-dim);
+    border-color:     var(--ts-this-bg-border-disabled);
+    color:            color-mix(in oklab, currentColor, transparent 50%);
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  &.ts-chip--accent {
+    --ts-this-bg: var(--ts-accent);
+    background-color: var(--ts-this-bg);
+    background-image: var(--ts-grad-accent);
+    color: var(--ts-on-accent);
+    border-color: var(--ts-this-bg-border);
+    &:hover {
+      background-color: var(--ts-this-bg-active);
+      background-image: var(--ts-grad-accent-glow);
+      color: var(--ts-on-accent);
+      border-color: var(--ts-this-bg-border-hover);
+    }
+  }
+  &.ts-chip--success {
+    --ts-this-bg: var(--ts-success);
+    background-color: var(--ts-this-bg-dim);
+    color: var(--ts-this-bg-border-active);
+    border-color: var(--ts-this-bg-border);
+    &:hover {
+      background-color: var(--ts-this-bg);
+      color: var(--ts-on-accent);
+      border-color: var(--ts-this-bg-border-active);
+    }
+  }
+  &.ts-chip--warning {
+    --ts-this-bg: var(--ts-warning);
+    background-color: var(--ts-this-bg-dim);
+    color: var(--ts-this-bg-border-active);
+    border-color: var(--ts-this-bg-border);
+    &:hover {
+      background-color: var(--ts-this-bg);
+      color: var(--ts-on-surface-auto, var(--ts-on-accent));
+      border-color: var(--ts-this-bg-border-active);
+    }
+  }
+  &.ts-chip--danger {
+    --ts-this-bg: var(--ts-danger);
+    background-color: var(--ts-this-bg-dim);
+    color: var(--ts-this-bg-border-active);
+    border-color: var(--ts-this-bg-border);
+    &:hover {
+      background-color: var(--ts-this-bg);
+      color: var(--ts-on-accent);
+      border-color: var(--ts-this-bg-border-active);
+    }
+  }
+  &.ts-chip--active,
+  &[aria-selected="true"] {
+    --ts-this-bg: var(--ts-accent);
+    background-color: var(--ts-this-bg-dim);
+    background-image: var(--ts-grad-accent-glow);
+    border-color: var(--ts-this-bg-border-active);
+    color: var(--ts-this-bg-border-hover);
+    &:hover {
+      background-image: var(--ts-grad-accent-mesh);
+      border-color: var(--ts-this-bg-border-focus);
+      color: var(--ts-on-accent);
+    }
+  }
+  &.ts-chip--accent.ts-chip--active {
+    background-color: var(--ts-this-bg);
+    background-image: var(--ts-grad-accent-mesh);
+    color: var(--ts-on-accent);
+    border-color: var(--ts-this-bg-border-active);
+  }
+}
+.ts-on-accent .ts-chip:not(.ts-chip--accent, .ts-chip--success, .ts-chip--warning, .ts-chip--danger, .ts-chip--active) {
+  color: var(--ts-on-accent);
+  border-color: var(--ts-this-bg-border-hover);
+}
 }

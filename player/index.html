@@ -34,25 +34,23 @@
         ></button>
       </header>
       <section class="console" aria-label="Reproductor">
-        <div id="screen">
-          <img id="art" src="assets/images/sunset.webp" alt="" />
-          <div id="embed"></div>
+        <div class="media">
+          <div id="screen">
+            <img id="art" alt="" />
+            <div id="embed" hidden></div>
+          </div>
+          <button class="ts-chip" id="video" aria-controls="screen" aria-pressed="false">
+            <i data-icon="yt"></i> Video
+          </button>
         </div>
         <div class="info">
           <div id="player-info" role="group" aria-label="Tema actual">
             <div class="status">
               <span id="state" role="status">Listo</span>
-              <button class="ts-btn ts-btn--ghost" id="video" aria-controls="screen">
-                <i data-icon="yt"></i><span>Video</span>
+              <button class="ts-btn ts-btn--ghost" id="info-toggle" aria-controls="info-screen"
+                aria-expanded="true" title="Ocultar detalles del tema">
+                <span>Detalles</span><i data-icon="up"></i>
               </button>
-              <button
-                class="ts-btn ts-btn--ghost"
-                id="info-toggle"
-                aria-controls="info-screen"
-                aria-expanded="true"
-                title="Cerrar información del tema"
-                data-icon="close"
-              ></button>
             </div>
             <div id="info-screen">
               <div class="track">
@@ -67,18 +65,17 @@
                   data-icon="heart"
                 ></button>
               </div>
-              <div id="spectrum" aria-hidden="true"></div>
             </div>
             <div class="time">
               <output id="elapsed">00:00</output
-              ><input
+              ><span class="timeline"><span id="spectrum" aria-hidden="true"></span><input
                 class="ts-range"
                 type="range"
                 id="seek"
                 aria-label="Posición"
                 value="0"
                 disabled
-              /><output id="duration">--:--</output>
+              /></span><output id="duration">--:--</output>
             </div>
           </div>
           <div class="controls">
@@ -268,7 +265,7 @@
       </header>
       <label>Color de acento<input id="accent" type="color" class="ts-input" /></label>
       <label
-        >Ancho máximo<input
+        ><span>Ancho máximo<br /><output for="width" id="widthValue"></output></span><input
           class="ts-range"
           id="width"
           type="range"
@@ -278,7 +275,7 @@
           value="940"
       /></label>
       <label
-        >Alto de las filas<input
+        ><span>Alto de las filas<br /><output for="density" id="densityValue"></output></span><input
           class="ts-range"
           id="density"
           type="range"
@@ -291,9 +288,25 @@
         <span>Alto del menú de playlists<br /><output for="menuRows" id="menuSize"></output></span>
         <input class="ts-range" id="menuRows" type="range" min="2" max="10" value="4" />
       </label>
+      <label>Controles
+        <span class="choice"><select class="ts-select ts-ui-select_css" id="preset">
+          <option value="classic">Clásicos</option>
+          <option value="studio">Estudio</option>
+          <option value="compact">Compactos</option>
+        </select></span>
+      </label>
       <label
-        >Mostrar onda decorativa<input class="ts-checkbox" id="wave" type="checkbox" checked
+        >Progreso en onda<input class="ts-checkbox" id="wave" type="checkbox" checked
       /></label>
+      <details id="metadata">
+        <summary>Precargar duraciones</summary>
+        <p>Sin clave se usan los tiempos del JSON y los aprendidos al reproducir. Para consultar los que faltan en YouTube Data API, usá una clave restringida a este sitio. Solo se usa en esta pestaña.</p>
+        <label>Clave de YouTube Data API
+          <input class="ts-input" id="apiKey" type="password" autocomplete="off" spellcheck="false">
+        </label>
+        <button class="ts-btn ts-btn--outline" id="prefetch">Consultar lista</button>
+        <output id="metadataStatus" role="status"></output>
+      </details>
       <button class="ts-btn ts-btn--outline" id="reset">Restablecer tema</button>
     </dialog>
   </body>

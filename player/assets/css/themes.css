@@ -43,3 +43,44 @@
   --muted: #bbb2ce;
   --hue: 248deg;
 }
+
+:root { --wave-progress: var(--ts-success); }
+:root[data-skin='arctic'] { --wave-progress: color-mix(in oklch, var(--ts-success), var(--ink) 36%); }
+
+/* Transport presets are independent of the color theme. */
+:root[data-controls='studio'] .controls {
+  padding: var(--ts-sp-1);
+  border-radius: var(--ts-radius-8);
+  border: 1px solid var(--edge);
+  background: var(--base);
+  gap: var(--ts-sp-1);
+}
+:root[data-controls='studio'] .controls > * { flex: 1; }
+:root[data-controls='studio'] .controls .ts-btn {
+  width: 100%;
+  height: 42px;
+  min-width: 0;
+  border-radius: var(--ts-radius-4);
+  border: 1px solid var(--edge);
+  padding: 0;
+}
+:root[data-controls='studio'] .controls button:not(#play) {
+  background: linear-gradient(var(--ts-this-bg-bright, var(--panel)), var(--ts-this-bg-dark, var(--base)));
+}
+:root[data-controls='studio'] .controls #play {
+  flex: 1.45;
+  min-width: 0;
+  height: 42px;
+  border-radius: var(--ts-radius-4);
+}
+:root[data-controls='compact'] .controls {
+  justify-content: center;
+  gap: clamp(0px, 0.7cqi, 8px);
+}
+:root[data-controls='compact'] .controls #play {
+  --ts-btn-base: 38;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--ts-radius-8);
+}
+:root[data-controls='compact'] .controls svg { width: 17px; height: 17px; }

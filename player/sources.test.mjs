@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { thumbnail, seconds, fetchDurations } from './assets/js/metadata.js'
 import assert from 'node:assert/strict'
 import { parse, validate } from './assets/js/sources.js'
 test('videos y edición por línea', () => {
@@ -51,4 +52,41 @@ test('tiempos de la cola y sesiones de más de una hora', async () => {
   assert.equal(clock(0), '00:00')
   assert.equal(clock(207.7), '03:27')
   assert.equal(clock(3600), '01:00:00')
+})
+
+
+test('la miniatura depende del ID y no del orden en la cola', () => {
+  assert.equal(thumbnail('abcdefghijk'), 'https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg')
+  assert.notEqual(thumbnail('abcdefghijk'), thumbnail('01234567890'))
+})
+
+test('duraciones de YouTube y transmisiones sin duración conocida', () => {
+  assert.equal(seconds('PT3M27S'), 207)
+  assert.equal(seconds('PT1H2S'), 3602)
+  assert.equal(seconds('P1DT1H'), 90000)
+  assert.equal(seconds('P0D'), 0)
+  assert.equal(seconds(undefined), 0)
+})
+
+test('precarga por lotes, sin duplicar IDs ni consultar duraciones conocidas', async t => {
+  const tracks = Array.from({length:51}, (_, i) => ({id:String(i).padStart(11,'0')}))
+  const batches = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(options.headers['X-Goog-Api-Key'], 'test-key')
+    assert.ok(!url.includes('test-key'))
+    const ids = new URL(url).searchParams.get('id').split(',')
+    batches.push(ids.length)
+    return Response.json({items:ids.map(id=>({id,contentDetails:{duration:'PT3M27S'}}))})
+  })
+  const times = await fetchDurations([...tracks,tracks[0],{id:'abcdefghijk',duration:54}],'test-key')
+  assert.deepEqual(batches,[50,1])
+  assert.equal(times.size,51)
+  assert.equal(times.get(tracks[50].id),207)
+})
+
+test('fallo de la API no modifica la playlist', async t => {
+  t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:403}))
+  const tracks = [{id:'abcdefghijk'}]
+  await assert.rejects(fetchDurations(tracks,'invalid'), /duraciones/)
+  assert.deepEqual(tracks,[{id:'abcdefghijk'}])
 })

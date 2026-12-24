@@ -164,7 +164,9 @@ select {
   border-radius: inherit;
   color: var(--ink);
   field-sizing: content;
-  max-width: 250px;
+  max-width: none;
+  min-width: 0;
+  width: 100%;
 }
 option {
   background: var(--panel);
@@ -176,7 +178,16 @@ option {
   gap: 24px;
   background: linear-gradient(170deg, #8881, transparent);
 }
+.media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ts-sp-2);
+  min-width: 0;
+}
 #screen {
+  width: 100%;
+  flex: auto;
   position: relative;
   border-radius: var(--round);
   overflow: hidden;
@@ -185,6 +196,7 @@ option {
   box-shadow: 0 0 0 2px #0005;
 }
 #art,
+#embed,
 iframe {
   position: absolute;
   inset: 0;
@@ -235,9 +247,35 @@ iframe {
   box-shadow: 0 0 9px currentColor;
 }
 #video {
-  margin-left: auto;
-  color: var(--ink);
-  gap: var(--ts-sp-1);
+  --ts-chip-radius: var(--ts-radius-full);
+  --ts-chip-gap: var(--ts-sp-2);
+  --ts-chip-pad-y: var(--ts-sp-1);
+  --ts-chip-fs: 12px;
+  --ts-chip-tracking: normal;
+  min-height: 34px;
+  color: var(--muted);
+  background: var(--base);
+  border: 1px solid var(--edge);
+  text-transform: none;
+}
+#video::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#video[aria-pressed=true] {
+  --ts-this-bg: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--base));
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--base));
+}
+#video[aria-pressed=true]::before {
+  box-shadow: 0 0 8px currentColor;
+}
+#info-toggle[aria-expanded=false] i {
+  transform: rotate(180deg);
 }
 #info-toggle {
   padding: 0;
@@ -274,26 +312,31 @@ h1 {
   width: 22px;
   height: 22px;
 }
-#spectrum {
-  display: flex;
-  align-items: center;
-  height: 38px;
-  gap: 2px;
-  overflow: hidden;
-}
-#spectrum b {
+.timeline {
+  position: relative;
   flex: 1;
-  background: var(--accent);
-  opacity: 0.78;
-  border-radius: 2px;
+  display: grid;
+  align-items: center;
+  min-width: 0;
 }
-.playing b {
-  animation: beat 0.8s ease-in-out infinite alternate;
+#spectrum, #seek {
+  grid-area: 1 / 1;
 }
-@keyframes beat {
-  to {
-    transform: scaleY(0.28);
-  }
+#spectrum {
+  height: 42px;
+  background: linear-gradient(to right, var(--wave-progress) var(--fill, 0%), var(--ts-text-muted) 0);
+  mask: var(--wave-mask) center / 100% 100% no-repeat;
+}
+#spectrum:not([hidden]) + #seek {
+  position: relative;
+  height: 44px;
+  opacity: 0;
+  --ts-range-thumb: 0px;
+}
+.timeline:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--ts-radius-4);
 }
 .time {
   gap: 12px;
@@ -529,7 +572,7 @@ textarea,
   }
   #screen {
     min-height: 200px;
-    height: 30svh;
+    height: clamp(200px, 26svh, 260px);
     max-height: 280px;
   }
   header,
@@ -550,15 +593,10 @@ textarea,
     height: 52px;
   }
   #spectrum {
-    height: 26px;
+    height: 30px;
   }
   .controls {
     gap: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .playing b {
-    animation: none;
   }
 }
 #library > :not(header) {
@@ -568,13 +606,10 @@ textarea,
 .time output {
   white-space: nowrap;
 }
-#seek {
-  flex: 1;
-}
 dialog {
   overflow-y: auto;
 }
-#menuSize {
+#appearance label output {
   color: var(--muted);
   font: var(--ts-fs-sm) var(--mono);
 }
@@ -587,7 +622,6 @@ dialog {
 }
 #appearance input[type='range'] {
   flex: 0 0 46%;
-  --fill: 100%;
 }
 #appearance input[type='color'] {
   width: 72px;
@@ -911,3 +945,16 @@ body:has(#drawer[open]) {
     bottom: 0;
   }
 }
+#appearance .choice {
+  display: flex;
+  align-items: center;
+  width: 46%;
+}
+#preset { padding-left: var(--ts-sp-3); field-sizing: fixed; }
+#metadata { margin: var(--ts-sp-5); }
+#metadata summary { cursor: pointer; }
+#metadata p, #metadataStatus { color: var(--muted); font-size: 13px; }
+#metadata label { display: block; margin: var(--ts-sp-3) 0; }
+#metadataStatus { display: block; margin-top: var(--ts-sp-2); }
+#apiKey { width: 100%; margin-top: var(--ts-sp-2); }
+#info-toggle { padding-inline: var(--ts-sp-1); }

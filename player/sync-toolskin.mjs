@@ -12,6 +12,7 @@ const files = [
   'system/surfaces',
   'components/ts-btn_v3.1',
   'components/ts-input',
+  'components/ts-chip',
 ]
 const css = files
   .map((file) => {

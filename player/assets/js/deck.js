@@ -1,3 +1,4 @@
+import { thumbnail, fetchDurations } from './metadata.js'
 import { parse, validate } from './sources.js'
 import { queue, clock } from './queue.js'
 import { icon, button } from './icons.js'
@@ -7,11 +8,18 @@ document.querySelectorAll('[data-icon]').forEach((el) => {
   if (el.title) button(el, el.dataset.icon, el.title)
   else el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon))
 })
-for (let i = 0; i < 100; i++) {
-  const bar = document.createElement('b')
-  bar.style.height = 8 + Math.random() * 85 + '%'
-  bar.style.animationDelay = -Math.random() + 's'
-  $('spectrum').append(bar)
+// Decorative seek mask. The iframe exposes playback time, not audio samples.
+function waveform(id) {
+  const spectrum = $('spectrum')
+  if (spectrum.dataset.track === id) return
+  spectrum.dataset.track = id
+  const bars = Array.from({ length: 96 }, (_, i) => {
+    const phase = id.charCodeAt(i % id.length) + i
+    const height = Math.round(5 + 36 * Math.abs(Math.sin(phase) * Math.cos(i * 0.12)))
+    return 'M' + (i * 4 + 2) + ' ' + (42 - height) / 2 + 'v' + height
+  })
+  const mask = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 42" preserveAspectRatio="none"><path stroke="white" stroke-width="2.5" stroke-linecap="round" d="${bars.join('')}"/></svg>`
+  spectrum.style.setProperty('--wave-mask', 'url("data:image/svg+xml,' + encodeURIComponent(mask) + '")')
 }
 
 let styles = {}
@@ -67,14 +75,55 @@ const art = $('art')
 function artwork(id = '') {
   if (art.dataset.video === id) return
   art.dataset.video = id
+  waveform(id || 'empty')
   art.onerror = () => {
     art.onerror = null
     art.src = 'assets/images/sunset.webp'
   }
-  art.src = id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : 'assets/images/sunset.webp'
+  art.src = id ? thumbnail(id, 'hqdefault') : 'assets/images/sunset.webp'
 }
+let durationRequest
+function rememberDurations(durations) {
+  for (const list of [...lists, { tracks: likes }]) {
+    for (const item of list.tracks) {
+      if (durations.has(item.id)) item.duration = durations.get(item.id)
+    }
+  }
+}
+
+async function prefetch() {
+  durationRequest?.abort()
+  const key = $('apiKey').value.trim()
+  const message = $('metadataStatus')
+  message.textContent = ''
+  if (!key) return
+  const request = new AbortController()
+  durationRequest = request
+  message.textContent = 'Consultando…'
+  try {
+    const times = await fetchDurations(tracks(), key, request.signal)
+    if (request.signal.aborted) return
+    rememberDurations(times)
+    save()
+    render()
+    const missing = tracks().filter(t => !t.duration).length
+    message.textContent = missing ? 'Sin duración disponible: ' + missing : 'Duraciones completas'
+  } catch {
+    if (!request.signal.aborted) message.textContent = 'Revisá la clave, los permisos y la conexión.'
+  }
+}
+$('prefetch').onclick = () => {
+  if (!$('apiKey').value.trim()) return $('apiKey').focus()
+  prefetch()
+}
+$('apiKey').oninput = () => {
+  durationRequest?.abort()
+  $('metadataStatus').textContent = ''
+}
+
 function render() {
   artwork(track()?.id)
+  if (!ready) $('duration').textContent = track()?.duration ? clock(track().duration) : '--:--'
   const [title, artist] = parts(track())
   document.querySelector('h1').textContent = title
   document.querySelector('h1').title = title
@@ -99,6 +148,7 @@ function select(i, showLikes = false) {
   $('lists').disabled = !lists.length
   $('rows').scrollTop = 0
   render()
+  prefetch()
   save()
 }
 function favorite(t) {
@@ -118,11 +168,7 @@ function favorite(t) {
 $('info-toggle').onclick = () => {
   const closed = ($('info-screen').hidden = !$('info-screen').hidden)
   $('info-toggle').setAttribute('aria-expanded', !closed)
-  button(
-    $('info-toggle'),
-    closed ? 'info' : 'close',
-    (closed ? 'Mostrar' : 'Cerrar') + ' información del tema',
-  )
+  $('info-toggle').title = (closed ? 'Mostrar' : 'Ocultar') + ' detalles del tema'
 }
 $('lists').onchange = (e) => select(+e.target.value)
 $('favorites').onclick = () => select(selected, !favorites)
@@ -176,6 +222,7 @@ form.onsubmit = (e) => {
         select(lists.length - 1)
       } else {
         current().tracks.push(...list.tracks)
+        prefetch()
         save()
         render()
       }
@@ -243,7 +290,8 @@ $('upload').onchange = async (e) => {
 }
 
 function fill(input) {
-  input.style.setProperty('--fill', (input.value / input.max) * 100 + '%')
+  const target = input.id === 'seek' ? input.parentElement : input
+  target.style.setProperty('--fill', (input.value / input.max) * 100 + '%')
 }
 function progress() {
   const total = ready ? player.getDuration() : 0
@@ -251,7 +299,8 @@ function progress() {
   $('seek').disabled = !total
   $('seek').max = total || 1
   $('seek').value = position || 0
-  $('duration').textContent = total ? clock(total) : '--:--'
+  const duration = total || track()?.duration
+  $('duration').textContent = duration ? clock(duration) : '--:--'
   $('elapsed').textContent = clock(position)
   $('seek').setAttribute('aria-valuetext', clock(position))
   fill($('seek'))
@@ -261,7 +310,7 @@ function progress() {
     active && Number.isSafeInteger(seconds) && seconds > 0 && !active.duration &&
     player.getVideoData().video_id === active.id
   ) {
-    active.duration = seconds
+    rememberDurations(new Map([[active.id, seconds]]))
     save()
   }
   playlist.updateTime($('elapsed').textContent, total ? clock(total) : active?.duration ? clock(active.duration) : '--:--')
@@ -312,24 +361,21 @@ function status(label, on = false) {
   $('state').textContent = label
   playlist.updateStatus(on, label)
   button($('play'), on ? 'pause' : 'play', on ? 'Pausar' : 'Reproducir')
-  $('spectrum').classList.toggle('playing', on)
+  $('play').classList.toggle('playing', on)
   clearInterval(timer)
   if (on) timer = setInterval(progress, 500)
 }
 function showVideo(visible) {
   $('embed').hidden = !visible
   art.hidden = visible
-  $('video').querySelector('span').textContent = visible ? 'Portada' : 'Video'
-  $('video').title = visible ? 'Pausar y ver portada' : 'Reproducir video de YouTube'
-  $('video').setAttribute('aria-label', $('video').title)
+  toggle('video', visible)
+  $('video').title = visible ? 'Pausar y volver a la portada' : 'Reproducir video'
+  $('video').setAttribute('aria-label', 'Video')
 }
 $('video').onclick = () => {
   if ($('embed').hidden) $('play').click()
-  else if (ready && track()) {
-    player.pauseVideo()
-    status('En pausa')
-    showVideo(false)
-  } else stop()
+  else if (ready && playing) player.pauseVideo()
+  else stop()
 }
 function stop() {
   clearInterval(playlistTimer)
@@ -395,6 +441,10 @@ async function start(i, refresh = false) {
         playsinline: 1,
         autoplay: 0,
         controls: 0,
+        fs: 0,
+        disablekb: 1,
+        iv_load_policy: 3,
+        rel: 0,
         ...(loadList ? { listType: 'playlist', list: current().listId } : {}),
       },
       events: {
@@ -427,7 +477,10 @@ async function start(i, refresh = false) {
           }
           if (data === 0) return step(repeat ? 0 : 1)
           if (data === 3) status('Cargando')
-          if (data === 2) status('En pausa')
+          if (data === 2) {
+            status('En pausa')
+            showVideo(false)
+          }
           if (data === 1) {
             clearTimeout(timeout)
             status('Reproduciendo', true)
@@ -456,6 +509,7 @@ async function start(i, refresh = false) {
     current().tracks = ids.map((id) => previous.get(id) || { id, title: '' })
     save()
     render()
+    prefetch()
     if (refresh) stop()
     else player.loadVideoById(track().id)
   }
@@ -503,11 +557,20 @@ async function init() {
       $('volume').value = saved.volume
       styles = saved.styles || {}
       playlist.setPinned(saved.pinned === true)
+      const demos = await examples().catch(() => [])
+      // Apply catalog metadata by video ID without replacing user titles or lists.
+      const known = new Map()
+      for (const t of [...demos, ...lists, {tracks: likes}].flatMap(list => list.tracks)) {
+        if (t.duration) known.set(t.id, t.duration)
+      }
+      rememberDurations(known)
       // Extend only the original, untouched demo. Custom libraries opt in via JSON.
       if (!saved.examplesChecked && lists.length === 1 && lists[0].name === 'Rave Mix') {
-        const demos = await examples().catch(() => [])
-        if (demos.length && JSON.stringify(lists[0]) === JSON.stringify(demos[0]))
+        const original = demos[0]?.tracks
+        if (lists[0].tracks.length === original?.length &&
+            lists[0].tracks.every((t, i) => t.id === original[i].id && t.title === original[i].title)) {
           lists.push(...demos.slice(1))
+        }
       }
     } else lists = await examples()
   } catch {
@@ -516,6 +579,7 @@ async function init() {
     $('note').textContent = 'No se pudo cargar library.json'
     return
   }
+
   appearance(styles, save)
   volume()
   select(selected)
