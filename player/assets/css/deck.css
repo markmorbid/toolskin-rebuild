@@ -41,7 +41,6 @@ footer,
 .track,
 .status,
 .volume,
-.yt,
 label.choice,
 .search,
 button,
@@ -123,7 +122,6 @@ header label,
 #done,
 #exit,
 #close,
-.volume,
 .search,
 #favorites {
   margin-left: auto;
@@ -196,15 +194,29 @@ iframe {
   border: 0;
 }
 #art {
-  filter: hue-rotate(var(--hue));
   object-fit: cover;
 }
 .info {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   min-width: 0;
-  gap: 9px;
+  gap: var(--ts-sp-2);
+}
+#player-info {
+  --ts-this-bg: var(--base);
+  background: var(--ts-this-bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--round);
+  padding: var(--ts-sp-2) var(--ts-sp-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ts-sp-1);
+}
+#info-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ts-sp-2);
 }
 .status {
   justify-content: space-between;
@@ -223,12 +235,13 @@ iframe {
   margin-right: 8px;
   box-shadow: 0 0 9px currentColor;
 }
-.yt {
-  color: var(--muted);
-  gap: 6px;
-  text-transform: none;
-  letter-spacing: 0;
-  font: 600 13px var(--ts-font-body);
+#video {
+  margin-left: auto;
+  color: var(--ink);
+  gap: var(--ts-sp-1);
+}
+#info-toggle {
+  padding: 0;
 }
 .track {
   justify-content: space-between;
@@ -321,7 +334,8 @@ input::-moz-range-thumb {
   background: var(--accent);
 }
 .controls {
-  gap: 6px;
+  gap: var(--ts-sp-1);
+  justify-content: space-between;
 }
 #play,
 .primary {
@@ -356,13 +370,39 @@ input::-moz-range-thumb {
   height: 21px;
 }
 .volume {
-  width: 33%;
-  gap: 6px;
+  position: relative;
+}
+#volume-toggle[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--base);
+}
+#volume-panel {
+  --ts-this-bg: var(--panel);
+  position: absolute;
+  inset-block-end: calc(100% + var(--ts-sp-2));
+  inset-inline-end: 0;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: var(--ts-sp-2);
+  padding: var(--ts-sp-3) var(--ts-sp-1);
+  background: var(--ts-this-bg);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: var(--round);
+  box-shadow: 0 var(--ts-sp-2) var(--ts-sp-6) color-mix(in srgb, var(--base) 70%, transparent);
+}
+#volume {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  touch-action: none;
+  height: clamp(80px, 16svh, 136px);
+  width: calc(var(--ts-sp-5) * 2);
+  background: linear-gradient(to top, var(--accent) var(--fill, 0%), var(--edge) 0)
+    center / var(--ts-sp-1) 100% no-repeat;
 }
 #level {
-  color: var(--muted);
-  min-width: 4ch;
-  text-align: right;
+  color: var(--ink);
 }
 nav,
 footer {
@@ -373,7 +413,14 @@ nav {
   min-height: 64px;
   gap: 8px;
 }
+nav .choice {
+  flex: 1;
+}
 nav select {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  field-sizing: fixed;
   font-weight: 600;
 }
 #count,
@@ -515,12 +562,6 @@ textarea,
   .controls {
     gap: 1px;
   }
-  .volume {
-    width: 29%;
-  }
-  #level {
-    display: none;
-  }
   #count {
     display: none;
   }
@@ -547,23 +588,24 @@ textarea,
   .row {
     gap: 6px;
   }
-  small,
-  .yt,
-  #level {
+  small {
     display: none;
   }
-  .info {
-    gap: 6px;
+  .info:has(#spectrum[hidden]) #volume {
+    max-height: 92px;
+  }
+  .info:has(#info-screen[hidden]) #volume-panel {
+    padding-block: var(--ts-sp-1);
+    gap: var(--ts-sp-1);
+  }
+  .info:has(#info-screen[hidden]) #volume {
+    height: 52px;
   }
   #spectrum {
     height: 26px;
   }
   .controls {
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-  .volume {
-    width: 100%;
+    gap: 0;
   }
   nav {
     flex-wrap: wrap;
@@ -663,6 +705,13 @@ textarea,
     margin-left: auto;
   }
 }
+dialog {
+  overflow-y: auto;
+}
+#menuSize {
+  color: var(--muted);
+  font: var(--ts-fs-sm) var(--mono);
+}
 #appearance label {
   display: flex;
   justify-content: space-between;
@@ -671,7 +720,7 @@ textarea,
   margin: 20px;
 }
 #appearance input[type='range'] {
-  width: 48%;
+  flex: 0 0 46%;
   --fill: 100%;
 }
 #appearance input[type='color'] {
@@ -690,6 +739,14 @@ textarea,
   }
 }
 @container (max-width:370px) {
+  .controls .ts-btn:not(#play) {
+    min-width: 0;
+    padding-inline: var(--ts-sp-1);
+    width: clamp(28px, 11cqi, 36px);
+  }
+  .status {
+    letter-spacing: normal;
+  }
   header strong {
     font-size: 15px;
   }

@@ -7,10 +7,13 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 - **Agregar** acepta un enlace de playlist pública o varios videos de YouTube, uno por línea. Si el enlace incluye `list`, se interpreta como playlist. Para agregar solo un video, pegá su ID o quitá ese parámetro.
 - **Editar** permite renombrar, reordenar y eliminar líneas en las listas locales. Cada línea admite `ID | Artista - Tema`. Las playlists remotas se actualizan con el botón de sincronización. Al sumarles videos se crea una copia local.
 - **Biblioteca JSON** importa listas sin borrar las existentes. La exportación incluye favoritos como una lista más. Las preferencias y las listas se guardan en el navegador, por origen. Exportá una copia antes de cambiar de dominio.
-- **Personalizar** ajusta acento, ancho, altura de fila y onda decorativa por tema. La onda y las ilustraciones son decorativas. La barra de posición sí refleja el tiempo del iframe.
+- **Video** o **Reproducir** abre el video sin la barra de controles de YouTube. **Portada** pausa y muestra la miniatura. Volvé a pulsar **Video** para seguir desde la misma posición. Si la imagen falla se usa la ilustración local. YouTube puede mostrar su marca, avisos o enlaces propios.
+- **×** en el panel del tema oculta el título, el artista y la onda sin detener la reproducción. **ⓘ** los vuelve a mostrar. El estado, los tiempos y la barra de posición siguen visibles.
+- **Volumen** abre un control vertical sobre el botón. Bajalo a cero para silenciar. Se cierra con Escape, al pulsar de nuevo o al interactuar fuera.
+- **Personalizar** ajusta acento, ancho, altura de fila, altura del menú de playlists y onda decorativa por tema. El menú muestra hasta 4 filas por defecto, ajustables de 2 a 10 según el espacio disponible. En navegadores sin `base-select`, el sistema controla el menú nativo. La onda y las ilustraciones son decorativas. La barra de posición sí refleja el tiempo del iframe.
 - La barra espaciadora alterna reproducción y pausa fuera de los controles. Detener destruye el iframe.
 
-`library.json` se lee al inicio si todavía no hay una biblioteca guardada. Podés distribuirlo vacío con `[]`. La lista de ejemplo contiene solo títulos e IDs de la primera lista del catálogo del repositorio. No se incluye audio.
+`library.json` se lee al inicio si todavía no hay una biblioteca guardada. Podés distribuirlo vacío con `[]`. Las siete listas de ejemplo contienen títulos e IDs del catálogo de WebDeck. Si solo está guardada la lista de ejemplo original intacta, se agregan las otras seis una vez. En bibliotecas personalizadas, usá **Biblioteca JSON → Sumar listas de ejemplo** para agregar las que falten por nombre. No se incluye audio.
 
 ```json
 [

@@ -25,3 +25,12 @@ test('entradas inválidas', () => {
     assert.throws(() => parse(text, ''))
   assert.throws(() => validate([{ name: 'A', tracks: [{ id: '<script>' }] }]))
 })
+
+test('el catálogo de ejemplos ofrece siete listas válidas con nombres distintos', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const lists = validate(JSON.parse(await readFile(new URL('./library.json', import.meta.url), 'utf8')))
+  assert.equal(lists.length, 7)
+  assert.equal(new Set(lists.map((list) => list.name)).size, lists.length)
+  assert.equal(lists[0].name, 'Rave Mix')
+  assert.ok(lists.every((list) => list.tracks.every((track) => track.title)))
+})

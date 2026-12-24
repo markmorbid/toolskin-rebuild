@@ -45,33 +45,47 @@
           <div id="embed"></div>
         </div>
         <div class="info">
-          <div class="status">
-            <span id="state" role="status">Listo</span
-            ><span class="yt"><i data-icon="yt"></i>YouTube</span>
-          </div>
-          <div class="track">
-            <div>
-              <h1></h1>
-              <div id="artist"></div>
+          <div id="player-info" role="group" aria-label="Tema actual">
+            <div class="status">
+              <span id="state" role="status">Listo</span>
+              <button class="ts-btn ts-btn--ghost" id="video" aria-controls="screen">
+                <i data-icon="yt"></i><span>Video</span>
+              </button>
+              <button
+                class="ts-btn ts-btn--ghost"
+                id="info-toggle"
+                aria-controls="info-screen"
+                aria-expanded="true"
+                title="Cerrar información del tema"
+                data-icon="close"
+              ></button>
             </div>
-            <button
-              class="ts-btn ts-btn--ghost"
-              id="like"
-              title="Favorito"
-              data-icon="heart"
-            ></button>
-          </div>
-          <div id="spectrum" aria-hidden="true"></div>
-          <div class="time">
-            <output id="elapsed">00:00</output
-            ><input
-              class="ts-range"
-              type="range"
-              id="seek"
-              aria-label="Posición"
-              value="0"
-              disabled
-            /><output id="duration">--:--</output>
+            <div id="info-screen">
+              <div class="track">
+                <div>
+                  <h1></h1>
+                  <div id="artist"></div>
+                </div>
+                <button
+                  class="ts-btn ts-btn--ghost"
+                  id="like"
+                  title="Favorito"
+                  data-icon="heart"
+                ></button>
+              </div>
+              <div id="spectrum" aria-hidden="true"></div>
+            </div>
+            <div class="time">
+              <output id="elapsed">00:00</output
+              ><input
+                class="ts-range"
+                type="range"
+                id="seek"
+                aria-label="Posición"
+                value="0"
+                disabled
+              /><output id="duration">--:--</output>
+            </div>
           </div>
           <div class="controls">
             <button
@@ -113,17 +127,25 @@
             <div class="volume">
               <button
                 class="ts-btn ts-btn--ghost"
-                id="mute"
-                title="Silenciar"
+                id="volume-toggle"
+                aria-controls="volume-panel"
+                aria-expanded="false"
+                title="Volumen"
                 data-icon="volume"
-              ></button
-              ><input
-                class="ts-range"
-                type="range"
-                aria-label="Volumen"
-                id="volume"
-                value="75"
-              /><output id="level"></output>
+              ></button>
+              <div id="volume-panel" hidden>
+                <output id="level" for="volume"></output>
+                <input
+                  class="ts-range"
+                  type="range"
+                  aria-label="Volumen"
+                  aria-orientation="vertical"
+                  id="volume"
+                  min="0"
+                  max="100"
+                  value="75"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -224,6 +246,7 @@
       >
         Exportar JSON
       </button>
+      <button class="ts-btn ts-btn--outline" id="examples">Sumar listas de ejemplo</button>
       <p id="feedback" role="alert"></p>
     </dialog>
     <dialog id="appearance" aria-label="Personalizar">
@@ -252,6 +275,10 @@
           step="2"
           value="50"
       /></label>
+      <label>
+        <span>Alto del menú de playlists<br /><output for="menuRows" id="menuSize"></output></span>
+        <input class="ts-range" id="menuRows" type="range" min="2" max="10" value="4" />
+      </label>
       <label
         >Mostrar onda decorativa<input class="ts-checkbox" id="wave" type="checkbox" checked
       /></label>

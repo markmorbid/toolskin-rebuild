@@ -9,6 +9,7 @@ export function appearance(styles, save) {
     settings.accent || getComputedStyle(root).getPropertyValue('--ts-accent').trim()
   $('width').value = settings.width || 940
   $('density').value = settings.density || 50
+  $('menuRows').value = settings.menuRows || 4
   $('wave').checked = settings.wave ?? true
   function apply() {
     if (settings.accent) root.style.setProperty('--ts-accent', settings.accent)
@@ -19,6 +20,10 @@ export function appearance(styles, save) {
       if (settings[id]) root.style.setProperty(key, settings[id] + 'px')
       else root.style.removeProperty(key)
     }
+    const rows = $('menuRows').value
+    root.style.setProperty('--ts-playlist-rows', rows)
+    $('menuSize').textContent = 'Hasta ' + rows + ' filas'
+    $('menuRows').setAttribute('aria-valuetext', $('menuSize').textContent)
     $('spectrum').hidden = !$('wave').checked
   }
   apply()

@@ -39,6 +39,7 @@ function save() {
       'waveline.v1',
       JSON.stringify({
         lists,
+        examplesChecked: true,
         likes,
         selected,
         styles,
@@ -56,7 +57,18 @@ function parts(t) {
     ? [rest.join(' - ').replace(/ \[.*\]$/, ''), first]
     : [first || t?.id || current()?.name || 'Agregá una lista', 'YouTube']
 }
+const art = $('art')
+function artwork(id = '') {
+  if (art.dataset.video === id) return
+  art.dataset.video = id
+  art.onerror = () => {
+    art.onerror = null
+    art.src = 'assets/images/sunset.webp'
+  }
+  art.src = id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : 'assets/images/sunset.webp'
+}
 function render() {
+  artwork(track()?.id)
   const items = tracks()
   const [title, artist] = parts(track())
   document.querySelector('h1').textContent = title
@@ -69,6 +81,7 @@ function render() {
   $('sync').hidden = !current()?.listId
   $('edit').hidden = $('delete').hidden = favorites || !current()
   $('like').disabled = !track()
+  $('video').disabled = !track() && !current()?.listId
   toggle('like', liked(track()))
   toggle('favorites', favorites)
   const query = $('filter').value.trim().toLowerCase()
@@ -129,6 +142,15 @@ function favorite(t) {
   } else likes.push(t)
   save()
   render()
+}
+$('info-toggle').onclick = () => {
+  const closed = ($('info-screen').hidden = !$('info-screen').hidden)
+  $('info-toggle').setAttribute('aria-expanded', !closed)
+  button(
+    $('info-toggle'),
+    closed ? 'info' : 'close',
+    (closed ? 'Mostrar' : 'Cerrar') + ' información del tema',
+  )
 }
 $('lists').onchange = (e) => select(+e.target.value)
 $('favorites').onclick = () => select(selected, !favorites)
@@ -200,6 +222,27 @@ $('files').onclick = () => {
   $('feedback').textContent = ''
   $('library').showModal()
 }
+async function examples() {
+  return validate(await (await fetch('library.json')).json())
+}
+$('examples').onclick = async () => {
+  $('examples').disabled = true
+  try {
+    const added = (await examples()).filter((example) => !lists.some((l) => l.name === example.name))
+    if (!added.length) {
+      $('feedback').textContent = 'Las listas de ejemplo ya están en tu biblioteca.'
+      return
+    }
+    const first = lists.length
+    lists.push(...added)
+    select(first)
+    $('library').close()
+  } catch {
+    $('feedback').textContent = 'No se pudieron cargar los ejemplos.'
+  } finally {
+    $('examples').disabled = false
+  }
+}
 $('exit').onclick = () => $('library').close()
 $('download').onclick = () => {
   const data = likes.length ? [...lists, { name: 'Favoritos', tracks: likes }] : lists
@@ -248,35 +291,43 @@ function progress() {
 }
 function volume() {
   const input = $('volume')
-  input.max = 100
   fill(input)
   $('level').textContent = input.value + '%'
-  button(
-    $('mute'),
-    +input.value ? 'volume' : 'silent',
-    +input.value ? 'Silenciar' : 'Activar sonido',
-  )
+  input.setAttribute('aria-valuetext', $('level').textContent)
+  button($('volume-toggle'), +input.value ? 'volume' : 'silent', 'Volumen · ' + input.value + '%')
   if (ready) {
     player.setVolume(+input.value)
     if (+input.value) player.unMute()
     else player.mute()
   }
 }
-$('volume').oninput = () => {
-  volume()
-  save()
+$('volume').oninput = volume
+$('volume').onchange = save
+const volumePanel = $('volume-panel')
+const volumeButton = $('volume-toggle')
+function showVolume(open) {
+  volumePanel.hidden = !open
+  volumeButton.setAttribute('aria-expanded', open)
+  if (open) $('volume').focus({ preventScroll: true })
 }
-let previousVolume = 75
-$('mute').onclick = () => {
-  const input = $('volume')
-  if (+input.value) {
-    previousVolume = input.value
-    input.value = 0
-  } else input.value = previousVolume
-  input.oninput()
+volumeButton.onclick = () => showVolume(volumePanel.hidden)
+function dismissVolume(event) {
+  if (!volumePanel.hidden && !event.target.closest('.volume')) showVolume(false)
 }
+document.addEventListener('pointerdown', dismissVolume, true)
+document.addEventListener('focusin', dismissVolume)
+document.addEventListener('wheel', dismissVolume, { passive: true })
+window.addEventListener('blur', () => showVolume(false))
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !volumePanel.hidden) {
+    showVolume(false)
+    volumeButton.focus()
+  }
+})
 $('seek').oninput = (e) => {
   if (ready) player.seekTo(+e.target.value, true)
+  $('elapsed').textContent = clock(e.target.value)
+  e.target.setAttribute('aria-valuetext', $('elapsed').textContent)
   fill(e.target)
 }
 function status(label, on = false) {
@@ -287,6 +338,21 @@ function status(label, on = false) {
   clearInterval(timer)
   if (on) timer = setInterval(progress, 500)
 }
+function showVideo(visible) {
+  $('embed').hidden = !visible
+  art.hidden = visible
+  $('video').querySelector('span').textContent = visible ? 'Portada' : 'Video'
+  $('video').title = visible ? 'Pausar y ver portada' : 'Reproducir video de YouTube'
+  $('video').setAttribute('aria-label', $('video').title)
+}
+$('video').onclick = () => {
+  if ($('embed').hidden) $('play').click()
+  else if (ready && track()) {
+    player.pauseVideo()
+    status('En pausa')
+    showVideo(false)
+  } else stop()
+}
 function stop() {
   clearInterval(playlistTimer)
   version++
@@ -295,6 +361,7 @@ function stop() {
   player?.destroy()
   player = null
   $('embed').replaceChildren()
+  showVideo(false)
   $('note').textContent = ''
   status('Listo')
   progress()
@@ -328,6 +395,7 @@ async function start(i, refresh = false) {
   render()
   reveal()
   if (ready && !refresh && track()) {
+    showVideo(true)
     status('Cargando')
     player.loadVideoById(track().id)
     return
@@ -343,6 +411,7 @@ async function start(i, refresh = false) {
     if (attempt !== version) return
     const mount = document.createElement('div')
     $('embed').append(mount)
+    showVideo(true)
     player = new YT.Player(mount, {
       width: '100%',
       height: '100%',
@@ -351,7 +420,7 @@ async function start(i, refresh = false) {
         origin: location.origin,
         playsinline: 1,
         autoplay: 0,
-        controls: 1,
+        controls: 0,
         ...(loadList ? { listType: 'playlist', list: current().listId } : {}),
       },
       events: {
@@ -377,7 +446,11 @@ async function start(i, refresh = false) {
         },
         onStateChange({ data }) {
           if (attempt !== version || !ready) return
-          if (loadList && data === 5) readList()
+          if (loadList && data === 5) return readList()
+          if ($('embed').hidden && data !== 2) {
+            if (data === 1) player.pauseVideo()
+            return
+          }
           if (data === 0) return step(repeat ? 0 : 1)
           if (data === 3) status('Cargando')
           if (data === 2) status('En pausa')
@@ -409,8 +482,8 @@ async function start(i, refresh = false) {
     current().tracks = ids.map((id) => ({ id, title: titles.get(id) || '' }))
     save()
     render()
-    status('Listo')
-    if (!refresh) player.loadVideoById(track().id)
+    if (refresh) stop()
+    else player.loadVideoById(track().id)
   }
 }
 function step(delta) {
@@ -423,8 +496,10 @@ $('play').onclick = () => {
   if (!ready) return start(index)
   if (!track()) return
   if (playing) player.pauseVideo()
-  else if (player.getPlaylist()?.length) player.loadVideoById(track().id)
-  else player.playVideo()
+  else {
+    showVideo(true)
+    player.playVideo()
+  }
 }
 $('next').onclick = () => step(1)
 $('prev').onclick = () => step(-1)
@@ -439,6 +514,7 @@ document.addEventListener('keydown', (e) => {
   }
 })
 async function init() {
+  showVideo(false)
   appearance(styles, save)
   try {
     let saved
@@ -452,7 +528,13 @@ async function init() {
       $('skin').value = saved.skin
       $('volume').value = saved.volume
       styles = saved.styles || {}
-    } else lists = validate(await (await fetch('library.json')).json())
+      // Extend only the original, untouched demo. Custom libraries opt in via JSON.
+      if (!saved.examplesChecked && lists.length === 1 && lists[0].name === 'Rave Mix') {
+        const demos = await examples().catch(() => [])
+        if (demos.length && JSON.stringify(lists[0]) === JSON.stringify(demos[0]))
+          lists.push(...demos.slice(1))
+      }
+    } else lists = await examples()
   } catch {
     volume()
     render()
