@@ -1,16 +1,15 @@
 import { loadCover, fetchDurations } from './metadata.js'
 import { parse, validate } from './sources.js'
 import { queue, clock } from './queue.js'
-import { icon, button } from './icons.js?v=20261224-2030'
+import { icon, button } from './icons.js?v=20261224-2055'
 import { appearance } from './appearance.js'
-import { movableDeck } from './window-position.js?v=20261224-2030'
+import { movableDeck } from './window-position.js?v=20261224-2055'
 const $ = (id) => document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach((el) => {
   if (el.title) button(el, el.dataset.icon, el.title)
   else el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon))
 })
 movableDeck(document.querySelector('main'))
-$('video-close').onclick = () => { if (videoExpanded) $('video').click() }
 // Decorative seek mask. The iframe exposes playback time, not audio samples.
 function waveform(id) {
   const spectrum = $('spectrum')
@@ -397,12 +396,22 @@ function updateVideoPresentation() {
   const active = playing || ['Cargando', 'Conectando'].includes($('state').textContent)
   showVideo(!!player && (active || videoExpanded))
 }
-$('video').onclick = () => {
-  videoExpanded = !videoExpanded
+function setVideoExpanded(expanded) {
+  if (videoExpanded === expanded) return
+  videoExpanded = expanded
   videoViews[$('skin').value] = videoExpanded
   updateVideoPresentation()
   save()
 }
+$('video').onclick = () => setVideoExpanded(!videoExpanded)
+$('video-close').onclick = () => setVideoExpanded(false)
+// Consume the touch activation before removing the overlay. Closing on
+// pointerup alone can retarget a synthesized click onto transport beneath it.
+$('video-close').addEventListener('touchend',event=>{
+  event.preventDefault()
+  event.stopPropagation()
+  setVideoExpanded(false)
+},{passive:false})
 function stop(label = 'Listo', explicit = false) {
   clearInterval(playlistTimer)
   version++

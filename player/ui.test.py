@@ -249,32 +249,12 @@ def run(browser, url, width, height):
     get('video').click()
     assert calls() == before_calls and not compact() and pressed()
     frame=get('embed').locator('iframe').bounding_box()
-    assert frame and frame['width']>=200 and frame['height']>=200
-    # The optional video must never cover transport/playlist actions.
-    for target in ('.controls','#queue footer'):
-        rect=page.locator(target).bounding_box()
-        intersect=(frame['x']<rect['x']+rect['width'] and
-                   frame['x']+frame['width']>rect['x'] and
-                   frame['y']<rect['y']+rect['height'] and
-                   frame['y']+frame['height']>rect['y'])
-        assert not intersect,(width,target,frame,rect)
-    if height>800:
-        assert frame['y']>=page.locator('main').bounding_box()['y']+page.locator('main').bounding_box()['height']
-    if width>=1000 and height>800:
-        # Drag while video is off, then enable video. It must not cover the
-        # shifted player, change playback, or remount the frame.
-        get('video').click()
-        handle=page.locator('main > header')
-        r=handle.locator('strong').bounding_box()
-        page.mouse.move(r['x']+10,r['y']+10)
-        page.mouse.down()
-        page.mouse.move(r['x']+110,r['y']+310,steps=6)
-        page.mouse.up()
-        get('video').click()
-        page.wait_for_function("()=>{const m=document.querySelector('main').getBoundingClientRect(),f=document.querySelector('#embed iframe').getBoundingClientRect();return m.bottom<=f.top || m.right<=f.left || m.left>=f.right}")
-        assert calls()==before_calls
-        handle.focus()
-        page.keyboard.press('Home')
+    assert frame and frame['width']>=180 and frame['height']>=100
+    assert page.locator('.media').evaluate("e=>getComputedStyle(e).position")== 'fixed'
+    # Overlay is intentionally independent of the console, even if it overlaps.
+    assert get('video-resize').is_visible()
+    assert get('video-close').is_visible()
+    assert get('embed').locator('iframe').bounding_box()
     assert page.evaluate("originalFrame===document.querySelector('#embed iframe')")
     shot(page,width,'pulse-video')
     get('skin').select_option('arctic')

@@ -78,11 +78,12 @@ main .controls .ts-btn {
   --ts-btn-surface: transparent;
   --ts-btn-ink: var(--ink);
   --ts-btn-border: transparent;
-  --ts-btn-icon-ratio: var(--transport-icon-ratio);
+  --ts-btn-icon-ratio: calc(var(--transport-icon-ratio) / var(--ts-btn-fs-ratio));
+  --ts-btn-pad-x-ratio: 0;
+  --ts-btn-pad-y-ratio: 0;
   inline-size: 100%;
   min-inline-size: 0;
   block-size: var(--transport-height);
-  padding: 0;
   background: var(--ts-btn-surface);
   color: var(--ts-btn-ink);
   border: var(--ts-btn-border-w) solid var(--ts-btn-border);
@@ -91,8 +92,8 @@ main .controls .ts-btn {
   filter: none;
 }
 main .controls .ts-btn > svg {
-  inline-size: calc(var(--field-height) * var(--transport-icon-ratio));
-  block-size: calc(var(--field-height) * var(--transport-icon-ratio));
+  inline-size: var(--ts-btn-icon-size);
+  block-size: var(--ts-btn-icon-size);
 }
 main .controls #play { --transport-icon-ratio: .55; }
 main .controls .ts-btn:is(:hover, :focus-visible) {
@@ -253,11 +254,17 @@ main .controls .ts-btn:is(:active, .playing, [aria-pressed=true], [aria-expanded
 :root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) {
   display: flex;
   position: fixed;
+  margin: 0;
   inset: auto var(--ts-sp-4) var(--ts-sp-4) auto;
   inline-size: min(302px, calc(100vw - var(--ts-sp-4) * 2));
-  block-size: auto;
+  block-size: calc(200px + var(--field-height) * .85 + 2px + var(--ts-sp-2));
+  min-inline-size: min(202px, calc(100vw - 8px));
+  min-block-size: min(calc(120px + var(--field-height) * .85), calc(100dvh - 8px));
+  max-inline-size: calc(100vw - 8px);
+  max-block-size: calc(100dvh - 8px);
+  resize: both;
   aspect-ratio: auto;
-  z-index: 6;
+  z-index: 20;
   border: 1px solid var(--ts-this-bg-border-0);
   border-radius: var(--round);
   background: var(--panel);
@@ -282,32 +289,24 @@ main .controls .ts-btn:is(:active, .playing, [aria-pressed=true], [aria-expanded
 }
 .video-chrome span { margin-inline-end: auto; }
 .video-chrome .ts-btn {
-  --ts-btn-base: var(--deck-field-base);
-  inline-size: calc(var(--field-height) * .78);
+  --ts-btn-h-ratio: .85;
+  --ts-btn-icon-ratio: 1.6;
+  inline-size: var(--ts-btn-h);
   min-inline-size: 0;
-  block-size: calc(var(--field-height) * .78);
-  padding: 0;
+  block-size: var(--ts-btn-h);
   border: 0;
   cursor: pointer;
 }
 .video-chrome #video-resize { cursor: nwse-resize; touch-action: none; }
 .media[data-moving] .video-chrome { cursor: grabbing; }
 :root[data-skin='pulse'] .media #screen {
-  min-height: 200px;
+  min-height: 0;
   height: auto;
-  aspect-ratio: 3 / 2;
-  flex: none;
+  aspect-ratio: auto;
+  flex: 1 1 0;
   max-height: none;
   border-radius: 0;
   outline: 0;
 }
-/* If the *visual* viewport is too short/narrow (including browser zoom),
-   use an inline surface rather than trapping either window off-screen. */
-:root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media[data-inline]:has(#embed:not([hidden])) {
-  position: static;
-  order: 1;
-  justify-self: end;
-  inline-size: min(100%, 302px);
-}
-:root[data-skin='pulse'] .media[data-inline] .video-chrome { cursor: default; touch-action: auto; }
-:root[data-skin='pulse'] .media[data-inline] #video-resize { display: none; }
+/* The native CSS resize grip stays outside the embedded document. */
+:root[data-skin='pulse'] .media #screen { margin-block-end: var(--ts-sp-2); }

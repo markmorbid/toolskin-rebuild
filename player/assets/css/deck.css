@@ -132,8 +132,7 @@ main > header #video,
   margin-left: auto;
 }
 .choice,
-.search,
-#add {
+.search {
   height: var(--field-height);
   border-radius: var(--ts-input-radius);
   border: 1px solid var(--ts-this-bg-border-0);
@@ -166,7 +165,8 @@ main > header #video,
 }
 select {
   appearance: none;
-  padding: 0 var(--select-pad-end) 0 var(--field-pad-x);
+  padding-block: var(--ts-input-pad-y);
+  padding-inline: var(--field-pad-x) var(--select-pad-end);
   height: 100%;
   border-radius: inherit;
   color: var(--ink);
@@ -279,7 +279,6 @@ iframe {
 }
 #video {
   flex: none;
-  padding-inline: var(--field-pad-x);
   color: var(--muted);
   background: var(--base);
   border-color: var(--edge);
@@ -293,11 +292,12 @@ iframe {
   transform: rotate(180deg);
 }
 #info-toggle {
-  --details-size: calc(var(--field-height) * .7);
-  height: var(--details-size);
-  min-width: var(--details-size);
-  width: var(--details-size);
-  padding: 0;
+  --ts-btn-h-ratio: .7;
+  --ts-btn-pad-x-ratio: 0;
+  --ts-btn-pad-y-ratio: 0;
+  height: var(--ts-btn-h);
+  min-width: var(--ts-btn-h);
+  width: var(--ts-btn-h);
 }
 .track {
   justify-content: space-between;
@@ -448,8 +448,9 @@ footer {
   color: var(--muted);
 }
 .search {
-  padding: 0 9px;
-  gap: 6px;
+  padding-block: var(--ts-input-pad-y);
+  padding-inline: var(--field-pad-x);
+  gap: var(--ts-sp-2);
   width: 100%;
 }
 .search i {
@@ -465,7 +466,6 @@ footer {
 }
 #add {
   color: var(--accent);
-  padding: 0 12px;
   font-weight: 600;
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   background: color-mix(in srgb, var(--accent) 9%, transparent);
@@ -528,17 +528,15 @@ textarea,
 #name {
   display: block;
   width: 100%;
-  border-radius: 6px;
+  border-radius: var(--ts-input-radius);
   background: var(--base);
-  padding: 10px;
+  padding-block: var(--ts-input-pad-y);
+  padding-inline: var(--ts-input-pad-x);
   margin-top: 7px;
   resize: vertical;
 }
 #error {
   color: var(--accent);
-}
-.primary {
-  padding: 0 15px;
 }
 @container (max-width:820px) {
   .console {
@@ -623,7 +621,6 @@ dialog {
 }
 #reset {
   margin: 0 20px 20px;
-  padding-inline: 14px;
 }
 @media (max-width: 680px) {
   body {
@@ -691,13 +688,12 @@ dialog {
   align-self: stretch;
   border-inline-start: 1px solid var(--edge);
   margin: 0;
-  padding-inline: var(--field-pad-x);
+  padding-inline: calc(var(--ts-input-pad-x) * .65);
   font-size: calc(var(--field-font) * .85);
 }
 #openQueue {
   flex: none;
   margin-inline-start: auto;
-  padding-inline: var(--ts-sp-3);
   font-weight: var(--ts-fw-semibold);
   border-color: var(--edge);
   color: var(--ink);
@@ -708,17 +704,20 @@ dialog {
 }
 @container (max-width: 560px) {
   #openQueue span {display: none}
-  #openQueue {width: var(--field-height); padding: 0;}
+  #openQueue {--ts-btn-pad-x-ratio: 0; --ts-btn-pad-y-ratio: 0; width: var(--ts-btn-h);}
   #queue footer {gap: var(--ts-sp-1)}
 }
 @container (max-width: 475px) {
   main > header {gap: var(--ts-sp-1)}
   header .choice i, #video i {display: none}
   header .choice:has(> i) select {padding-inline-start: var(--field-pad-x)}
-  #video {padding-inline: calc(var(--field-pad-x) * .8); gap: var(--ts-sp-1)}
+  #video {gap: var(--ts-sp-1)}
 }
 @container (max-width: 340px) {
   main > header .brand {display: none}
+  main > header #video { --ts-btn-pad-x-ratio: 0; --ts-btn-pad-y-ratio: 0; width: var(--ts-btn-h); }
+  main > header #video span { display: none; }
+  main > header #video i { display: inline-flex; }
   main > header {padding-inline: var(--ts-sp-2)}
   .time {gap: var(--ts-sp-2);font-size: 11px}
 }
@@ -729,7 +728,8 @@ dialog {
   flex: 1;
   min-width: 0;
   justify-content: start;
-  padding: 0;
+  --ts-btn-pad-x-ratio: 0;
+  --ts-btn-pad-y-ratio: 0;
   text-align: left;
   color: var(--ink);
 }
@@ -864,7 +864,9 @@ body:has(#drawer[open]) {
 #choices button {
   width: 100%;
   height: auto;
-  padding: var(--ts-sp-3) var(--ts-sp-2);
+  min-height: var(--ts-btn-h);
+  --ts-btn-pad-x-ratio: .42;
+  --ts-btn-pad-y-ratio: .25;
   border-bottom: 1px solid var(--edge);
   border-radius: 0;
 }
@@ -1020,14 +1022,13 @@ body:has(#drawer[open]) {
   align-items: center;
   width: 46%;
 }
-#preset { padding-left: var(--ts-sp-3); field-sizing: fixed; }
+#preset { padding-inline-start: var(--field-pad-x); field-sizing: fixed; }
 #metadata { margin: var(--ts-sp-5); }
 #metadata summary { cursor: pointer; }
 #metadata p, #metadataStatus { color: var(--muted); font-size: 13px; }
 #metadata label { display: block; margin: var(--ts-sp-3) 0; }
 #metadataStatus { display: block; margin-top: var(--ts-sp-2); }
 #apiKey { width: 100%; margin-top: var(--ts-sp-2); }
-#info-toggle { padding-inline: var(--ts-sp-1); }
 
 /* Wide console: information and artwork are one display; the bottom rail is
    transport + playlist. Keep mobile and the cover-first Pulse layout intact. */
@@ -1093,7 +1094,6 @@ body:has(#drawer[open]) {
   }
   :root:not([data-skin='pulse']) main #openQueue {
     margin-inline-start: 0;
-    padding-inline: var(--ts-sp-2);
   }
   :root:not([data-skin='pulse']) main #note {
     grid-row: 4;
@@ -1108,8 +1108,11 @@ body:has(#drawer[open]) {
   }
 }
 @container (681px <= width < 840px) {
-  :root:not([data-skin='pulse']) main #openQueue span {
-    display: none;
+  :root:not([data-skin='pulse']) main #openQueue span { display: none; }
+  :root:not([data-skin='pulse']) main #openQueue {
+    --ts-btn-pad-x-ratio: 0;
+    --ts-btn-pad-y-ratio: 0;
+    width: var(--ts-btn-h);
   }
 }
 
@@ -1153,12 +1156,7 @@ main > header #video[aria-pressed=true] {
   border-color: var(--ts-this-bg-border-0);
 }
 main > header #settings {
-  --ts-btn-icon-ratio: .48;
-  padding: 0;
-}
-main > header #settings > svg {
-  width: calc(var(--field-height) * .48);
-  height: calc(var(--field-height) * .48);
+  --ts-btn-icon-ratio: 1.55;
 }
 main > header #settings:hover { color: var(--accent); }
 main > header .choice > select:is(:hover, :focus-visible, :open) { background: transparent; }
@@ -1166,6 +1164,5 @@ main > header .choice:has(select:open) { border-color: var(--accent); }
 main > header small { padding-inline-start: var(--ts-sp-2); }
 @container (max-width:475px) {
   main > header { --header-gap: var(--ts-sp-1); }
-  main > header #video { padding-inline: var(--ts-sp-1); }
   main > header .choice { flex: 0 1 auto; }
 }

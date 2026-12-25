@@ -29,7 +29,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 ]
 ```
 
-**Pulse** usa un panel alto con la portada de fondo, sin duplicar la imagen. Video está apagado por defecto y su preferencia se guarda por tema. Si se activa, se muestra una vista flotante del iframe oficial, adaptada en pantallas bajas para mantener libres los controles del player.
+**Pulse** usa un panel alto con la portada de fondo, sin duplicar la imagen. Video está apagado por defecto y su preferencia se guarda por tema. Si se activa, se muestra una ventana fija del iframe oficial por encima del player, incluso con la playlist fijada. Arrastrá la cabecera; el botón diagonal cambia el tamaño con clic, arrastre o flechas, y el borde inferior derecho admite el resize CSS nativo donde el navegador lo soporta. La X muestra nuevamente solo la portada, sin detener la pista. No es el Picture-in-Picture nativo del sistema operativo.
 
 ## Integración
 
@@ -43,4 +43,6 @@ La [IFrame Player API](https://developers.google.com/youtube/iframe_api_referenc
 - `assets/images/` contiene las ilustraciones. Los íconos SVG están en `assets/js/icons.js`. La personalización, la lectura de fuentes y el reproductor se separan en módulos ES.
 - Ejecutá `node sources.test.mjs` con Node 22.12+ para probar la lectura de enlaces y JSON.
 
-- Prueba opcional de interfaz sin audio ni solicitudes externas: `python ui.test.py` (requiere Python Playwright y Chromium instalados solo en el entorno de pruebas). Verifica transporte simulado, tamaño de video, picker, sidebar, temas y persistencia en cuatro viewports. No verifica reproducción real de YouTube.
+- Prueba opcional de interfaz sin audio ni solicitudes externas: `python ui.test.py` (requiere Python Playwright y Chromium instalados solo en el entorno de pruebas). Verifica transporte simulado, tamaño de video, picker, sidebar, temas y persistencia en cinco viewports. No verifica reproducción real de YouTube.
+
+- `python window.test.py`: comprueba ratios y herencia de altura, ventanas superpuestas con cola fijada, resize por clic/arrastre/teclado/nativo, pie de playlist y máximo de recálculos en una ráfaga de arrastre. Ver `AGENTS.md`.

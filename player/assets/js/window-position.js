@@ -9,7 +9,7 @@ export function movableDeck(main) {
   const control = 'button, select, input, label, a, textarea, [contenteditable], [role=button]'
   const viewport = window.visualViewport
   const inset = 4
-  let x = 0, y = 0, dock, video, bounds, drag, frame = 0, pending, forcedInline = false
+  let x = 0, y = 0, dock, video, bounds, drag, frame = 0, pending, suppressResizeClick = false
   const clamp = (n, lo, hi) => Math.min(Math.max(n, lo), Math.max(lo, hi))
   const rect = (r) => ({x:r.left,y:r.top,w:r.width,h:r.height})
   const getBounds = () => ({
@@ -17,19 +17,12 @@ export function movableDeck(main) {
     w: viewport?.width ?? document.documentElement.clientWidth,
     h: viewport?.height ?? document.documentElement.clientHeight
   })
-  const intersects = (a,b) => b && a.x < b.x+b.w+inset && a.x+a.w+inset > b.x &&
-    a.y < b.y+b.h+inset && a.y+a.h+inset > b.y
-  function place(r, obstacle) {
-    const minX=bounds.x+inset, minY=bounds.y+inset
-    const maxX=bounds.x+bounds.w-inset-r.w, maxY=bounds.y+bounds.h-inset-r.h
-    const p={...r,x:clamp(r.x,minX,maxX),y:clamp(r.y,minY,maxY)}
-    if (!intersects(p,obstacle)) return p
-    const candidates=[
-      {...p,x:obstacle.x-p.w-inset}, {...p,x:obstacle.x+obstacle.w+inset},
-      {...p,y:obstacle.y-p.h-inset}, {...p,y:obstacle.y+obstacle.h+inset}
-    ].filter(c=>c.x>=minX && c.x<=maxX && c.y>=minY && c.y<=maxY)
-    candidates.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))
-    return candidates[0] ?? p
+  // Two independent windows: overlap is intentional. Bound each one
+  // only to the visual viewport; never constrain it against the other.
+  function place(r) {
+    return {...r,
+      x:clamp(r.x,bounds.x+inset,bounds.x+bounds.w-inset-r.w),
+      y:clamp(r.y,bounds.y+inset,bounds.y+bounds.h-inset-r.h)}
   }
   function setStyle(el, prop, value) {
     if (el.style[prop] !== value) el.style[prop] = value
@@ -37,7 +30,7 @@ export function movableDeck(main) {
   function mainPosition(nx,ny) {
     if (!main.hasAttribute('data-movable')) nx=ny=0
     else {
-      const p=place({...dock,x:dock.x+nx,y:dock.y+ny},video)
+      const p=place({...dock,x:dock.x+nx,y:dock.y+ny})
       nx=p.x-dock.x; ny=p.y-dock.y
     }
     if (nx===x && ny===y) return
@@ -45,38 +38,48 @@ export function movableDeck(main) {
     setStyle(main,'left',x+'px')
     setStyle(main,'top',y+'px')
   }
-  function videoPosition(nx,ny,width=video?.w) {
+  function videoPosition(nx,ny,width=video?.w,height=video?.h) {
     if (!video) return
-    const bar=video.h-(video.w-2)*2/3
-    const maxWidth=Math.min(bounds.w-2*inset, (bounds.h-bar-2*inset)*1.5+2)
-    width=clamp(width,Math.min(302,maxWidth),maxWidth)
-    const size={w:width,h:(width-2)*2/3+bar}
-    const p=place({x:nx,y:ny,...size},{...dock,x:dock.x+x,y:dock.y+y})
-    // Keep controls clear. If a requested enlargement leaves no legal
-    // rectangle, keep the previous usable geometry rather than cover the deck.
-    if (intersects(p,{...dock,x:dock.x+x,y:dock.y+y})) return
+    const maxW=Math.max(1,bounds.w-2*inset), maxH=Math.max(1,bounds.h-2*inset)
+    const minW=Math.min(202,maxW), minH=Math.min(160,maxH)
+    const p=place({x:nx,y:ny,w:clamp(width,minW,maxW),h:clamp(height,minH,maxH)})
     video=p
-    setStyle(media,'left',p.x+'px')
-    setStyle(media,'top',p.y+'px')
-    setStyle(media,'right','auto')
-    setStyle(media,'bottom','auto')
-    setStyle(media,'width',p.w+'px')
+    for (const [key,value] of Object.entries({
+      left:p.x+'px',top:p.y+'px',right:'auto',bottom:'auto',
+      width:p.w+'px',height:p.h+'px',minWidth:minW+'px',minHeight:minH+'px',
+      maxWidth:maxW+'px',maxHeight:maxH+'px'
+    })) setStyle(media,key,value)
+  }
+  function changeVideoSize() {
+    if (!video) return
+    const maxW=Math.max(1,bounds.w-2*inset)
+    const target=Math.min(460,maxW)
+    const grow=video.w<target-12
+    const width=grow?target:Math.min(302,maxW)
+    videoPosition(video.x,video.y,width,video.h*width/video.w)
   }
   function measure() {
-    const nextBounds=getBounds()
-    const visible=document.documentElement.dataset.skin==='pulse' &&
+    bounds=getBounds()
+    // A manual top-layer popover escapes any overflow/containing block
+    // without moving the iframe node. Older browsers retain fixed CSS.
+    const show=document.documentElement.dataset.skin==='pulse' &&
       main.querySelector('#video').getAttribute('aria-pressed')==='true' &&
       !main.querySelector('#embed').hidden
-    if (!visible || !bounds || nextBounds.w!==bounds.w || nextBounds.h!==bounds.h) forcedInline=false
-    bounds=nextBounds
-    const inline=forcedInline || bounds.w<310 || bounds.h<=800
-    if (media.hasAttribute('data-inline')!==inline) media.toggleAttribute('data-inline',inline)
+    if (typeof media.showPopover==='function') {
+      if (show && !media.hasAttribute('popover')) {
+        media.setAttribute('popover','manual')
+        media.showPopover()
+      } else if (!show && media.hasAttribute('popover')) {
+        if (media.matches(':popover-open')) media.hidePopover()
+        media.removeAttribute('popover')
+      }
+    }
     const m=rect(main.getBoundingClientRect())
     dock={...m,x:m.x-x,y:m.y-y}
     const fixed=getComputedStyle(media).position==='fixed' && media.offsetWidth>0
     if (!fixed) {
       video=undefined
-      for (const key of ['left','top','right','bottom','width']) setStyle(media,key,'')
+      for (const key of ['left','top','right','bottom','width','height','minWidth','minHeight','maxWidth','maxHeight']) setStyle(media,key,'')
     } else {
       video=rect(media.getBoundingClientRect())
     }
@@ -99,17 +102,7 @@ export function movableDeck(main) {
       chrome.removeAttribute('aria-label')
     }
     mainPosition(x,y)
-    if (video) {
-      videoPosition(video.x,video.y)
-      if (intersects(video,{...dock,x:dock.x+x,y:dock.y+y})) {
-        // A pinned playlist or enlarged console may leave no legal floating
-        // placement. Preserve interaction and the mounted iframe in flow.
-        forcedInline=true
-        media.setAttribute('data-inline','')
-        for (const key of ['left','top','right','bottom','width']) setStyle(media,key,'')
-        video=undefined
-      }
-    }
+    if (video) videoPosition(video.x,video.y)
     // The mobile browser's visible viewport can be smaller than 100dvh
     // (desktop site mode, browser toolbar or virtual keyboard).
     if (drawer.open) {
@@ -130,7 +123,7 @@ export function movableDeck(main) {
     const dx=clientX-drag.sx, dy=clientY-drag.sy
     if (drag.kind==='main') mainPosition(drag.x+dx,drag.y+dy)
     else if (drag.kind==='video') videoPosition(drag.x+dx,drag.y+dy)
-    else videoPosition(drag.x,drag.y,drag.w+dx)
+    else videoPosition(drag.x,drag.y,drag.w+dx,drag.h+dy)
   }
   function bind(el,kind,enabled) {
     el.addEventListener('pointerdown',event=>{
@@ -138,7 +131,7 @@ export function movableDeck(main) {
       measure()
       const p=kind==='main'?{x,y}:video
       if (!p) return
-      drag={kind,id:event.pointerId,sx:event.clientX,sy:event.clientY,x:p.x,y:p.y,w:p.w}
+      drag={kind,id:event.pointerId,sx:event.clientX,sy:event.clientY,x:p.x,y:p.y,w:p.w,h:p.h,moved:false}
       if (kind==='main') main.dataset.dragging=''
       else media.dataset.moving=''
       el.setPointerCapture(event.pointerId)
@@ -147,6 +140,7 @@ export function movableDeck(main) {
     })
     el.addEventListener('pointermove',event=>{
       if (!drag || drag.id!==event.pointerId || drag.kind!==kind) return
+      if (Math.hypot(event.clientX-drag.sx,event.clientY-drag.sy)>4) drag.moved=true
       pending={clientX:event.clientX,clientY:event.clientY}
       if (!frame) frame=requestAnimationFrame(apply)
     })
@@ -154,6 +148,11 @@ export function movableDeck(main) {
       if (!drag || drag.id!==event.pointerId || drag.kind!==kind) return
       if (frame) cancelAnimationFrame(frame)
       apply()
+      if (kind==='resize' && event.type==='pointerup') {
+        suppressResizeClick=true
+        if (!drag.moved) changeVideoSize()
+        setTimeout(()=>{suppressResizeClick=false},350)
+      }
       drag=undefined
       delete main.dataset.dragging
       delete media.dataset.moving
@@ -167,7 +166,7 @@ export function movableDeck(main) {
         event.preventDefault(); measure()
         if (kind==='main') mainPosition(x+delta[0],y+delta[1])
         else if (kind==='video' && video) videoPosition(video.x+delta[0],video.y+delta[1])
-        else if (video) videoPosition(video.x,video.y,video.w+delta[0]+delta[1])
+        else if (video) videoPosition(video.x,video.y,video.w+delta[0],video.h+delta[1])
       } else if (kind==='main' && ['Home','Escape'].includes(event.key)) {
         event.preventDefault(); mainPosition(0,0)
       }
@@ -176,6 +175,7 @@ export function movableDeck(main) {
   bind(header,'main',()=>main.hasAttribute('data-movable'))
   bind(chrome,'video',()=>!!video)
   bind(resize,'resize',()=>!!video)
+  resize.addEventListener('click',()=>{if (!suppressResizeClick) {measure();changeVideoSize()}})
   header.addEventListener('dblclick',event=>{
     if (!event.target.closest(control)) {measure();mainPosition(0,0)}
   })
