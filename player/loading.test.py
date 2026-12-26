@@ -1,0 +1,76 @@
+"""Playlist import and API recovery; all external media requests blocked."""
+from functools import partial
+from http.server import ThreadingHTTPServer
+from importlib.util import spec_from_file_location, module_from_spec
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent
+spec = spec_from_file_location('ui', ROOT / 'ui.test.py')
+ui = module_from_spec(spec)
+spec.loader.exec_module(ui)
+MOCK = ui.MOCK.replace('getDuration(){return 240}', """
+  cuePlaylist(){this.list=['abcdefghijk','01234567890'];this.o.events.onStateChange({data:5})}
+  getPlaylist(){return this.list || []}
+  getDuration(){return 240}
+""") + "\nwindow.onYouTubeIframeAPIReady?.();"
+
+def run(browser, url):
+    context = browser.new_context(viewport={'width':390,'height':844}, has_touch=True)
+    attempts = []
+    def route(r):
+        u = r.request.url
+        if u.startswith(url):
+            r.continue_()
+        elif u == 'https://www.youtube.com/iframe_api':
+            attempts.append(u)
+            if len(attempts) == 1:
+                r.abort('blockedbyclient')
+            else:
+                r.fulfill(content_type='application/javascript', body=MOCK)
+        elif r.request.resource_type == 'image':
+            r.fulfill(path=ROOT / 'assets/images/sunset.webp')
+        else:
+            r.abort()
+    context.route('**/*',route)
+    page=context.new_page()
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.add_init_script("""if (location.protocol==='http:' || location.protocol==='https:') localStorage.setItem('waveline.v1', JSON.stringify({lists:[{name:'Mix',listId:'PLtest1234567',tracks:[]}],likes:[],selected:0,skin:'pulse',volume:0,styles:{},examplesChecked:true,pinned:true}))""")
+    page.goto(url)
+    page.wait_for_function("document.querySelector('#quickList').options[0]?.text==='Mix'")
+    page.locator('#play').click()
+    page.wait_for_function("document.querySelector('#note').textContent.includes('API de YouTube')")
+    assert page.locator('#state').text_content()=='No disponible'
+    assert page.locator('script[src="https://www.youtube.com/iframe_api"]').count()==0
+    page.locator('#play').click()
+    page.wait_for_function("document.querySelectorAll('#rows .row').length===2")
+    page.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
+    assert len(attempts)==2
+    assert page.evaluate("JSON.parse(localStorage.getItem('waveline.v1')).lists[0].tracks.length")==2
+    page.locator('#stop').click()
+    page.locator('#openQueue').click()
+    page.locator('#add').click()
+    page.locator('#name').fill('Inline')
+    page.locator('#editor textarea').fill('https://www.youtube.com/watch_videos?video_ids=abcdefghijk,01234567890')
+    page.locator('#editor form').evaluate('form=>form.requestSubmit()')
+    page.wait_for_function("document.querySelector('#quickList').selectedOptions[0]?.text==='Inline'")
+    assert page.evaluate("JSON.parse(localStorage.getItem('waveline.v1')).lists[1].tracks.length")==2
+    assert len(attempts)==2
+    assert not errors, errors
+    context.close()
+
+if __name__=='__main__':
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(ui.Handler,directory=str(ROOT))) as server:
+        worker=Thread(target=server.serve_forever,daemon=True)
+        worker.start()
+        try:
+            with sync_playwright() as p:
+                browser=p.chromium.launch()
+                run(browser,f'http://127.0.0.1:{server.server_port}/')
+                browser.close()
+        finally:
+            server.shutdown()
+            worker.join()
+    print('PASS: blocked API, retry, remote queue, inline import')

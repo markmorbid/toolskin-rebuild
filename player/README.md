@@ -11,7 +11,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 
 ## Biblioteca
 
-- **Agregar** acepta un enlace de playlist pública o varios videos de YouTube, uno por línea. Si el enlace incluye `list`, se interpreta como playlist. Para agregar solo un video, pegá su ID o quitá ese parámetro.
+- **Agregar** acepta un enlace de playlist pública o varios videos de YouTube, uno por línea, IDs separados por coma/espacio o un enlace inline con `video_ids` o `playlist`. Si el enlace incluye `list`, se interpreta como playlist. Para agregar solo un video, pegá su ID o quitá ese parámetro.
 - **Editar** permite renombrar, reordenar y eliminar líneas en las listas locales. Cada línea admite `ID | Artista - Tema`. Las playlists remotas se actualizan con el botón de sincronización. Al sumarles videos se crea una copia local.
 - **Biblioteca JSON** importa listas sin borrar las existentes. La exportación incluye favoritos como una lista más. Las preferencias y las listas se guardan en el navegador, por origen. Exportá una copia antes de cambiar de dominio.
 - **Video** en el encabezado alterna entre portada y vista de video mediante CSS, sin invocar Play/Pausa, reemplazar el iframe ni modificar la posición. La preferencia se conserva al cambiar de tema o pista. Si Video está apagado, la portada reemplaza visualmente el iframe. La continuidad de un iframe no visible depende de YouTube y del navegador. **Pausa** conserva la posición; **Stop** detiene el iframe, reinicia el contador a 00:00 y conserva la pista elegida para el siguiente Play. Las imágenes se solicitan por ID. Si falla la primera solicitud, se prueba la ruta opcional de Vercel `player/art/:id` y otro dominio de miniaturas de YouTube antes de recurrir a la ilustración local. YouTube puede mostrar su marca, avisos o enlaces propios.
@@ -33,7 +33,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 
 ## Integración
 
-La [IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) se carga bajo demanda. Solo la precarga opcional usa YouTube Data API. Los nombres desconocidos muestran el ID hasta que YouTube entrega el título durante la reproducción. El navegador puede exigir otro clic. La disponibilidad depende del propietario, la región, los permisos de inserción y el envío del Referer. El reproductor oficial transmite video y sonido juntos. Se utiliza controls=0, fs=0 y rel=0; este último limita recomendaciones al mismo canal, no las elimina. La marca, el avatar, el título y otros elementos propios de YouTube no se pueden desactivar mediante parámetros documentados.
+La [IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) se carga bajo demanda. Solo la precarga opcional usa YouTube Data API. Los nombres desconocidos muestran el ID hasta que YouTube entrega el título durante la reproducción. El navegador puede exigir otro clic. La disponibilidad depende del propietario, la región, los permisos de inserción y el envío del Referer. Los errores indican si falló el script, el iframe o YouTube devolvió un código; Play reintenta una carga fallida del script sin borrar la biblioteca. El reproductor oficial transmite video y sonido juntos. Se utiliza controls=0, fs=0 y rel=0; este último limita recomendaciones al mismo canal, no las elimina. La marca, el avatar, el título y otros elementos propios de YouTube no se pueden desactivar mediante parámetros documentados.
 
 ## Personalización y mantenimiento
 
@@ -46,3 +46,5 @@ La [IFrame Player API](https://developers.google.com/youtube/iframe_api_referenc
 - Prueba opcional de interfaz sin audio ni solicitudes externas: `python ui.test.py` (requiere Python Playwright y Chromium instalados solo en el entorno de pruebas). Verifica transporte simulado, tamaño de video, picker, sidebar, temas y persistencia en cinco viewports. No verifica reproducción real de YouTube.
 
 - `python window.test.py`: comprueba ratios y herencia de altura, ventanas superpuestas con cola fijada, resize por clic/arrastre/teclado/nativo, pie de playlist y máximo de recálculos en una ráfaga de arrastre. Ver `AGENTS.md`.
+
+- `python loading.test.py`: bloquea la primera solicitud de la API, comprueba reintento, carga remota simulada e importación inline sin conexión al contenido.

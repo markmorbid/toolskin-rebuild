@@ -1,5 +1,5 @@
 import { loadCover, fetchDurations } from './metadata.js'
-import { parse, validate } from './sources.js'
+import { parse, validate } from './sources.js?v=20261225-2255'
 import { queue, clock } from './queue.js'
 import { icon, button } from './icons.js?v=20261224-2055'
 import { appearance } from './appearance.js'
@@ -437,15 +437,47 @@ function fail(message) {
   status('No disponible')
   $('note').textContent = message
 }
+let apiRequest
 function requestAPI() {
-  if (window.YT?.Player) return Promise.resolve()
-  return new Promise((resolve, reject) => {
-    window.onYouTubeIframeAPIReady = resolve
+  if (typeof window.YT?.Player === 'function') return Promise.resolve()
+  if (apiRequest) return apiRequest
+  apiRequest = new Promise((resolve, reject) => {
     const script = document.createElement('script')
+    const previous = window.onYouTubeIframeAPIReady
+    let settled = false
+    const finish = (error) => {
+      if (settled) return
+      settled = true
+      clearTimeout(deadline)
+      script.onerror = null
+      if (window.onYouTubeIframeAPIReady === onReady) window.onYouTubeIframeAPIReady = previous
+      if (error) {
+        script.remove()
+        reject(error)
+      } else resolve()
+    }
+    const onReady = () => {
+      if (typeof window.YT?.Player === 'function') finish()
+      else finish(Error('La API de YouTube cargó sin reproductor.'))
+    }
+    const deadline = setTimeout(() => finish(Error('La API de YouTube no respondió. Revisá la conexión y recargá la página.')), 15000)
+    window.onYouTubeIframeAPIReady = onReady
     script.src = 'https://www.youtube.com/iframe_api'
-    script.onerror = reject
+    script.onerror = () => finish(Error('No se pudo cargar la API de YouTube. Revisá la conexión o si el navegador bloquea los scripts de YouTube; luego reintentá.'))
     document.head.append(script)
-  })
+  }).finally(() => { apiRequest = null })
+  return apiRequest
+}
+function playerError(code) {
+  const detail = {
+    2: 'El enlace o ID no es válido.',
+    5: 'El reproductor HTML5 no pudo iniciar.',
+    100: 'El video no existe o es privado.',
+    101: 'El propietario no permite reproducir este video fuera de YouTube.',
+    150: 'El propietario no permite reproducir este video fuera de YouTube.',
+    153: 'YouTube no recibió el encabezado Referer. Revisá la configuración del navegador.',
+  }[code] || 'No se pudo cargar el contenido.'
+  return 'YouTube' + (code ? ' (' + code + ')' : '') + ': ' + detail
 }
 async function start(i, refresh = false) {
   if (!current() || (!tracks().length && !current().listId)) {
@@ -467,10 +499,10 @@ async function start(i, refresh = false) {
   const loadList = refresh || !track()
   let received = false
   status('Conectando')
-  timeout = setTimeout(() => fail('YouTube no respondió. Reintentá.'), 15000)
   try {
     await requestAPI()
     if (attempt !== version) return
+    timeout = setTimeout(() => fail('El reproductor de YouTube no respondió. Reintentá.'), 25000)
     const mount = document.createElement('div')
     $('embed').append(mount)
     showVideo(true)
@@ -509,9 +541,8 @@ async function start(i, refresh = false) {
         onAutoplayBlocked() {
           if (attempt === version) status('Pulsá reproducir')
         },
-        onError() {
-          if (attempt === version)
-            fail('YouTube bloqueó el contenido o el enlace no está disponible.')
+        onError({ data }) {
+          if (attempt === version) fail(playerError(data))
         },
         onStateChange({ data }) {
           if (attempt !== version || !ready) return
@@ -540,11 +571,11 @@ async function start(i, refresh = false) {
         },
       },
     })
-  } catch {
-    if (attempt === version) fail('No se pudo conectar con YouTube.')
+  } catch (error) {
+    if (attempt === version) fail(error instanceof Error ? error.message : 'No se pudo iniciar el reproductor de YouTube.')
   }
   function readList() {
-    if (received) return
+    if (received || attempt !== version || !ready) return
     const ids = player.getPlaylist()
     if (!ids?.length) return
     clearInterval(playlistTimer)

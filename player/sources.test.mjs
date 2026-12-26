@@ -106,3 +106,11 @@ test('las portadas reintentan el mismo ID y agotan las alternativas antes de usa
   loadCover(img, '')
   assert.equal(img.src, 'assets/images/sunset.webp')
 })
+test('listas inline de WebDeck y IDs concatenados', () => {
+  for (const source of [
+    'https://www.youtube.com/watch_videos?video_ids=abcdefghijk,01234567890',
+    'https://www.youtube.com/embed/abcdefghijk?playlist=01234567890',
+    'abcdefghijk,01234567890',
+  ]) assert.deepEqual(parse(source,'Inline').tracks.map(t=>t.id), ['abcdefghijk','01234567890'])
+  assert.equal(parse('PLabcDef_01234567890','Remota').listId,'PLabcDef_01234567890')
+})

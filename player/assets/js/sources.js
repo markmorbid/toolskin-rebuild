@@ -26,12 +26,23 @@ export function parse(text, name) {
     .split(/\r?\n/)
     .filter((line) => line.trim())
   const list = { name: name.trim(), tracks: [] }
+  if (lines.length === 1 && /^(?:PL|RD|UU|OLAK5uy_|FL|UL)[\w-]+$/.test(lines[0].trim()) &&
+      !/^[\w-]{11}$/.test(lines[0].trim())) {
+    list.listId = playlist(lines[0].trim())
+    list.name ||= 'YouTube · ' + list.listId.slice(-6)
+    return list
+  }
   for (const raw of lines) {
     const [source, ...parts] = raw.split('|')
     const title = parts.join('|').trim()
     const line = source.trim()
     if (/^[\w-]{11}$/.test(line)) {
       list.tracks.push(video(line, title))
+      continue
+    }
+    const ids = line.split(/[\s,]+/)
+    if (ids.length > 1 && ids.every(id => /^[\w-]{11}$/.test(id))) {
+      list.tracks.push(...ids.map((id, i) => video(id, i === 0 ? title : '')))
       continue
     }
     const url = new URL(line.includes('://') ? line : 'https://' + line)
@@ -42,24 +53,22 @@ export function parse(text, name) {
       )
     )
       throw Error('Usá enlaces de YouTube.')
+    const [, type, key] = url.pathname.split('/')
+    const first = url.hostname === 'youtu.be' ? type
+      : ['shorts', 'embed', 'live'].includes(type) ? key : url.searchParams.get('v')
+    const inline = url.searchParams.get('video_ids') || url.searchParams.get('playlist')
     const id = url.searchParams.get('list')
-    if (id) {
+    if (inline) {
+      if (first) list.tracks.push(video(first, title))
+      list.tracks.push(...inline.split(',').map(id => video(id.trim())))
+    } else if (id) {
       if (lines.length > 1) throw Error('Agregá una playlist por vez.')
       list.listId = playlist(id)
     } else {
-      const [, type, key] = url.pathname.split('/')
-      list.tracks.push(
-        video(
-          url.hostname === 'youtu.be'
-            ? type
-            : ['shorts', 'embed', 'live'].includes(type)
-              ? key
-              : url.searchParams.get('v'),
-          title,
-        ),
-      )
+      list.tracks.push(video(first, title))
     }
   }
+  if (list.listId && list.tracks.length) throw Error('Agregá una playlist por vez.')
   if (!list.listId && !list.tracks.length) throw Error('Pegá un enlace de YouTube.')
   list.name ||= list.listId ? 'YouTube · ' + list.listId.slice(-6) : 'Mis videos'
   return list
