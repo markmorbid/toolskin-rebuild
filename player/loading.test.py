@@ -3,6 +3,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 from importlib.util import spec_from_file_location, module_from_spec
 from pathlib import Path
+from urllib.parse import urlparse, parse_qs
 from threading import Thread
 from playwright.sync_api import sync_playwright
 
@@ -31,6 +32,11 @@ def run(browser, url):
                 r.abort('blockedbyclient')
             else:
                 r.fulfill(content_type='application/javascript', body=MOCK)
+        elif u.startswith('https://www.youtube.com/oembed?'):
+            source=parse_qs(urlparse(u).query)['url'][0]
+            data=parse_qs(urlparse(source).query)
+            title='Remote named' if 'list' in data else 'Track '+data['v'][0]
+            r.fulfill(json={'title':title}, headers={'Access-Control-Allow-Origin':'*'})
         elif r.request.resource_type == 'image':
             r.fulfill(path=ROOT / 'assets/images/sunset.webp')
         else:
@@ -59,6 +65,21 @@ def run(browser, url):
     page.locator('#editor form').evaluate('form=>form.requestSubmit()')
     page.wait_for_function("document.querySelector('#quickList').selectedOptions[0]?.text==='Inline'")
     assert page.evaluate("JSON.parse(localStorage.getItem('waveline.v1')).lists[1].tracks.length")==2
+    assert len(attempts)==2
+    # A new arbitrary playlist gets its own title and track names through
+    # public metadata, rather than waiting until every track is played.
+    page.locator('#add').click()
+    page.locator('#editor textarea').fill('https://www.youtube.com/playlist?list=PLtestSecond')
+    page.locator('#editor form').evaluate('form=>form.requestSubmit()')
+    page.wait_for_function("JSON.parse(localStorage.getItem('waveline.v1')).lists.some(x=>x.name==='Remote named' && x.tracks.length===2 && x.tracks.every(t=>t.title.startsWith('Track ')))")
+    # Mark's provided playlist is available immediately from the checked
+    # local metadata cache, without a key, iframe or manual file import.
+    page.locator('#add').click()
+    page.locator('#editor textarea').fill('https://www.youtube.com/playlist?list=PL9QxBkqgiDK8L2OSTjnA_Dv6j870oiqvf')
+    page.locator('#editor form').evaluate('form=>form.requestSubmit()')
+    page.wait_for_function("JSON.parse(localStorage.getItem('waveline.v1')).lists.some(x=>x.name==='VJ Sets' && x.tracks.length===29 && x.tracks.every(t=>t.title && t.duration))")
+    assert page.locator('#quickList option:checked').text_content()=='VJ Sets'
+    assert page.locator('#embed iframe').count()==0
     assert len(attempts)==2
     assert not errors, errors
     context.close()

@@ -45,3 +45,68 @@ export async function fetchDurations(tracks, key, signal) {
   }
   return durations
 }
+
+// Public metadata only. oEmbed returns the title of a playlist or video,
+// independently of whether playback is enabled in an embedded player.
+async function embedTitle(source, signal) {
+  const query = new URLSearchParams({ url: source, format: 'json' })
+  const r = await fetch('https://www.youtube.com/oembed?' + query, { signal })
+  if (!r.ok) throw Error('No se pudo consultar el título.')
+  const data = await r.json()
+  return typeof data.title === 'string' ? data.title.trim().slice(0, 300) : ''
+}
+export function fetchPlaylistTitle(id, signal) {
+  return embedTitle('https://www.youtube.com/playlist?list=' + encodeURIComponent(id), signal)
+}
+export async function fetchTrackTitles(tracks, signal) {
+  const missing = [...new Set(tracks.filter(t => !t.title).map(t => t.id))]
+  const titles = new Map()
+  let cursor = 0
+  async function worker() {
+    while (cursor < missing.length && !signal?.aborted) {
+      const id = missing[cursor++]
+      try {
+        const title = await embedTitle('https://www.youtube.com/watch?v=' + encodeURIComponent(id), signal)
+        if (title) titles.set(id, title)
+      } catch {}
+    }
+  }
+  await Promise.all(Array.from({length: Math.min(4, missing.length)}, worker))
+  return titles
+}
+export async function fetchPlaylistDetails(id, key, signal) {
+  async function read(resource, params) {
+    const r = await fetch('https://www.googleapis.com/youtube/v3/' + resource + '?' + new URLSearchParams(params), {
+      headers: { 'X-Goog-Api-Key': key }, signal, cache: 'no-store',
+    })
+    if (!r.ok) throw Error('No se pudo consultar la playlist en YouTube Data API.')
+    return r.json()
+  }
+  const info = await read('playlists', {part:'snippet',id,fields:'items(snippet/title)'})
+  const name = info.items?.[0]?.snippet?.title
+  if (!name) throw Error('Playlist no disponible.')
+  const tracks = []
+  const tokens = new Set()
+  let pageToken = ''
+  do {
+    const page = await read('playlistItems', {
+      part:'snippet',playlistId:id,maxResults:50,
+      fields:'nextPageToken,items(snippet(title,resourceId/videoId))',
+      ...(pageToken ? {pageToken} : {}),
+    })
+    for (const item of page.items || []) {
+      const videoId = item.snippet?.resourceId?.videoId
+      if (/^[\w-]{11}$/.test(videoId || '')) tracks.push({id:videoId,title:item.snippet.title || ''})
+    }
+    pageToken = page.nextPageToken || ''
+    if (pageToken && tokens.has(pageToken)) throw Error('Paginación de playlist inválida.')
+    tokens.add(pageToken)
+  } while (pageToken)
+  if (!tracks.length) throw Error('Playlist sin temas disponibles.')
+  // Names and IDs remain useful even if duration lookup fails.
+  try {
+    const times = await fetchDurations(tracks, key, signal)
+    for (const t of tracks) if (times.has(t.id)) t.duration = times.get(t.id)
+  } catch (error) { if (signal?.aborted) throw error }
+  return {name, tracks}
+}

@@ -1,4 +1,4 @@
-import { loadCover, fetchDurations } from './metadata.js'
+import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=20261225-2332'
 import { parse, validate } from './sources.js?v=20261225-2255'
 import { queue, clock } from './queue.js'
 import { icon, button } from './icons.js?v=20261224-2055'
@@ -106,7 +106,46 @@ function artwork(id = '') {
     $('player-info').style.setProperty('--cover', 'url("' + url + '")')
   })
 }
-let durationRequest
+let durationRequest, listRequest
+const titleRequests = new WeakMap()
+let snapshots
+async function snapshot(id) {
+  snapshots ||= fetch('playlist-snapshots.json?v=20261225-2332').then(r => {
+    if (!r.ok) throw Error('No disponible')
+    return r.json()
+  }).catch(() => [])
+  const items = await snapshots
+  return items.find(list => list.listId === id)
+}
+function applyRemoteName(list, name) {
+  if (name && list.name === 'YouTube · ' + list.listId.slice(-6)) {
+    list.name = name.slice(0,100)
+  }
+}
+function updateRemoteTracks(list, items) {
+  const previous = new Map(list.tracks.map(t => [t.id, t]))
+  list.tracks = items.map(t => {
+    const old = previous.get(t.id)
+    return {id:t.id,title:old?.title || t.title || '',
+      ...(old?.duration || t.duration ? {duration:old?.duration || t.duration} : {})}
+  })
+}
+async function enrichTitles(list) {
+  if (!list || titleRequests.has(list) || !list.tracks.some(t => !t.title)) return
+  const request = new AbortController()
+  titleRequests.set(list, request)
+  const deadline = setTimeout(() => request.abort(), 30000)
+  try {
+    const titles = await fetchTrackTitles(list.tracks, request.signal)
+    if (!lists.includes(list)) return
+    for (const t of list.tracks) if (!t.title && titles.has(t.id)) t.title = titles.get(t.id)
+    save()
+    if (current() === list) render()
+  } finally {
+    clearTimeout(deadline)
+    titleRequests.delete(list)
+  }
+}
 function rememberDurations(durations) {
   for (const list of [...lists, { tracks: likes }]) {
     for (const item of list.tracks) {
@@ -284,6 +323,7 @@ form.onsubmit = (e) => {
     }
     $('editor').close()
     if (list.listId && !tracks().length) start(0, true)
+    else enrichTitles(current())
   } catch (err) {
     $('error').textContent = err.message
   }
@@ -455,6 +495,8 @@ $('video-close').addEventListener('touchend',event=>{
   setVideoExpanded(false)
 },{passive:false})
 function stop(label = 'Listo', explicit = false) {
+  listRequest?.abort()
+  listRequest = null
   if (explicit) resumePosition = 0
   clearInterval(playlistTimer)
   version++
@@ -524,7 +566,7 @@ function playerError(code) {
   }[code] || 'No se pudo cargar el contenido.'
   return 'YouTube' + (code ? ' (' + code + ')' : '') + ': ' + detail
 }
-async function start(i, refresh = false) {
+async function start(i, refresh = false, allowSnapshot = true) {
   if (!current() || (!tracks().length && !current().listId)) {
     if (!$('drawer').open) $('openQueue').click()
     return
@@ -547,6 +589,60 @@ async function start(i, refresh = false) {
   let received = false
   status('Conectando')
   try {
+    if (loadList) {
+      const list = current()
+      const cached = allowSnapshot ? await snapshot(list.listId) : null
+      if (attempt !== version) return
+      if (cached?.tracks?.length) {
+        const [clean] = validate([cached])
+        applyRemoteName(list, clean.name)
+        updateRemoteTracks(list, clean.tracks)
+        save()
+        checkpoint(true, false)
+        updatePickers()
+        render()
+        if (refresh) {
+          stop()
+          $('note').textContent = list.tracks.length + ' temas cargados desde la copia local (' + cached.captured + ').'
+        } else start(index)
+        return
+      }
+      const request = new AbortController()
+      listRequest = request
+      const deadline = setTimeout(() => request.abort(), 18000)
+      try {
+        const key = $('apiKey').value.trim()
+        if (key) {
+          try {
+            const details = await fetchPlaylistDetails(list.listId, key, request.signal)
+            if (attempt !== version) return
+            const [clean] = validate([{...details,listId:list.listId}])
+            applyRemoteName(list, clean.name)
+            updateRemoteTracks(list, clean.tracks)
+            save()
+            checkpoint(true, false)
+            updatePickers()
+            render()
+            if (refresh) stop()
+            else start(index)
+            return
+          } catch {
+            if (attempt !== version) return
+          }
+        }
+        const title = await fetchPlaylistTitle(list.listId, request.signal)
+        if (attempt !== version) return
+        applyRemoteName(list, title)
+        save()
+        updatePickers()
+        render()
+      } catch {
+        if (attempt !== version) return
+      } finally {
+        clearTimeout(deadline)
+        if (listRequest === request) listRequest = null
+      }
+    }
     await requestAPI()
     if (attempt !== version) return
     timeout = setTimeout(() => fail('El reproductor de YouTube no respondió. Reintentá.'), 25000)
@@ -638,12 +734,13 @@ async function start(i, refresh = false) {
     clearInterval(playlistTimer)
     received = true
     clearTimeout(timeout)
-    const previous = new Map(tracks().map((t) => [t.id, t]))
-    current().tracks = ids.map((id) => previous.get(id) || { id, title: '' })
+    const list = current()
+    updateRemoteTracks(list, ids.map(id => ({id,title:''})))
     save()
     checkpoint(true, false)
     render()
     prefetch()
+    enrichTitles(list)
     if (refresh) stop()
     else player.loadVideoById(track().id)
   }
@@ -666,7 +763,7 @@ $('play').onclick = () => {
 $('next').onclick = () => step(1)
 $('prev').onclick = () => step(-1)
 $('stop').onclick = () => stop('Detenido', true)
-$('sync').onclick = () => start(0, true)
+$('sync').onclick = () => start(0, true, false)
 $('shuffle').onclick = () => toggle('shuffle', (shuffle = !shuffle))
 $('repeat').onclick = () => toggle('repeat', (repeat = !repeat))
 document.addEventListener('keydown', (e) => {

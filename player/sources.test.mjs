@@ -1,5 +1,5 @@
 import test from 'node:test'
-import { thumbnail, loadCover, seconds, fetchDurations } from './assets/js/metadata.js'
+import { thumbnail, loadCover, seconds, fetchDurations, fetchPlaylistDetails, fetchPlaylistTitle, fetchTrackTitles } from './assets/js/metadata.js'
 import assert from 'node:assert/strict'
 import { parse, validate } from './assets/js/sources.js'
 test('videos y edición por línea', () => {
@@ -113,4 +113,31 @@ test('listas inline de WebDeck y IDs concatenados', () => {
     'abcdefghijk,01234567890',
   ]) assert.deepEqual(parse(source,'Inline').tracks.map(t=>t.id), ['abcdefghijk','01234567890'])
   assert.equal(parse('PLabcDef_01234567890','Remota').listId,'PLabcDef_01234567890')
+})
+
+test('metadatos públicos: nombre y títulos sin clave', async t => {
+  t.mock.method(globalThis,'fetch',async url=>{
+    const source=new URL(new URL(url).searchParams.get('url'))
+    return Response.json({title:source.searchParams.has('list')?'Nombre original':'Track '+source.searchParams.get('v')})
+  })
+  assert.equal(await fetchPlaylistTitle('PLtest'),'Nombre original')
+  const titles=await fetchTrackTitles([{id:'abcdefghijk'},{id:'01234567890',title:'Propio'}])
+  assert.equal(titles.get('abcdefghijk'),'Track abcdefghijk')
+  assert.equal(titles.size,1)
+})
+test('Data API: título, paginación, orden y duraciones', async t => {
+  const calls=[]
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    const u=new URL(url); assert.equal(options.headers['X-Goog-Api-Key'],'test-key')
+    assert.ok(!url.includes('test-key'))
+    calls.push(u.pathname)
+    if(u.pathname.endsWith('/playlists'))return Response.json({items:[{snippet:{title:'Mi lista'}}]})
+    if(u.pathname.endsWith('/playlistItems')){
+      const second=u.searchParams.has('pageToken')
+      return Response.json({items:[{snippet:{title:second?'B':'A',resourceId:{videoId:second?'01234567890':'abcdefghijk'}}}],...(second?{}:{nextPageToken:'next'})})
+    }
+    return Response.json({items:[{id:'abcdefghijk',contentDetails:{duration:'PT5M'}},{id:'01234567890',contentDetails:{duration:'PT2M'}}]})
+  })
+  assert.deepEqual(await fetchPlaylistDetails('PLtest','test-key'),{name:'Mi lista',tracks:[{id:'abcdefghijk',title:'A',duration:300},{id:'01234567890',title:'B',duration:120}]})
+  assert.equal(calls.length,4)
 })
