@@ -53,3 +53,5 @@ La [IFrame Player API](https://developers.google.com/youtube/iframe_api_referenc
 - `python resume.test.py`: verifica la recuperación de sesión, el segundo de inicio y Stop sin reproducir contenido externo.
 
 - En pantallas táctiles, la ventana de Pulse tiene objetivos de al menos 44 px, barra inferior para ajustar tamaño y margen de seguridad en los bordes. Los gestos capturan el puntero y bloquean el clic residual; el scroll normal se mantiene, y se contiene la recarga por overscroll mientras el video flota.
+
+- La importación de una playlist remota crea el iframe sin declarar un videoId vacío: la API real rechaza esa propiedad incluso si su valor es undefined. Si YouTube no expone los IDs de la lista, se conserva el enlace y se puede importar un JSON o IDs explícitos.

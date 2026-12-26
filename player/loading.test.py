@@ -10,7 +10,9 @@ ROOT = Path(__file__).resolve().parent
 spec = spec_from_file_location('ui', ROOT / 'ui.test.py')
 ui = module_from_spec(spec)
 spec.loader.exec_module(ui)
-MOCK = ui.MOCK.replace('getDuration(){return 240}', """
+# The actual IFrame API throws "Invalid video id" before inserting an iframe
+# if a playlist-only constructor receives an explicit undefined videoId.
+MOCK = ui.MOCK.replace('constructor(m,o){', "constructor(m,o){if ('videoId' in o && !/^[\\w-]{11}$/.test(o.videoId || '')) throw Error('Invalid video id');").replace('getDuration(){return 240}', """
   cuePlaylist(){this.list=['abcdefghijk','01234567890'];this.o.events.onStateChange({data:5})}
   getPlaylist(){return this.list || []}
   getDuration(){return 240}

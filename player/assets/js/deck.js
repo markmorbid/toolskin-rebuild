@@ -556,7 +556,9 @@ async function start(i, refresh = false) {
     player = new YT.Player(mount, {
       width: '100%',
       height: '100%',
-      videoId: loadList ? undefined : track().id,
+      // YouTube validates videoId when the key exists, even if undefined.
+      // For a playlist-only mount the supported list/listType parameters suffice.
+      ...(!loadList ? { videoId: track().id } : {}),
       playerVars: {
         ...(/^https?:$/.test(location.protocol) ? { origin: location.origin } : {}),
         playsinline: 1,
@@ -590,7 +592,12 @@ async function start(i, refresh = false) {
           if (attempt === version) status('Pulsá reproducir')
         },
         onError({ data }) {
-          if (attempt === version) fail(playerError(data))
+          if (attempt !== version) return
+          if (loadList && !received) {
+            // Some embedded playlists expose IDs even if the first video fails.
+            if (ready && player.getPlaylist()?.length) return readList()
+            fail(playerError(data) + ' No se pudo leer la lista; el enlace sigue guardado. Podés importar IDs o JSON.')
+          } else fail(playerError(data))
         },
         onStateChange({ data }) {
           if (attempt !== version || !ready) return
