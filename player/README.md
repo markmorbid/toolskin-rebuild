@@ -48,3 +48,6 @@ La [IFrame Player API](https://developers.google.com/youtube/iframe_api_referenc
 - `python window.test.py`: comprueba ratios y herencia de altura, ventanas superpuestas con cola fijada, resize por clic/arrastre/teclado/nativo, pie de playlist y máximo de recálculos en una ráfaga de arrastre. Ver `AGENTS.md`.
 
 - `python loading.test.py`: bloquea la primera solicitud de la API, comprueba reintento, carga remota simulada e importación inline sin conexión al contenido.
+
+- La sesión conserva playlist, favoritos, pista y tiempo localmente. Se toma un checkpoint cada cinco segundos durante playback y al buscar/pausar/ocultar o salir de la página. Al volver, Play recupera la posición sin autoplay; Stop reinicia a cero. La reproducción con la pantalla bloqueada depende de YouTube y del sistema.
+- `python resume.test.py`: verifica la recuperación de sesión, el segundo de inicio y Stop sin reproducir contenido externo.

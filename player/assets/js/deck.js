@@ -41,6 +41,8 @@ let player,
   ready = false,
   videoExpanded = false,
   version = 0
+let resumePosition = 0, lastCheckpoint = 0
+const resumeKey = 'waveline.resume.v1'
 const current = () => (favorites ? { name: 'Favoritos', tracks: likes } : lists[selected])
 const tracks = () => current()?.tracks ?? []
 const track = () => tracks()[index]
@@ -49,6 +51,25 @@ const toggle = (id, on) => $(id).setAttribute('aria-pressed', on)
 const playlist = queue({
   state: () => ({ lists, likes, current: current(), selected, favorites, index, playing }),
   parts, liked, favorite, select, start, save,
+})
+function checkpoint(force = false, readPlayer = true) {
+  const active = track()
+  if (readPlayer && ready && active && player?.getVideoData()?.video_id === active.id) {
+    const position = player.getCurrentTime()
+    if (Number.isFinite(position) && position >= 0) resumePosition = position
+  }
+  if (!force && Date.now() - lastCheckpoint < 5000) return
+  lastCheckpoint = Date.now()
+  try {
+    localStorage.setItem(resumeKey, JSON.stringify({
+      selected, favorites, index, id: active?.id || '', name: current()?.name || '',
+      position: resumePosition,
+    }))
+  } catch {}
+}
+window.addEventListener('pagehide', () => checkpoint(true))
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) checkpoint(true)
 })
 function save() {
   try {
@@ -137,17 +158,31 @@ function render() {
   toggle('favorites', favorites)
   playlist.render()
 }
-function select(i, showLikes = false) {
+function select(i, showLikes = false, restored = null) {
+  resumePosition = 0
   stop()
   selected = i
   favorites = showLikes
   index = 0
+  if (restored && restored.name === current()?.name && restored.favorites === favorites) {
+    const restoredIndex = tracks()[restored.index]?.id === restored.id
+      ? restored.index : tracks().findIndex(t => t.id === restored.id)
+    if (restoredIndex >= 0) {
+      index = restoredIndex
+      if (Number.isFinite(restored.position) && restored.position >= 0) {
+        resumePosition = Math.min(restored.position, track()?.duration || Infinity)
+      }
+    }
+  }
   $('filter').value = ''
   updatePickers()
   $('rows').scrollTop = 0
   render()
+  progress()
+  if (resumePosition > 0) status('Listo para continuar')
   prefetch()
   save()
+  checkpoint(true)
 }
 function updatePickers() {
   for (const picker of [$('quickList'), $('lists')]) {
@@ -164,6 +199,7 @@ function favorite(t) {
     likes = likes.filter((a) => a.id !== t.id)
     if (favorites) {
       if (t === active) {
+        resumePosition = 0
         stop()
         index = 0
       } else index = likes.indexOf(active)
@@ -172,6 +208,7 @@ function favorite(t) {
   updatePickers()
   save()
   render()
+  checkpoint(true)
 }
 $('info-toggle').onclick = () => {
   const closed = ($('info-screen').hidden = !$('info-screen').hidden)
@@ -310,9 +347,10 @@ function fill(input) {
 }
 function progress() {
   const total = ready ? player.getDuration() : 0
-  const position = ready ? player.getCurrentTime() : 0
+  if (ready) checkpoint()
+  const position = resumePosition
   $('seek').disabled = !total
-  $('seek').max = total || 1
+  $('seek').max = total || track()?.duration || Math.max(1, position)
   $('seek').value = position || 0
   const duration = total || track()?.duration
   $('duration').textContent = duration ? clock(duration) : '--:--'
@@ -366,7 +404,11 @@ document.addEventListener('keydown', (event) => {
   }
 })
 $('seek').oninput = (e) => {
-  if (ready) player.seekTo(+e.target.value, true)
+  if (ready) {
+    player.seekTo(+e.target.value, true)
+    resumePosition = +e.target.value
+    checkpoint(true, false)
+  }
   $('elapsed').textContent = clock(e.target.value)
   e.target.setAttribute('aria-valuetext', $('elapsed').textContent)
   fill(e.target)
@@ -413,6 +455,7 @@ $('video-close').addEventListener('touchend',event=>{
   setVideoExpanded(false)
 },{passive:false})
 function stop(label = 'Listo', explicit = false) {
+  if (explicit) resumePosition = 0
   clearInterval(playlistTimer)
   version++
   clearTimeout(timeout)
@@ -431,8 +474,10 @@ function stop(label = 'Listo', explicit = false) {
   $('note').textContent = ''
   status(label)
   progress()
+  if (explicit) checkpoint(true)
 }
 function fail(message) {
+  checkpoint(true)
   stop()
   status('No disponible')
   $('note').textContent = message
@@ -484,8 +529,10 @@ async function start(i, refresh = false) {
     if (!$('drawer').open) $('openQueue').click()
     return
   }
+  if (i !== index || ready || refresh) resumePosition = 0
   index = i
   render()
+  checkpoint(true, false)
   playlist.reveal()
   if (ready && !refresh && track()) {
     showVideo(true)
@@ -519,7 +566,7 @@ async function start(i, refresh = false) {
         disablekb: 1,
         iv_load_policy: 3,
         loop: 0,
-        start: 0,
+        start: loadList ? 0 : Math.floor(resumePosition),
         // rel=0 limits recommendations to the same channel; it cannot disable them.
         rel: 0,
         ...(loadList ? { listType: 'playlist', list: current().listId } : {}),
@@ -531,6 +578,7 @@ async function start(i, refresh = false) {
           volume()
           if (!loadList) {
             clearTimeout(timeout)
+            if (resumePosition > 0) player.seekTo(resumePosition, true)
             player.playVideo()
           } else {
             playlistTimer = setInterval(readList, 350)
@@ -553,10 +601,12 @@ async function start(i, refresh = false) {
             status('Cargando')
           }
           if (data === 2) {
+            checkpoint(true)
             status('En pausa')
             showVideo(videoExpanded)
           }
           if (data === 1) {
+            checkpoint(true)
             showVideo(true)
             clearTimeout(timeout)
             status('Reproduciendo', true)
@@ -584,6 +634,7 @@ async function start(i, refresh = false) {
     const previous = new Map(tracks().map((t) => [t.id, t]))
     current().tracks = ids.map((id) => previous.get(id) || { id, title: '' })
     save()
+    checkpoint(true, false)
     render()
     prefetch()
     if (refresh) stop()
@@ -662,6 +713,9 @@ async function init() {
 
   appearance(styles, save)
   volume()
-  select(selected)
+  let restored
+  try { restored = JSON.parse(localStorage.getItem(resumeKey)) } catch {}
+  const restoreSelection = restored?.selected === selected
+  select(selected, restoreSelection && restored.favorites === true, restoreSelection ? restored : null)
 }
 await init()
