@@ -51,3 +51,5 @@ La [IFrame Player API](https://developers.google.com/youtube/iframe_api_referenc
 
 - La sesión conserva playlist, favoritos, pista y tiempo localmente. Se toma un checkpoint cada cinco segundos durante playback y al buscar/pausar/ocultar o salir de la página. Al volver, Play recupera la posición sin autoplay; Stop reinicia a cero. La reproducción con la pantalla bloqueada depende de YouTube y del sistema.
 - `python resume.test.py`: verifica la recuperación de sesión, el segundo de inicio y Stop sin reproducir contenido externo.
+
+- En pantallas táctiles, la ventana de Pulse tiene objetivos de al menos 44 px, barra inferior para ajustar tamaño y margen de seguridad en los bordes. Los gestos capturan el puntero y bloquean el clic residual; el scroll normal se mantiene, y se contiene la recarga por overscroll mientras el video flota.

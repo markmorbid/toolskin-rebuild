@@ -5,11 +5,13 @@ export function movableDeck(main) {
   const media = main.querySelector('.media')
   const chrome = media.querySelector('.video-chrome')
   const resize = media.querySelector('#video-resize')
+  const grip = media.querySelector('#video-grip')
+  const coarse = matchMedia('(pointer: coarse)')
   const drawer = document.querySelector('#drawer')
   const control = 'button, select, input, label, a, textarea, [contenteditable], [role=button]'
   const viewport = window.visualViewport
   const inset = 4
-  let x = 0, y = 0, dock, video, bounds, drag, frame = 0, pending, suppressResizeClick = false
+  let x = 0, y = 0, dock, video, bounds, drag, frame = 0, pending, suppressClickUntil = 0, videoMinH = 160
   const clamp = (n, lo, hi) => Math.min(Math.max(n, lo), Math.max(lo, hi))
   const rect = (r) => ({x:r.left,y:r.top,w:r.width,h:r.height})
   const getBounds = () => ({
@@ -19,10 +21,10 @@ export function movableDeck(main) {
   })
   // Two independent windows: overlap is intentional. Bound each one
   // only to the visual viewport; never constrain it against the other.
-  function place(r) {
+  function place(r, margin = inset) {
     return {...r,
-      x:clamp(r.x,bounds.x+inset,bounds.x+bounds.w-inset-r.w),
-      y:clamp(r.y,bounds.y+inset,bounds.y+bounds.h-inset-r.h)}
+      x:clamp(r.x,bounds.x+margin,bounds.x+bounds.w-margin-r.w),
+      y:clamp(r.y,bounds.y+margin,bounds.y+bounds.h-margin-r.h)}
   }
   function setStyle(el, prop, value) {
     if (el.style[prop] !== value) el.style[prop] = value
@@ -40,9 +42,10 @@ export function movableDeck(main) {
   }
   function videoPosition(nx,ny,width=video?.w,height=video?.h) {
     if (!video) return
-    const maxW=Math.max(1,bounds.w-2*inset), maxH=Math.max(1,bounds.h-2*inset)
-    const minW=Math.min(202,maxW), minH=Math.min(160,maxH)
-    const p=place({x:nx,y:ny,w:clamp(width,minW,maxW),h:clamp(height,minH,maxH)})
+    const margin = coarse.matches ? 12 : inset
+    const maxW=Math.max(1,bounds.w-2*margin), maxH=Math.max(1,bounds.h-2*margin)
+    const minW=Math.min(202,maxW), minH=Math.min(videoMinH,maxH)
+    const p=place({x:nx,y:ny,w:clamp(width,minW,maxW),h:clamp(height,minH,maxH)}, margin)
     video=p
     for (const [key,value] of Object.entries({
       left:p.x+'px',top:p.y+'px',right:'auto',bottom:'auto',
@@ -52,10 +55,10 @@ export function movableDeck(main) {
   }
   function changeVideoSize() {
     if (!video) return
-    const maxW=Math.max(1,bounds.w-2*inset)
+    const maxW=Math.max(1,bounds.w-2*(coarse.matches ? 12 : inset))
     const target=Math.min(460,maxW)
     const grow=video.w<target-12
-    const width=grow?target:Math.min(302,maxW)
+    const width=grow?target:Math.min(302,Math.round(maxW*.78))
     videoPosition(video.x,video.y,width,video.h*width/video.w)
   }
   function measure() {
@@ -82,6 +85,7 @@ export function movableDeck(main) {
       for (const key of ['left','top','right','bottom','width','height','minWidth','minHeight','maxWidth','maxHeight']) setStyle(media,key,'')
     } else {
       video=rect(media.getBoundingClientRect())
+      videoMinH=coarse.matches ? 202+chrome.offsetHeight+grip.offsetHeight : 160
     }
     const fits=dock.w<=bounds.w-2*inset && dock.h<=bounds.h-2*inset
     if (main.hasAttribute('data-movable')!==fits) {
@@ -117,7 +121,7 @@ export function movableDeck(main) {
   }
   function apply() {
     frame=0
-    if (!drag || !pending) return
+    if (!drag || !pending || !drag.moved) return
     const {clientX,clientY}=pending
     pending=undefined
     const dx=clientX-drag.sx, dy=clientY-drag.sy
@@ -131,7 +135,7 @@ export function movableDeck(main) {
       measure()
       const p=kind==='main'?{x,y}:video
       if (!p) return
-      drag={kind,id:event.pointerId,sx:event.clientX,sy:event.clientY,x:p.x,y:p.y,w:p.w,h:p.h,moved:false}
+      drag={kind,id:event.pointerId,sx:event.clientX,sy:event.clientY,x:p.x,y:p.y,w:p.w,h:p.h,moved:false,slop:event.pointerType==='touch'?8:4}
       if (kind==='main') main.dataset.dragging=''
       else media.dataset.moving=''
       el.setPointerCapture(event.pointerId)
@@ -140,19 +144,25 @@ export function movableDeck(main) {
     })
     el.addEventListener('pointermove',event=>{
       if (!drag || drag.id!==event.pointerId || drag.kind!==kind) return
-      if (Math.hypot(event.clientX-drag.sx,event.clientY-drag.sy)>4) drag.moved=true
+      if (Math.hypot(event.clientX-drag.sx,event.clientY-drag.sy)>drag.slop) drag.moved=true
+      if (!drag.moved) return
       pending={clientX:event.clientX,clientY:event.clientY}
       if (!frame) frame=requestAnimationFrame(apply)
     })
     const stop=event=>{
       if (!drag || drag.id!==event.pointerId || drag.kind!==kind) return
+      const ended = event.type==='pointerup'
+      if (ended && Math.hypot(event.clientX-drag.sx,event.clientY-drag.sy)>drag.slop) {
+        drag.moved=true
+        pending={clientX:event.clientX,clientY:event.clientY}
+      }
       if (frame) cancelAnimationFrame(frame)
       apply()
-      if (kind==='resize' && event.type==='pointerup') {
-        suppressResizeClick=true
-        if (!drag.moved) changeVideoSize()
-        setTimeout(()=>{suppressResizeClick=false},350)
-      }
+      pending=undefined
+      if (drag.moved || !ended || kind==='resize') suppressClickUntil=performance.now()+500
+      if (kind==='resize' && ended && !drag.moved) changeVideoSize()
+      if (event.cancelable) event.preventDefault()
+      event.stopPropagation()
       drag=undefined
       delete main.dataset.dragging
       delete media.dataset.moving
@@ -175,13 +185,31 @@ export function movableDeck(main) {
   bind(header,'main',()=>main.hasAttribute('data-movable'))
   bind(chrome,'video',()=>!!video)
   bind(resize,'resize',()=>!!video)
-  resize.addEventListener('click',()=>{if (!suppressResizeClick) {measure();changeVideoSize()}})
+  bind(grip,'resize',()=>!!video && coarse.matches)
+  for (const el of [resize,grip]) el.addEventListener('click',()=>{measure();changeVideoSize()})
+  // A captured drag can end above a transport button after geometry changes.
+  // Consume only the associated synthesized click, never the next real tap
+  // or keyboard activation. A new pointerdown explicitly clears protection.
+  document.addEventListener('pointerdown',event=>{
+    if (drag && event.pointerId!==drag.id) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    } else suppressClickUntil=0
+  },true)
+  document.addEventListener('click',event=>{
+    if (event.detail>0 && performance.now()<suppressClickUntil) {
+      suppressClickUntil=0
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+  },true)
   header.addEventListener('dblclick',event=>{
     if (!event.target.closest(control)) {measure();mainPosition(0,0)}
   })
   window.addEventListener('resize',measure)
   viewport?.addEventListener('resize',measure)
   viewport?.addEventListener('scroll',measure)
+  coarse.addEventListener?.('change',measure)
   const observer=new ResizeObserver(measure)
   observer.observe(main)
   observer.observe(media)

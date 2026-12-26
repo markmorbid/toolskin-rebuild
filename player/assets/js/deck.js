@@ -3,7 +3,7 @@ import { parse, validate } from './sources.js?v=20261225-2255'
 import { queue, clock } from './queue.js'
 import { icon, button } from './icons.js?v=20261224-2055'
 import { appearance } from './appearance.js'
-import { movableDeck } from './window-position.js?v=20261224-2055'
+import { movableDeck } from './window-position.js?v=20261225-2320'
 const $ = (id) => document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach((el) => {
   if (el.title) button(el, el.dataset.icon, el.title)

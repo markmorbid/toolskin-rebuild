@@ -64,7 +64,7 @@ def test(browser,url,width,height,touch=None):
     p.evaluate("window.firstFrame=document.querySelector('#embed iframe');window.oldCalls=calls.slice()")
     media=p.locator('main .media')
     assert media.evaluate("e=>getComputedStyle(e).position")== 'fixed'
-    assert media.evaluate("e=>getComputedStyle(e).resize")== 'both'
+    assert media.evaluate("e=>getComputedStyle(e).resize")== ('none' if p.evaluate("matchMedia('(pointer:coarse)').matches") else 'both')
     assert abs(main.bounding_box()['height']-main_before['height'])<1,(width,main_before,main.bounding_box())
     bar=media.locator('.video-chrome span')
     before=media.bounding_box()
@@ -139,20 +139,39 @@ def test_touch(browser,url):
     main=p.locator('main');mb=main.bounding_box();p.locator('#video').tap();p.wait_for_timeout(120)
     media=p.locator('main .media');before=media.bounding_box();r=media.locator('.video-chrome span').bounding_box()
     x,y=r['x']+10,r['y']+8;session=context.new_cdp_session(p)
+    p.evaluate("window.strayClicks=0; document.querySelector('main').addEventListener('click',e=>{if (!e.target.closest('.media')) window.strayClicks++})")
+    scroll=p.evaluate('scrollY')
     def ev(t,pts):session.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':pts})
     def drag(x,y,dx,dy):
         ev('touchStart',[{'x':x,'y':y}]);ev('touchMove',[{'x':x+dx,'y':y+dy}]);ev('touchEnd',[]);p.wait_for_timeout(120)
     drag(x,y,-25,-220);after=media.bounding_box();assert after['y']<before['y']-100,(before,after)
     p.locator('#video-resize').tap();p.wait_for_timeout(400)
     bigger=media.bounding_box();assert bigger['width']>after['width']+10,(after,bigger)
-    grip=p.locator('#video-resize').bounding_box();drag(grip['x']+grip['width']/2,grip['y']+grip['height']/2,-40,-20)
+    assert p.locator('#video-resize').bounding_box()['height']>=44
+    assert p.locator('#video-close').bounding_box()['height']>=44
+    assert p.evaluate("getComputedStyle(document.documentElement).overscrollBehaviorY")=='contain'
+    grip=p.locator('#video-grip').bounding_box()
+    assert grip['height']>=44 and grip['width']>=100
+    expected=p.evaluate('calls.slice()')
+    # Drag from the dedicated bottom bar; release over a different surface.
+    drag(grip['x']+grip['width']-25,grip['y']+grip['height']/2,-40,-20)
     smaller=media.bounding_box();assert smaller['width']<bigger['width']-20,(bigger,smaller)
+    assert p.evaluate('calls.slice()')==expected
+    assert p.evaluate('strayClicks')==0 and p.evaluate('scrollY')==scroll
+    # A cancelled gesture must release capture.
+    grip=p.locator('#video-grip').bounding_box()
+    ev('touchStart',[{'x':grip['x']+30,'y':grip['y']+20}])
+    ev('touchCancel',[])
+    assert media.get_attribute('data-moving') is None
+    assert p.evaluate('calls.slice()')==expected
     assert abs(main.bounding_box()['height']-mb['height'])<1
     expected=p.evaluate('calls.slice()')
     p.locator('#video-close').tap()
     p.wait_for_function("document.querySelector('#video').getAttribute('aria-pressed')==='false'")
     assert not p.locator('#embed').is_visible()
+    assert p.evaluate("getComputedStyle(document.documentElement).overscrollBehaviorY")=='auto'
     p.wait_for_timeout(150)
+    assert p.evaluate('strayClicks')==0
     assert p.locator('#state').text_content()=='Reproduciendo' and p.evaluate('calls.slice()')==expected,(p.locator('#state').inner_text(),expected,p.evaluate('calls.slice()'))
     print('PASS touch: pinned queue, move, tap, drag resize, close',flush=True)
     context.close()
