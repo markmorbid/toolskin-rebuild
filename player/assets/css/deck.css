@@ -23,8 +23,7 @@ body {
 main {
   container-type: inline-size;
 }
-main,
-dialog {
+main {
   --ts-this-bg: var(--ts-bg-1);
   background: var(--ts-this-bg);
   border: 1px solid var(--ts-this-bg-border);
@@ -37,9 +36,9 @@ dialog {
 body {
   grid-template-columns: minmax(0, 1fr);
 }
-header,
+main > header,
 nav,
-footer,
+#queue footer,
 .controls,
 .time,
 .track,
@@ -53,13 +52,13 @@ i:not(.ts-icon),
   display: flex;
   align-items: center;
 }
-header,
+main > header,
 nav,
-footer {
+#queue footer {
   padding: 0 var(--pad);
   gap: 12px;
 }
-header {
+main > header {
   height: 58px;
   border-bottom: 1px solid var(--ts-this-bg-border);
 }
@@ -67,7 +66,7 @@ header {
   width: 1.4em;
   color: var(--ts-accent);
 }
-strong {
+main strong {
   font-size: 19px;
   letter-spacing: -0.8px;
 }
@@ -375,11 +374,13 @@ input::-moz-range-thumb {
   justify-content: space-between;
 }
 .primary {
-  background: var(--ts-accent);
-  color: var(--ts-on-accent);
-  font-weight: var(--ts-fw-bold, 700);
+  --ts-this-bg: var(--ts-accent);
+  --ts-btn-bg-rest: var(--ts-this-bg);
+  --ts-btn-color-rest: var(--ts-on-accent);
+  --ts-btn-bg-hover: var(--ts-accent-bright);
+  --ts-btn-color-hover: var(--ts-on-accent);
+  --ts-btn-fw: var(--ts-fw-bold);
 }
-.primary:hover { filter: brightness(1.12); }
 .volume {
   position: relative;
 }
@@ -412,7 +413,7 @@ input::-moz-range-thumb {
   color: var(--ts-text-primary);
 }
 nav,
-footer {
+main footer {
   border-top: 1px solid var(--ts-this-bg-border);
   background: var(--ts-bg-1);
 }
@@ -420,7 +421,7 @@ footer {
 #note,
 .number,
 .author,
-footer {
+main footer {
   color: var(--ts-text-secondary);
 }
 .search {
@@ -476,37 +477,20 @@ footer {
 .row[aria-current='true'] :is(.name, .number) {
   color: var(--ts-accent);
 }
-footer {
+main footer {
   height: 44px;
   font-size: 12px;
 }
 #position {
   white-space: nowrap;
 }
-dialog {
-  width: min(440px, 94vw);
-  color: inherit;
-  padding: 0;
-}
-dialog::backdrop {
-  background: var(--ts-this-bg-dim-2);
-}
-form > label,
-form > .primary,
-#error,
-#rows p {
-  display: block;
-  margin: 16px var(--pad);
-}
+form > label { display: grid; gap: var(--ts-sp-2); }
+form > label:has(> input[type=checkbox]) { display: flex; align-items: center; }
+#rows p { margin: var(--ts-sp-3) var(--pad); }
 textarea,
 #name {
   display: block;
   width: 100%;
-  border-radius: var(--ts-input-radius);
-  background: var(--ts-bg-0);
-  padding-block: var(--ts-input-pad-y);
-  padding-inline: var(--ts-input-pad-x);
-  margin-top: 7px;
   resize: vertical;
 }
 #error {
@@ -558,27 +542,22 @@ textarea,
     gap: 0;
   }
 }
-#library > :not(header) {
-  margin: 18px;
-  max-width: calc(100% - 36px);
-}
 .timenum {
   display: inline-flex;
   gap: 0.25em;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-dialog {
-  overflow-y: auto;
-}
 #appearance label output {
   color: var(--ts-text-secondary);
   font: var(--ts-fs-xs) var(--mono);
 }
-#appearance > label {
+#editor { --ts-modal-footer-justify: flex-end; }
+#appearance { --ts-modal-footer-justify: flex-start; }
+#appearance .ts-modal__body > label {
   display: flex; justify-content: space-between; align-items: center;
   gap: var(--ts-sp-3);
-  padding: var(--ts-sp-4);
+  padding-block: var(--ts-sp-2);
   border-block-end: var(--ts-sp-px) solid var(--ts-this-bg-border);
 }
 #appearance input[type='range'] {
@@ -592,7 +571,6 @@ dialog {
 }
 #appearance input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
 #appearance input[type=color]::-webkit-color-swatch { border: var(--ts-sp-px) solid var(--ts-this-bg-border); border-radius: var(--ts-input-radius); }
-#reset { margin: var(--ts-sp-3); }
 @media (max-width: 680px) {
   body {
     padding: 8px;
@@ -712,37 +690,8 @@ dialog {
   padding-inline: var(--ts-sp-1);
 }
 #drawer {
-  --ts-this-bg: var(--ts-bg-1);
   --pad: clamp(0.75rem, 4vw, 1.25rem);
   --ts-btn-base: var(--deck-field-base);
-  background: var(--ts-this-bg);
-  margin: 0 0 0 auto;
-  inset: 0;
-  width: min(30rem, calc(100% - clamp(2rem, 12vw, 4rem)));
-  position: fixed;
-  inset-block-start: 0;
-  inset-block-end: auto;
-  height: 100dvh;
-  max-width: none;
-  max-height: 100dvh;
-  overflow: hidden;
-  border-radius: 0;
-  border-width: 0 0 0 1px;
-  box-shadow: calc(-1 * var(--ts-sp-3)) 0 var(--ts-sp-6) var(--ts-this-bg-dark-2);
-  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
-  overscroll-behavior: contain;
-}
-#drawer[open] {
-  display: flex;
-  flex-direction: column;
-}
-.drawer-content {
-  flex: 1 1 0;
-  min-block-size: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 body:has(#drawer[open]) {
   overflow: hidden;
@@ -783,11 +732,6 @@ body:has(#drawer[open]) {
   @starting-style {
     #drawer[open] { transform: translateX(100%); }
   }
-}
-#drawer header,
-#drawer footer {
-  flex: none;
-  gap: var(--ts-sp-2);
 }
 #dock {
   margin-left: auto;
@@ -934,9 +878,6 @@ body:has(#drawer[open]) {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-#drawer footer {
-  height: 4.25rem;
-}
 #locate {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -953,9 +894,17 @@ body:has(#drawer[open]) {
   font-weight: 600;
 }
 #queuePlay {
-  background: var(--ts-accent);
-  color: var(--ts-bg-0);
-  border-radius: 50%;
+  --ts-this-bg: var(--ts-accent);
+  --ts-btn-bg-rest: var(--ts-this-bg);
+  --ts-btn-color-rest: var(--ts-on-accent);
+  --ts-btn-bg-hover: var(--ts-accent-bright);
+  --ts-btn-color-hover: var(--ts-on-accent);
+  --ts-btn-pad-x-ratio: 0;
+  --ts-btn-pad-y-ratio: 0;
+  --ts-btn-radius-ratio: .5;
+  inline-size: var(--ts-btn-h);
+  min-inline-size: var(--ts-btn-h);
+  block-size: var(--ts-btn-h);
 }
 @media (max-width: 400px) {
   .row,
@@ -969,10 +918,6 @@ body:has(#drawer[open]) {
   #drawer nav {
     gap: 0;
   }
-  #drawer header,
-  #drawer footer {
-    gap: var(--ts-sp-1);
-  }
   #activeTime {
     font-size: 0.67rem;
   }
@@ -983,7 +928,7 @@ body:has(#drawer[open]) {
   width: 46%;
 }
 #preset { padding-inline-start: var(--ts-input-pad-x); field-sizing: fixed; }
-#metadata { margin: var(--ts-sp-3); }
+#metadata { margin: 0; }
 
 #metadata p, #metadataStatus { color: var(--ts-text-secondary); font-size: var(--ts-fs-md); line-height: var(--ts-lh); }
 #metadata label { display: block; margin: var(--ts-sp-3) 0; }
@@ -1094,7 +1039,7 @@ main[data-movable] > header {
 main[data-movable] > header :is(button, select, label, input, a) { cursor: pointer; }
 main[data-dragging] > header { cursor: grabbing; }
 /* Segment geometry derives from the component base and ratio, not a second palette. */
-:is(main, dialog) > header {
+main > header {
   --ts-btn-scale: 1.25;
   --ts-btn-fs-ratio: .26;
   --ts-input-fs-ratio: var(--ts-btn-fs-ratio);
@@ -1103,14 +1048,14 @@ main[data-dragging] > header { cursor: grabbing; }
   gap: 0;
   padding: 0 0 0 var(--ts-btn-pad-x);
 }
-:is(main, dialog) > header > strong, .ts-brand > strong {
+main > header > strong, .ts-brand > strong {
   font-size: var(--ts-fs-md);
   letter-spacing: .008em;
   margin-inline-start: .35em;
   padding-inline-end: .7em;
   text-transform: uppercase;
 }
-:is(main, dialog) > header :is(#video, #settings, [data-icon="close"]) {
+main > header :is(#video, #settings, [data-icon="close"]) {
   --ts-this-bg: var(--ts-bg-1);
   --ts-btn-bg-rest: var(--ts-this-bg-dim);
   --ts-btn-bg-hover: var(--ts-this-bg-hover);

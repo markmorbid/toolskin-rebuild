@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Waveline · Toolskin</title>
-    <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-select-brand" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=20261226-select-brand" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=20261226-select-brand" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=20261226-select-brand" />
-    <script type="module" src="assets/js/deck.js?v=20261225-2332"></script>
+    <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-modal" />
+    <link rel="stylesheet" href="assets/css/themes.css?v=20261226-modal" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=20261226-modal" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=20261226-modal" />
+    <script type="module" src="assets/js/deck.js?v=20261226-modal"></script>
   </head>
   <body>
     <main>
@@ -167,15 +167,15 @@
         <div id="compact" hidden></div>
       </section>
     </main>
-    <dialog id="drawer" aria-labelledby="drawerTitle">
-      <header>
-        <strong id="drawerTitle">Playlists</strong>
-        <button class="ts-btn ts-btn--ghost" id="dock" aria-controls="compact">
-          <i data-icon="dock"></i><span>Fijar en player</span>
+    <dialog id="drawer" class="ts-modal ts-modal--drawer" aria-labelledby="drawerTitle" closedby="any">
+      <header class="ts-modal__header">
+        <strong id="drawerTitle" class="ts-modal__title">Playlists</strong>
+        <button class="ts-btn ts-btn--ghost ts-modal__action" id="dock" aria-controls="compact" aria-label="Fijar en player">
+          <i data-icon="dock"></i><span data-ts-compact-label>Fijar en player</span>
         </button>
-        <button class="ts-btn ts-btn--ghost" id="dismiss" title="Cerrar playlists" data-icon="close" autofocus></button>
+        <button class="ts-btn ts-btn--ghost ts-modal__close" id="dismiss" title="Cerrar playlists" data-icon="close" autofocus></button>
       </header>
-      <div class="drawer-content">
+      <div class="ts-modal__body drawer-content">
         <section id="playlistTools" aria-label="Playlist activa">
           <div class="list-heading">
             <div>
@@ -216,7 +216,7 @@
           <div id="rows" tabindex="0" role="region" aria-label="Temas"></div>
         </div>
       </div>
-      <footer>
+      <footer class="ts-modal__footer">
         <button id="locate" class="ts-btn ts-btn--ghost" title="Ir al tema actual">
           <span id="activeState"></span><span id="activeTitle"></span>
         </button>
@@ -224,18 +224,18 @@
         <button class="ts-btn ts-btn--ghost" id="queuePlay" title="Reproducir" data-icon="play"></button>
       </footer>
     </dialog>
-    <dialog id="editor">
-      <form>
-        <header>
-          <strong>Agregar a Waveline</strong
+    <dialog id="editor" class="ts-modal" aria-labelledby="editorTitle" closedby="any">
+      <header class="ts-modal__header">
+          <strong id="editorTitle" class="ts-modal__title">Agregar a Waveline</strong
           ><button
-            class="ts-btn ts-btn--ghost"
+            class="ts-btn ts-btn--ghost ts-modal__close"
             type="button"
             id="close"
             title="Cerrar"
             data-icon="close"
           ></button>
-        </header>
+      </header>
+      <form id="playlist-form" class="ts-modal__body">
         <label
           >Playlist de YouTube, enlace con IDs o videos, uno por línea (ID | título)<textarea
             class="ts-textarea ts-input"
@@ -256,29 +256,32 @@
           actual</label
         >
         <div id="error" role="alert"></div>
-        <button class="ts-btn ts-btn--primary primary">Guardar y cargar</button>
       </form>
+      <footer class="ts-modal__footer">
+        <button type="submit" form="playlist-form" class="ts-btn ts-btn--primary primary">Guardar y cargar</button>
+      </footer>
     </dialog>
-    <dialog id="library">
-      <header>
-        <strong>Biblioteca JSON</strong
-        ><button class="ts-btn ts-btn--ghost" id="exit" title="Cerrar" data-icon="close"></button>
+    <dialog id="library" class="ts-modal" aria-labelledby="libraryTitle" closedby="any">
+      <header class="ts-modal__header">
+        <strong id="libraryTitle" class="ts-modal__title">Biblioteca JSON</strong
+        ><button class="ts-btn ts-btn--ghost ts-modal__close" id="exit" title="Cerrar" data-icon="close"></button>
       </header>
-      <p>Importá listas o guardá una copia en tu equipo.</p>
-      <input class="ts-input" type="file" accept=".json" id="upload" /><button
-        class="ts-btn ts-btn--primary primary"
-        id="download"
-      >
-        Exportar JSON
-      </button>
-      <button class="ts-btn ts-btn--outline" id="examples">Sumar listas de ejemplo</button>
-      <p id="feedback" role="alert"></p>
+      <div class="ts-modal__body">
+        <p>Importá listas o guardá una copia en tu equipo.</p>
+        <input class="ts-input" type="file" accept=".json" id="upload" aria-label="Importar JSON" />
+        <p id="feedback" role="alert"></p>
+      </div>
+      <footer class="ts-modal__footer">
+        <button class="ts-btn ts-btn--outline" id="examples">Sumar listas de ejemplo</button>
+        <button class="ts-btn ts-btn--primary primary" id="download">Exportar JSON</button>
+      </footer>
     </dialog>
-    <dialog id="appearance" aria-label="Personalizar">
-      <header>
-        <strong>Personalizar</strong
-        ><button class="ts-btn ts-btn--ghost" id="done" title="Cerrar" data-icon="close"></button>
+    <dialog id="appearance" class="ts-modal" aria-labelledby="appearanceTitle" closedby="any">
+      <header class="ts-modal__header">
+        <strong id="appearanceTitle" class="ts-modal__title">Personalizar</strong
+        ><button class="ts-btn ts-btn--ghost ts-modal__close" id="done" title="Cerrar" data-icon="close"></button>
       </header>
+      <div class="ts-modal__body">
       <label>Color de acento<input id="accent" type="color" class="ts-input" /></label>
       <label
         ><span>Ancho máximo<br /><output for="width" id="widthValue"></output></span><input
@@ -326,7 +329,10 @@
         <output id="metadataStatus" role="status"></output>
         </div>
       </details>
-      <button class="ts-btn ts-btn--outline" id="reset">Restablecer tema</button>
+      </div>
+      <footer class="ts-modal__footer">
+        <button class="ts-btn ts-btn--outline" id="reset">Restablecer tema</button>
+      </footer>
     </dialog>
   </body>
 </html>

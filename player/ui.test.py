@@ -105,7 +105,7 @@ def run(browser, url, width, height):
     if page.locator('main').get_attribute('data-movable') is not None:
         assert handle.evaluate("e=>getComputedStyle(e).cursor")=="grab"
         assert get('skin').evaluate("e=>getComputedStyle(e).cursor")=="pointer"
-        label=handle.locator('strong').bounding_box()
+        label=handle.locator('.ts-brand').bounding_box()
         before=page.locator('main').bounding_box()
         x,y=label['x']+label['width']/2,label['y']+label['height']/2
         page.mouse.move(x,y)

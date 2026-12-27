@@ -1,4 +1,7 @@
 /* Candidate generated from owner reference, SHA256 f9d8ccc8f92aa37957c0730aea256074d2927040abcdc4a277a6ca8b754c39b2. Not approved production Core. */
+@layer ts.config, ts.system, ts.surface, ts.base, ts.components;
+@import url("ts-modal.css?v=20261226-modal") layer(ts.components);
+
 
         /* =====================================================================
            0 · REGISTRATION — makes --ts-this-bg a real, animatable color
@@ -9,7 +12,7 @@
           initial-value: #111214; /* mirrors --ts-bg-0 */
         }
 
-        @layer ts.config, ts.system, ts.surface, ts.base, ts.components;
+
 
         /* =====================================================================
            1 · CONFIG — the only knobs
