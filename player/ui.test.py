@@ -53,6 +53,16 @@ def open_lab(page, url):
     page.route('**/lab.js', lambda r: r.fulfill(content_type='text/javascript', body='export const Player=window.YT.Player'))
     page.goto(url+'?lab=1')
 
+def token_length(element, token):
+    return element.evaluate("""(e,token)=>{
+        const probe=document.createElement('i')
+        probe.style.cssText='position:absolute;width:var('+token+')'
+        e.append(probe)
+        const length=parseFloat(getComputedStyle(probe).width)
+        probe.remove()
+        return length
+    }""",token)
+
 def shot(page, width, name):
     if CAPTURES:
         page.screenshot(path=str(CAPTURES / f'{width}-{name}.png'), animations='disabled')
@@ -161,7 +171,8 @@ def run(browser, url, width, height):
         get('quickList').click()
         page.wait_for_function("document.querySelector('#quickList').matches(':open')")
         picker = get('quickList').evaluate("e=>({h:parseFloat(getComputedStyle(e,'::picker(select)').maxBlockSize), option:parseFloat(getComputedStyle(e.querySelector('option')).minHeight)})")
-        assert picker['option'] >= 40, picker
+        picker['field'] = token_length(get('quickList'), '--ts-input-h')
+        assert picker['field'] >= 40 and abs(picker['option'] - .8 * picker['field']) < .01, picker
         assert picker['h'] <= picker['option'] * 4 + 2, picker
         assert get('quickList').evaluate("e=>{const o=e.selectedOptions[0]; const s=getComputedStyle(o);return s.backgroundColor!=='rgba(0, 0, 0, 0)' && Number(s.fontWeight)>=600}")
         assert get('quickList').evaluate("e=>getComputedStyle(e.selectedOptions[0],'::checkmark').order")== '2'
@@ -311,7 +322,7 @@ def run(browser, url, width, height):
             shot(page,width,theme+'-'+preset+'-idle')
             get('play').hover()
             page.wait_for_timeout(250)
-            assert get('play').evaluate("e=>{const p=document.createElement('i');p.style.color='var(--ts-accent)';e.append(p);const accent=getComputedStyle(p).color;p.remove();return getComputedStyle(e).color===accent && !e.classList.contains('playing')}"),(theme,preset,'hover')
+            assert get('play').evaluate("e=>{const p=document.createElement('i');p.style.color=document.documentElement.dataset.controls==='classic'?'var(--ts-text-primary)':'var(--ts-accent)';e.append(p);const hover=getComputedStyle(p).color;p.remove();return getComputedStyle(e).color===hover && !e.classList.contains('playing')}"),(theme,preset,'hover')
             get('play').click()
     get('skin').select_option('carbon')
     get('settings').click()

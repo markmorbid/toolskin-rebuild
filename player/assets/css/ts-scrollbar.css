@@ -2,10 +2,10 @@
    Paint fallbacks are evaluated on the scrollbar, so overrides and relative
    surface tokens remain local. No universal custom-property declarations. */
 :root {
-  --ts-sb-size: 12px;
+  --ts-sb-size: 10px;
   --ts-sb-border-w: var(--ts-sp-px);
 }
-:where(.ts-scrollbar-thin) {
+:where(.ts-scrollbar-thin, .ts-panel, .ts-ui-panel, select, .ts-ui-select__list) {
   --ts-sb-size: 6px;
   --ts-sb-moz-width: thin;
 }
@@ -19,7 +19,7 @@
 }
 :where(html:not(.ts-moz-env))::-webkit-scrollbar-thumb,
 :where(html:not(.ts-moz-env)) ::-webkit-scrollbar-thumb {
-  background: var(--ts-sb-thumb, linear-gradient(-73deg, var(--ts-this-bg-bright), var(--ts-this-bg-border-hover), var(--ts-this-bg-border)));
+  background: var(--ts-sb-thumb, linear-gradient(-73deg, var(--ts-this-bg-bright-3, var(--ts-this-bg-bright)) -10%, var(--ts-this-bg-border-0, var(--ts-this-bg-border-hover)), var(--ts-this-bg-border) 110%));
   border: var(--ts-sb-border-w) solid transparent;
   border-radius: var(--ts-sb-border-rad, var(--ts-sb-size));
   background-clip: border-box;
@@ -31,19 +31,23 @@
 :where(html:not(.ts-moz-env))::-webkit-scrollbar-thumb:active,
 :where(html:not(.ts-moz-env)) ::-webkit-scrollbar-thumb:hover,
 :where(html:not(.ts-moz-env)) ::-webkit-scrollbar-thumb:active {
-  background: var(--ts-sb-thumb-hover, linear-gradient(-23deg, var(--ts-this-bg-border-active), var(--ts-text-accent), var(--ts-accent)));
-  outline-color: var(--ts-sb-border-hover, var(--ts-this-bg-border-active));
+  background: var(--ts-sb-thumb-hover, linear-gradient(-23deg,
+    color-mix(in oklab, var(--ts-text-accent), var(--ts-this-bg-dark-1, var(--ts-this-bg-dark)) 45%),
+    color-mix(in oklab, var(--ts-text-accent), var(--ts-this-bg-bright) 45%),
+    color-mix(in oklab, var(--ts-text-accent), var(--ts-this-bg-dark-2) 26%)));
+  outline-color: var(--ts-sb-border-hover, color-mix(in oklab, var(--ts-accent), var(--ts-sb-border, var(--ts-this-bg-border)) 25%));
 }
 :where(html:not(.ts-moz-env))::-webkit-scrollbar-track,
 :where(html:not(.ts-moz-env)) ::-webkit-scrollbar-track {
-  background: var(--ts-sb-track, transparent);
+  background: var(--ts-sb-track, color-mix(in oklab, var(--ts-this-bg-dark-2), transparent 90%));
   border-radius: var(--ts-sb-border-rad, var(--ts-sb-size));
-  border-inline: var(--ts-sb-border-w) solid transparent;
+  border-inline: var(--ts-sb-border-w) solid var(--ts-sb-border, var(--ts-this-bg-border));
+  cursor: pointer;
   background-clip: border-box;
 }
 :where(html:not(.ts-moz-env))::-webkit-scrollbar-track:hover,
 :where(html:not(.ts-moz-env)) ::-webkit-scrollbar-track:hover {
-  background: var(--ts-sb-track-hover, var(--ts-this-bg-dim-2));
+  background: var(--ts-sb-track-hover, color-mix(in oklab, var(--ts-this-bg-border-0, var(--ts-this-bg-border)), transparent 32%));
 }
 :where(html:not(.ts-moz-env))::-webkit-scrollbar-corner,
 :where(html:not(.ts-moz-env)) ::-webkit-scrollbar-corner {
@@ -56,4 +60,23 @@
 :where(html.ts-moz-env, html.ts-moz-env *) {
   scrollbar-width: var(--ts-sb-moz-width, auto);
   scrollbar-color: var(--ts-sb-moz-thumb, var(--ts-this-bg-border-hover)) var(--ts-sb-moz-track, transparent);
+}
+
+
+/* Native select lists retain a flat thumb. Keep picker selectors forgiving. */
+:where(select, .ts-ui-select__list) {
+  --ts-sb-thumb: color-mix(in oklab, var(--ts-text-muted), transparent 42%);
+  --ts-sb-thumb-hover: var(--ts-sb-thumb);
+  --ts-sb-track: transparent;
+  --ts-sb-track-hover: transparent;
+  --ts-sb-border-w: 0px;
+  --ts-sb-border-rad: 0px;
+  --ts-sb-moz-thumb: color-mix(in oklab, var(--ts-text-muted), transparent 35%);
+  scrollbar-gutter: auto;
+}
+@supports (appearance: base-select) {
+  select::picker(select) {
+    --ts-sb-size: 6px;
+    scrollbar-gutter: auto;
+  }
 }

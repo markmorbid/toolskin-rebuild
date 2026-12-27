@@ -70,7 +70,19 @@ main .controls .ts-btn > svg {
   block-size: var(--ts-btn-icon-size);
 }
 main .controls #play { --transport-icon-ratio: .55; }
-/* Classic: a restrained circular play key, open surrounding controls. */
+/* The wide grid flattens .console, so main paints the same surface there. */
+:root[data-controls='classic'] main {
+  background: var(--ts-this-bg-grad);
+}
+:root[data-controls='classic'] main .console {
+  background: var(--ts-this-bg-grad);
+  gap: var(--ts-sp-6);
+}
+:root[data-controls='classic'] main .info { gap: var(--pad); }
+:root[data-controls='classic'] main .transport-dock {
+  --transport-pad: var(--pad);
+  padding-inline: var(--transport-pad);
+}
 :root[data-controls='classic'] main .controls {
   --transport-gap: var(--ts-sp-1);
   justify-content: space-between;
@@ -82,14 +94,17 @@ main .controls #play { --transport-icon-ratio: .55; }
   inline-size: 100%;
   block-size: auto;
   aspect-ratio: 1;
-  --ts-btn-radius-ratio: 0;
+  --ts-btn-radius-ratio: calc(.15 * var(--ts-radius-scale));
+  --ts-btn-color-rest: var(--ts-text-primary-dim-2);
+  --ts-btn-color-hover: var(--ts-text-primary);
   align-self: center;
+  &:focus-visible:not(:disabled, :hover, :active, [aria-pressed=true], [aria-expanded=true], .playing) {
+    --ts-btn-color: var(--ts-on-surface);
+  }
 }
 :root[data-controls='classic'] main .controls #play {
   --ts-btn-bg-rest: var(--ts-this-bg-dim);
   --ts-btn-border-rest: var(--ts-this-bg-border);
-  --ts-btn-radius-ratio: .5;
-  border-radius: 50%;
   inline-size: min(100%, calc(var(--ts-input-h) * 1.2));
   flex: 0 1 calc(var(--ts-input-h) * 1.2);
 }

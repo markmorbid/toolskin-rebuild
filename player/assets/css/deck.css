@@ -22,13 +22,8 @@ body {
 }
 main {
   container-type: inline-size;
-}
-main {
-  --ts-this-bg: var(--ts-bg-1);
-  background: var(--ts-this-bg);
-  border: 1px solid var(--ts-this-bg-border);
-  border-radius: var(--ts-radius-xl);
-  box-shadow: 0 28px 80px var(--ts-this-bg-dark-2);
+  --ts-panel-radius: var(--ts-radius-xl);
+  --ts-shadow-1: 0 28px 80px var(--ts-this-bg-dark-2);
   width: min(var(--deck-width), 100%);
   min-width: 0;
   overflow: hidden;
@@ -337,7 +332,6 @@ h1 {
   color: var(--ts-text-secondary);
 }
 #elapsed,
-[aria-pressed='true']:not(:where(.ts-btn--ghost[data-icon=heart])),
 nav i,
 #position {
   color: var(--ts-accent);
@@ -1101,18 +1095,12 @@ main > header > strong, .ts-brand > strong {
 }
 main > header :is(#video, #settings, [data-icon="close"]) {
   --ts-this-bg: var(--ts-bg-1);
-  --ts-btn-bg-active: var(--ts-this-bg-focus);
-  --ts-btn-border-rest: var(--ts-this-bg-border);
-  --ts-btn-border-hover: var(--ts-this-bg-border-hover);
-  --ts-btn-border-active: var(--ts-this-bg-border-active);
-  --ts-btn-color-active: var(--ts-text-accent);
-  --ts-btn-radius-ratio: 0;
-  border-width: 0 0 0 var(--ts-sp-px);
   block-size: 100%;
   min-block-size: 0;
   --ts-btn-gap: var(--ts-sp-2);
 }
 main > header .choice {
+  --ts-input-border-rest: var(--ts-btn-border-rest, var(--ts-this-bg-border));
   --ts-this-bg: var(--ts-bg-1);
   --ts-input-bg-rest: var(--ts-this-bg-dim);
   border-width: 0 0 0 var(--ts-sp-px);

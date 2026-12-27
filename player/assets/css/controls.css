@@ -1,3 +1,4 @@
+@import url("ts-surfaces.css?v=L015") layer(ts.surface);
 /* Waveline instance settings. Shared component paint rules live in toolskin.css. */
 :root {
   --deck-field-base: 40;
@@ -9,17 +10,28 @@
   --ts-btn-pad-y-ratio: .25;
   --ts-input-pad-x-ratio: var(--ts-btn-pad-x-ratio);
   --ts-input-pad-y-ratio: var(--ts-btn-pad-y-ratio);
+  --ts-checkbox-size-ratio: calc(25 / 12.4); /* 25px at the 40px field baseline */
   --ts-range-thumb: var(--ts-sp-3);
   --ts-select-checkmark-order: 2;
   --ts-select-checkmark-margin-start: auto;
-  --ts-select-option-h-ratio: 1;
+  --ts-select-option-h-ratio: .8;
   --ts-select-fs-ratio: .95;
   --select-arrow-size: calc(var(--ts-input-h) * .15);
   --select-arrow-border-w: calc(var(--ts-input-h) * .04375);
   --select-pad-end: calc(var(--ts-input-pad-x) + var(--select-arrow-size) + var(--ts-input-gap));
 }
 .ts-btn[data-icon] { --ts-btn-pad-x-ratio: 0; --ts-btn-pad-y-ratio: 0; }
-.ts-btn > svg, .ts-btn > i > svg { inline-size: var(--ts-btn-icon-size); block-size: var(--ts-btn-icon-size); }
+/* Active follows the actual background swap, including local overrides.
+   Core already resolves active after hover at equal specificity. */
+:where(.ts-btn, .ts-ui-select_css option:checked) {
+  --ts-on-surface-threshold: .6;
+  --ts-on-surface: oklch(from var(--ts-this-paint) clamp(.05, (var(--ts-on-surface-threshold) - l) * 999, .95) 0 0 / 1);
+}
+:where(.ts-btn) {
+  --ts-this-paint: var(--ts-btn-bg);
+  --ts-btn-color-active: var(--ts-on-surface);
+}
+.ts-btn > svg, .ts-btn > i > svg { color: inherit; inline-size: var(--ts-btn-icon-size); block-size: var(--ts-btn-icon-size); }
 :where(.choice, .search) i svg { inline-size: var(--ts-input-icon-size); block-size: var(--ts-input-icon-size); }
 :where(.choice, .search) {
   --ts-this-bg: var(--ts-bg-0);
@@ -46,6 +58,13 @@
   .choice > select { padding-inline-end: var(--ts-input-pad-x); }
   /* The existing surface token stays opaque above artwork in either theme. */
   :where(.ts-ui-select_css)::picker(select) { --ts-select-dropdown-bg-dim: var(--ts-bg-0); backdrop-filter: none; }
+  .ts-ui-select_css option:checked {
+    --ts-this-bg: var(--ts-accent);
+    --ts-option-bg: var(--ts-this-bg-dark);
+    --ts-option-bg-hover: var(--ts-option-bg);
+    --ts-this-paint: var(--ts-option-bg);
+    --ts-option-color: var(--ts-on-surface);
+  }
   #skin::picker(select) { min-inline-size: 14ch; }
   #quickList::picker(select), #lists::picker(select) {
     max-block-size: min(calc(var(--ts-select-option-h) * var(--ts-playlist-rows, 4) + 2px),45dvh);
@@ -59,15 +78,13 @@
 
 /* One shared header variant; idle and keyboard focus never fill the segment.
    The existing state tokens remain responsible for hover/pressed paint. */
-.ts-header > .ts-btn {
+:is(.ts-header, .ts-modal__header) > .ts-btn {
   --ts-btn-bg-rest: transparent;
+  --ts-btn-bg-hover: transparent;
+  --ts-btn-border-hover: var(--ts-this-bg-border);
   --ts-btn-border-rest: var(--ts-this-bg-border);
   --ts-btn-radius-ratio: 0;
   border-width: 0 0 0 var(--ts-header-separator-w, var(--ts-sp-px));
-}
-.ts-header > .ts-btn:focus-visible:not(:hover, :active, [aria-pressed=true], [aria-expanded=true], .playing) {
-  --ts-btn-bg: var(--ts-btn-bg-rest);
-  --ts-btn-border: var(--ts-btn-border-rest);
 }
 .ts-modal__header > .ts-btn {
   align-self: stretch; block-size: auto; min-block-size: var(--ts-modal-header-btn-h);
