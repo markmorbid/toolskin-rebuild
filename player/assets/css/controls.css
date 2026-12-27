@@ -1,4 +1,4 @@
-@import url("ts-surfaces.css?v=L016b") layer(ts.surface);
+@import url("ts-surfaces.css?v=L017") layer(ts.surface);
 /* Waveline instance settings. Shared component paint rules live in toolskin.css. */
 :root {
   --deck-field-base: 40;
@@ -81,15 +81,18 @@
   :is(main,dialog) { --ts-dur-fast: 140ms; --ts-dur-base: 220ms; }
 }
 
-/* One shared header variant; idle and keyboard focus never fill the segment.
-   The existing state tokens remain responsible for hover/pressed paint. */
+/* The separator belongs to the header, independently of the action's state. */
+dialog.ts-modal { border-color: var(--ts-modal-border, var(--ts-border-2)); }
+:is(.ts-header, .ts-modal__header) > :is(.ts-btn, label) {
+  border-width: 0 0 0 var(--ts-header-separator-w, var(--ts-sp-px));
+  border-color: var(--ts-header-separator, var(--ts-border-1));
+  background-clip: padding-box;
+  outline-offset: calc(-3 * var(--ts-sp-px));
+}
 :is(.ts-header, .ts-modal__header) > .ts-btn {
   --ts-btn-bg-rest: transparent;
   --ts-btn-bg-hover: transparent;
-  --ts-btn-border-hover: var(--ts-this-bg-border);
-  --ts-btn-border-rest: var(--ts-this-bg-border);
   --ts-btn-radius-ratio: 0;
-  border-width: 0 0 0 var(--ts-header-separator-w, var(--ts-sp-px));
 }
 .ts-modal__header > .ts-btn {
   align-self: stretch; block-size: auto; min-block-size: var(--ts-modal-header-btn-h);

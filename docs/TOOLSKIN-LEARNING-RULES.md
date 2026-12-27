@@ -36,3 +36,9 @@ Separar el estado de vista, el transporte y la posición persistida. Medir el es
 ### L016 · Complemento de consumo de tokens
 
 Verificar la propiedad pintada al cambiar el parámetro en dos ámbitos. El marco de un panel puede quedar al ras si el cuerpo aplica la reducción una sola vez. En grids sin caja para el cuerpo, comprobar las celdas. Distinguir el radio interior limitado del proporcional de botones. Derivar contraste de la pintura activa efectiva, incluso si se sustituye sin cambiar el acento. En controles de tamaño separar el glifo del objetivo táctil y usar el gesto existente. Conservar pestañas, precarga e índice como patrones pendientes donde falte consumidor.
+
+### L017 · Separadores, marcos y geometría de Waveline
+
+Un separador pertenece al contenedor. En la cabecera elegir un solo color para el borde de botones y labels. Recortar el relleno interactivo al padding para que tampoco cambie el fondo bajo la línea semitransparente. Los estados conservan su color, relleno y foco. La escala de tinta de Toolskin usa el texto primario al 6, 10, 16, 20 y 24 % para --ts-border-0 a --ts-border-4. Esta candidata usa el nivel 1 en divisores y el 2 en marcos exteriores. Las utilidades de currentColor se resuelven con el color local y --_ts-alpha-perc. Comprobar color y alfa efectivos.
+
+En Minimal móvil medir la distancia real entre información, siete celdas iguales y pie. Debe ser cero aun si la información se contrae. Mantener la geometría del volumen independiente de los detalles y la onda. Verificar con `python -B player/geometry.test.py capturas` en Rebuild. El contorno de foco se conserva dentro del botón. La revisión visual del propietario sigue pendiente.

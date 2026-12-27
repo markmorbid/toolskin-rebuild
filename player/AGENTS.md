@@ -8,9 +8,10 @@
 
 - Para la rama candidata, la distribucion de pruebas se genera desde el HTML del propietario (documentado en el contrato central ../docs/TOOLSKIN-LEARNING-RULES.md (portable; contrato de evidencia privado de Core)). No cargar junto con otro motor, no publicar sin autorizacion.
 
-- Leer [reglas L001–L016](../docs/TOOLSKIN-LEARNING-RULES.md) antes de tocar UI; el aprendizaje es aplicable a futuras sesiones. Las pruebas de settings, scrollbar, modal, select-brand y anti-default son gates adicionales cuando corresponda.
+- Leer [reglas L001–L017](../docs/TOOLSKIN-LEARNING-RULES.md) antes de tocar UI; el aprendizaje es aplicable a futuras sesiones. Las pruebas de settings, scrollbar, modal, select-brand y anti-default son gates adicionales cuando corresponda.
 - Para ajustes y corazones, reproducir [L013 y L014](TOOLSKIN-CONTRACT-REVIEW.md#revisión-l013-y-l014) con Chrome y Brave. Ejecutar density con --check. Conservar el control de botones primarios. Mark aprobó L013/L014 para el Showcase el 27/12/2026.
 - Revisar Firefox y video con scrollbar.test.py y playback-modes.test.py. El laboratorio silencioso usa ?lab=1. Verificar las condiciones del proveedor antes de publicar. En la candidata, cambiar la presentación no debe enviar órdenes de transporte.
 - Para L015 leer TOOLSKIN-L015.md y ejecutar surfaces.test.py con un directorio de capturas. L015 requiere aprobación visual propia.
 
 - Consultar [L016](TOOLSKIN-L016.md) para cambios de vista, geometría, contraste y pruebas con medios locales. Conservar las pruebas de sesión y distinguir un doble del SDK real.
+- Para L017 ejecutar `python -B player/geometry.test.py` desde la raíz de Rebuild y verificar separadores, celdas de Minimal y volumen.

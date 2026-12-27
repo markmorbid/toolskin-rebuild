@@ -10,9 +10,33 @@
   initial-value: 24px;
 }
 :root {
+  /* Toolskin ink scale. The theme supplies the ink, the component chooses strength. */
+  --ts-border-0: color-mix(in srgb, var(--ts-text-primary) 6%, transparent);
+  --ts-border-1: color-mix(in srgb, var(--ts-text-primary) 10%, transparent);
+  --ts-border-2: color-mix(in srgb, var(--ts-text-primary) 16%, transparent);
+  --ts-border-3: color-mix(in srgb, var(--ts-text-primary) 20%, transparent);
+  --ts-border-4: color-mix(in srgb, var(--ts-text-primary) 24%, transparent);
+  --ts-text-primary-dim: color-mix(in srgb, var(--ts-text-primary) 30%, transparent);
+  --ts-text-secondary-dim: color-mix(in srgb, var(--ts-text-secondary) 30%, transparent);
+  --ts-text-secondary-dim-2: color-mix(in srgb, var(--ts-text-secondary) 60%, transparent);
+  --ts-text-muted-dim: color-mix(in srgb, var(--ts-text-muted) 30%, transparent);
+  --ts-text-muted-dim-2: color-mix(in srgb, var(--ts-text-muted) 60%, transparent);
+  --ts-success-dim: color-mix(in srgb, var(--ts-success) 18%, transparent);
+  --ts-accent-dim-0: color-mix(in srgb, var(--ts-accent) 40%, transparent);
+  --ts-accent-dim-1: color-mix(in srgb, var(--ts-accent) 50%, transparent);
+  --ts-accent-dim-2: color-mix(in srgb, var(--ts-accent) 8%, transparent);
+  --ts-accent-dim-3: color-mix(in srgb, var(--ts-accent) 10%, transparent);
+  --ts-accent-dim-4: color-mix(in srgb, var(--ts-accent) 30%, transparent);
+  --ts-accent-dim-5: color-mix(in srgb, var(--ts-accent) 12%, transparent);
+  --ts-accent-dim-6: color-mix(in srgb, var(--ts-accent) 5%, transparent);
   --ts-radius-cap-raw: 25px;
   --ts-card-radius: var(--ts-radius-lg);
   --ts-card-pad: var(--ts-sp-6);
+}
+/* Re-evaluate alpha where the local color and its parameter are chosen. */
+:where(:root, .ts-this-color, .ts-btn, .ts-input, .choice, .ts-ui-select_css, .ts-panel, .ts-ui-panel, .ts-modal) {
+  --ts-this-color-bg: rgb(from currentColor r g b / var(--_ts-alpha-perc, 50%));
+  --ts-this-color-border: color-mix(in srgb, var(--ts-this-color-bg) var(--_ts-alpha-perc, 50%), currentColor calc(var(--_ts-alpha-perc, 50%) * .25));
 }
 :where(.ts-card, .ts-panel, .ts-ui-panel) {
   --ts-nest-depth: 0;
@@ -29,7 +53,7 @@
 :where(.ts-panel, .ts-ui-panel) {
   --ts-this-bg: var(--ts-bg-1);
   --ts-panel-bg: var(--ts-this-bg);
-  --ts-panel-border: var(--ts-this-bg-border-hover);
+  --ts-panel-border: var(--ts-border-2);
   --ts-nest-radius: max(0px, var(--ts-panel-radius, var(--ts-card-radius)) - var(--ts-nest-depth) * var(--ts-radius-nest-reduction));
   --ts-nest-pad: max(0px, var(--ts-panel-pad, var(--ts-card-pad)) - var(--ts-nest-depth) * var(--ts-pd-nest-reduction));
   background: var(--ts-panel-bg);
