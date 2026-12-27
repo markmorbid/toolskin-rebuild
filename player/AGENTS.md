@@ -6,4 +6,6 @@
 - La ventana Pulse es fixed, independiente del layout y superponible, también con cola fijada, en cualquier viewport. No introducir colisiones con el player, ni reinsertar el video en el flujo; limitar únicamente al viewport visual. Mantener la identidad del iframe y separar presentación de playback.
 - Aceptación: ejecutar `node --test player/sources.test.mjs`, `python -B player/ui.test.py` y `python -B player/window.test.py` desde la raíz del repo. Si cambia un ratio, cotejar valores calculados y herencia real al modificar el ámbito. Verificar 3 temas, 4 presets, móvil/desktop, picker, footer y cola fijada. Las pruebas de UI usan un doble de iframe silencioso; no son evidencia de playback real.
 
-- Para la rama candidata, la distribucion de pruebas se genera desde el HTML del propietario (documentado en el contrato central D:\Mis Documentos\Projects\Toolskin Framework\toolskin-core\docs\TOOLSKIN-LEARNING-CONTRACT.md). No cargar junto con otro motor, no publicar sin autorizacion.
+- Para la rama candidata, la distribucion de pruebas se genera desde el HTML del propietario (documentado en el contrato central ../docs/TOOLSKIN-LEARNING-RULES.md (portable; contrato de evidencia privado de Core)). No cargar junto con otro motor, no publicar sin autorizacion.
+
+- Leer [reglas L001–L012](../docs/TOOLSKIN-LEARNING-RULES.md) antes de tocar UI; el aprendizaje es aplicable a futuras sesiones. Las pruebas de settings, scrollbar, modal, select-brand y anti-default son gates adicionales cuando corresponda.

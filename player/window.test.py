@@ -25,6 +25,7 @@ def test(browser,url,width,height,touch=None):
     for theme in ('carbon','arctic','pulse'):
         get('skin').select_option(theme)
         get('settings').click()
+        if get('globalControls').get_attribute('open') is None: get('globalControls').locator('summary').click()
         get('preset').select_option('classic')
         get('done').click()
         header_ok=p.locator('main > header').evaluate("e=>{const r=e.getBoundingClientRect();return [...e.children].filter(x=>x.getBoundingClientRect().width>0).every(x=>x.getBoundingClientRect().right<=r.right+1 && x.getBoundingClientRect().left>=r.left-1)}")

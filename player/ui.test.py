@@ -269,6 +269,7 @@ def run(browser, url, width, height):
         get('skin').select_option(theme)
         for preset in ('classic','studio','compact','minimal'):
             get('settings').click()
+            if get('globalControls').get_attribute('open') is None: get('globalControls').locator('summary').click()
             get('preset').select_option(preset)
             get('done').click()
             assert page.locator('html').get_attribute('data-controls') == preset
@@ -294,6 +295,7 @@ def run(browser, url, width, height):
             get('play').click()
     get('skin').select_option('carbon')
     get('settings').click()
+    if get('globalControls').get_attribute('open') is None: get('globalControls').locator('summary').click()
     get('preset').select_option('minimal')
     get('done').click()
     check_minimal()
@@ -306,6 +308,7 @@ def run(browser, url, width, height):
     get('play').click()
     get('skin').select_option('arctic')
     get('settings').click()
+    if get('themeAppearance').get_attribute('open') is None: get('themeAppearance').locator('summary').click()
     get('accent').fill('#ff6600')
     get('done').click()
     assert page.locator('#spectrum').evaluate("el=>getComputedStyle(el).backgroundImage.includes('255, 102, 0')")
