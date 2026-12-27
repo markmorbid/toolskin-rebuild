@@ -26,6 +26,12 @@ Se mantiene la distribución generada. El marco de panel no agrega padding. Su h
 
 La altura y el área de interacción de los dos controles de tamaño siguen independientes del icono. El botón y el tirador táctil existentes consumen tamaño, radio, color, acento y opacidades de Toolskin. En navegadores con consultas de estilo de contenedor, `--ts-resize-enabled: 0` en el panel oculta ambos y desactiva el resize nativo. Sin soporte se conserva la operación anterior. No se agrega otro controlador de eventos.
 
-El acordeón abierto deriva el contraste del fondo activo configurado. Se conserva el umbral local .6 para el acordeón, el estado activo de botón y la opción elegida. La cabecera y los favoritos mantienen sus excepciones transparentes. Classic conserva la decisión L016 de usar el texto primario en reposo y el gap reducido en columna.
+El acordeón abierto deriva el contraste del fondo activo configurado. Se conserva el umbral local .6 para el acordeón, el estado activo de botón y la opción elegida. La cabecera y los favoritos mantienen sus excepciones transparentes. Classic usa el tono primario atenuado del CSS de inspector para los controles secundarios en reposo. Play conserva el tono primario. En columna, el margen del panel determina la separación entre información y controles.
 
 Las pruebas de superficies cambian las reducciones en dos ámbitos, el radio máximo, el padding, los dos porcentajes de gradiente y el color activo. Las de ventana comprueban el ratio .15 y los controles de tamaño. Las de contrato cambian el fondo del acordeón sin tocar el acento. Las de selector esperan el fin de la rotación. Las de scrollbar miden 10/6 px y el reemplazo local en los motores que exponen esas medidas.
+
+## Escala y espaciado
+
+La cabecera y el selector comparten la escala del control. En paneles de hasta 340 px se reserva espacio para el nombre de la lista quitando su icono redundante, se mantiene el botón de playlists y el título admite tres líneas. El ancho del panel determina el tamaño del título dentro de los límites tipográficos de Toolskin. Studio toma el redondeo configurado. En móvil se mantiene la separación antes de Minimal y la unión con el pie.
+
+`surfaces.test.py` comprueba los límites de escala en los tres temas a 320 px. Para el título de referencia compara la altura limitada y la altura natural. El desborde de tinta de una fuente puede aumentar scrollHeight sin que se pierda una línea.

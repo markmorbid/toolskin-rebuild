@@ -118,6 +118,38 @@ def check(page, width, theme, preset):
         page.locator('main').screenshot(path=dest/f'{width}-{theme}-{preset}.png')
     print(width,theme,preset,[round(s['contrast'],2) for s in states],flush=True)
 
+def check_scale(page):
+    # Exercise the actual limits of the three independent appearance controls.
+    values=page.evaluate("""()=>{
+      const root=document.documentElement, title=document.querySelector('h1')
+      const initial=root.style.cssText, text=title.textContent
+      title.textContent='Tsunami Drop (Pump Up The Tribe 07)'
+      const read=(ui,font,space)=>{
+        root.style.setProperty('--ts-ui-scale',ui)
+        root.style.setProperty('--ts-font-scale',font)
+        root.style.setProperty('--ts-sp-density',space)
+        const get=selector=>document.querySelector(selector)
+        const style=selector=>getComputedStyle(get(selector))
+        const header=get('main > header'), select=get('#skin selectedcontent')
+        const clamped=title.clientHeight
+        title.style.webkitLineClamp='unset'
+        const full=title.clientHeight
+        title.style.removeProperty('-webkit-line-clamp')
+        return {title:parseFloat(style('h1').fontSize),clock:parseFloat(style('.time').fontSize),
+          gap:parseFloat(style('.info').rowGap),clamped,full,
+          fits:header.scrollWidth<=header.clientWidth+1 && select.scrollWidth<=select.clientWidth+1 &&
+            clamped===full && root.scrollWidth===innerWidth}
+      }
+      const result=[read(.9,.9,.8),read(1.15,1.2,1.2)]
+      root.style.cssText=initial
+      title.textContent=text
+      return result
+    }""")
+    low,high=values
+    assert low['fits'] and high['fits'],values
+    assert low['title']<high['title'] and low['clock']<high['clock'],values
+    assert abs(high['gap']/low['gap']-1.5)<.01,values
+
 try:
     with sync_playwright() as pw:
         browser=pw.chromium.launch()
@@ -135,6 +167,8 @@ try:
             page.set_viewport_size({'width':width,'height':900})
             for theme in ('carbon','arctic','pulse'):
                 page.locator('#skin').select_option(theme)
+                if width==320:
+                    check_scale(page)
                 settings=page.locator('#settings')
                 settings.hover()
                 assert settings.evaluate("""e=>{const s=getComputedStyle(e);return s.backgroundColor==='rgba(0, 0, 0, 0)' && s.borderWidth==='0px 0px 0px 1px'}""")
