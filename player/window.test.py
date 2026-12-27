@@ -29,8 +29,8 @@ def test(browser,url,width,height,touch=None):
         get('done').click()
         header_ok=p.locator('main > header').evaluate("e=>{const r=e.getBoundingClientRect();return [...e.children].filter(x=>x.getBoundingClientRect().width>0).every(x=>x.getBoundingClientRect().right<=r.right+1 && x.getBoundingClientRect().left>=r.left-1)}")
         assert header_ok,(theme,width)
-        geometry=p.locator('.controls button').evaluate_all("es=>es.map(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,r:getComputedStyle(e).borderRadius}))")
-        assert all(abs(v['w']-v['h'])<1.1 and v['r']=='50%' for v in geometry),(theme,width,geometry)
+        geometry=p.locator('.controls button').evaluate_all("es=>es.map(e=>({id:e.id,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,r:getComputedStyle(e).borderRadius}))")
+        assert all(abs(v['w']-v['h'])<1.1 and v['r']==('50%' if v['id']=='play' else '0px') for v in geometry),(theme,width,geometry)
     get('openQueue').click()
     p.wait_for_timeout(240)
     def footer():

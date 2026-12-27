@@ -1,280 +1,56 @@
+/* Waveline instance settings. Shared component paint rules live in toolskin.css. */
 :root {
   --deck-field-base: 40;
-  --deck-field-fs-ratio: .31;
   --ts-btn-base: var(--deck-field-base);
-  --ts-btn-fs-ratio: var(--deck-field-fs-ratio);
-  --ts-btn-icon-ratio: 1.35;
+  --ts-btn-fs-ratio: .31;
+  --ts-input-fs-ratio: var(--ts-btn-fs-ratio);
   --ts-btn-pad-x-ratio: .42;
   --ts-btn-pad-y-ratio: .25;
-  --ts-btn-radius-ratio: .15;
-  --ts-btn-letter-ratio: 0;
-  --ts-btn-weight: 500;
-  --ts-input-base: var(--deck-field-base);
-  --ts-input-fs-ratio: var(--deck-field-fs-ratio);
   --ts-input-pad-x-ratio: var(--ts-btn-pad-x-ratio);
   --ts-input-pad-y-ratio: var(--ts-btn-pad-y-ratio);
-  --ts-input-radius: calc(var(--ts-input-h) * var(--ts-btn-radius-ratio));
-  --field-height: var(--ts-input-h);
-  --field-font: var(--ts-input-fs);
-  --field-pad-x: var(--ts-input-pad-x);
-  --field-icon-size: calc(var(--field-height) * .4);
-  --field-icon-gap: var(--ts-sp-2);
-  --select-arrow-size: calc(var(--field-height) * .15);
-  --select-arrow-border-w: calc(var(--field-height) * .04375);
-  --select-arrow-gap: var(--ts-sp-2);
-  --select-pad-end: calc(var(--field-pad-x) + var(--select-arrow-size) + var(--select-arrow-gap));
-  --ts-this-bg: var(--panel);
   --ts-range-thumb: var(--ts-sp-3);
-  --ts-range-accent: var(--accent);
-}
-/* Compatibility mapping for this vendored Toolskin snapshot:
-   derive text metrics from actual scaled height, not base size. */
-.ts-btn {
-  --ts-btn-pad-x: calc(var(--ts-btn-h) * var(--ts-btn-pad-x-ratio));
-  --ts-btn-pad-y: calc(var(--ts-btn-pad-x) * var(--ts-btn-pad-y-ratio));
-  --ts-btn-fs: calc(var(--ts-btn-h) * var(--ts-btn-fs-ratio));
-  text-transform: none;
-  font-family: var(--ts-font-body);
-  letter-spacing: normal;
-}
-/* Re-evaluate input derivatives at the instance boundary, so a scoped
-   input-height or ratio propagates to the component rather than relying on
-   the already-computed root alias. */
-:where(.ts-input, .choice, .search) {
-  --ts-input-size: calc(var(--ts-input-base) * var(--ts-input-scale));
-  --ts-input-h: calc(var(--ts-input-size) * var(--ts-input-h-ratio) * 1px);
-  --ts-input-pad-x: calc(var(--ts-input-h) * var(--ts-input-pad-x-ratio));
-  --ts-input-pad-y: calc(var(--ts-input-pad-x) * var(--ts-input-pad-y-ratio));
-  --ts-input-fs: calc(var(--ts-input-h) * var(--ts-input-fs-ratio));
-  --ts-input-radius: calc(var(--ts-input-h) * var(--ts-btn-radius-ratio));
-  --field-height: var(--ts-input-h);
-  --field-font: var(--ts-input-fs);
-  --field-pad-x: var(--ts-input-pad-x);
-  --field-icon-size: calc(var(--ts-input-h) * .4);
+  --ts-select-checkmark-order: 2;
+  --ts-select-checkmark-margin-start: auto;
+  --ts-select-option-h-ratio: 1;
+  --ts-select-fs-ratio: .95;
   --select-arrow-size: calc(var(--ts-input-h) * .15);
-  --select-pad-end: calc(var(--field-pad-x) + var(--select-arrow-size) + var(--select-arrow-gap));
+  --select-arrow-border-w: calc(var(--ts-input-h) * .04375);
+  --select-pad-end: calc(var(--ts-input-pad-x) + var(--select-arrow-size) + var(--ts-input-gap));
 }
-.ts-btn[data-icon] {
-  --ts-btn-pad-x-ratio: 0;
-  --ts-btn-pad-y-ratio: 0;
-}
-.ts-btn--ghost {
-  background: transparent;
-  border-color: transparent;
-}
-.row .ts-btn:first-child {
-  line-height: 1.3;
-  letter-spacing: normal;
-}
-.ts-input {
-  color: var(--ink);
-  font-family: inherit;
-}
-.search .ts-input {
-  background: none;
-  border: 0;
-  box-shadow: none;
+.ts-btn[data-icon] { --ts-btn-pad-x-ratio: 0; --ts-btn-pad-y-ratio: 0; }
+.ts-btn > svg, .ts-btn > i > svg { inline-size: var(--ts-btn-icon-size); block-size: var(--ts-btn-icon-size); }
+:where(.choice, .search) i svg { inline-size: var(--ts-input-icon-size); block-size: var(--ts-input-icon-size); }
+:where(.choice, .search) {
+  --ts-this-bg: var(--ts-bg-0);
   padding: 0;
-  outline: none;
+  --ts-input-color-rest: var(--ts-text-primary);
 }
-.search:focus-within {
-  outline: 2px solid var(--accent);
+:where(.choice > select, .search > input) {
+  --ts-this-bg: var(--ts-bg-0);
+  --ts-input-bg-rest: transparent;
+  --ts-input-bg-hover: transparent;
+  --ts-input-border-rest: transparent;
+  --ts-input-border-hover: transparent;
+  --ts-input-border-active: transparent;
+  --ts-input-radius: 0px;
+  --ts-input-color-rest: var(--ts-text-primary);
+  height: 100%; min-block-size: 0;
+  border-width: 0;
 }
-.ts-checkbox {
-  accent-color: var(--accent);
-}
-/* Toolskin v3 CSS select, with native picker fallback. */
-select.ts-ui-select_css {
-  --ts-this-bg: var(--base);
-  --ts-select-dropdown-bg: var(--panel);
-  --ts-select-option-height: var(--ts-input-h);
-  --ts-select-option-fs: calc(var(--ts-input-fs) * .9);
-  --ts-select-dropdown-max-height: calc(var(--ts-select-option-height) * var(--ts-playlist-rows, 4) + 2px);
-  --ts-input-border: var(--ts-this-bg-border-0);
-  --ts-input-color: var(--ink);
-  --ts-input-bg: var(--ts-this-bg);
-  background: var(--ts-input-bg);
-  color: var(--ts-input-color);
-  border: 0;
-  font: inherit;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* The field wrapper owns the outline and corner clipping; the select's
-   interactive surface remains square, including hover and focus. */
-.choice:has(> .ts-ui-select_css) {
-  overflow: hidden;
-}
-.choice > .ts-ui-select_css {
-  border-radius: 0;
-}
-.choice > .ts-ui-select_css:is(:hover, :focus-visible, :open) {
-  --ts-input-bg: var(--ts-this-bg-dark-1);
-  background: var(--ts-input-bg);
-}
-.choice i {
-  z-index: 1;
-}
+.choice:has(> select) { overflow: hidden; }
+.search > input { padding: 0; flex: 1; }
+.choice i { z-index: 1; }
+.ts-checkbox { accent-color: var(--ts-accent); }
 @supports (appearance: base-select) {
-  select.ts-ui-select_css,
-  .ts-ui-select_css::picker(select) {
-    appearance: base-select;
-  }
-  select.ts-ui-select_css {
-    display: flex;
-    align-items: center;
-    gap: var(--select-arrow-gap);
-    padding-inline-end: var(--field-pad-x);
-  }
-  .choice::after,
-  #queue .choice--playlist::after {
-    display: none;
-  }
-  .ts-ui-select_css::picker-icon {
-    content: '';
-    flex: none;
-    inline-size: var(--select-arrow-size);
-    block-size: var(--select-arrow-size);
-    margin-inline-start: auto;
-    border: solid var(--muted);
-    border-width: 0 var(--select-arrow-border-w) var(--select-arrow-border-w) 0;
-    transform: rotate(-45deg);
-    transition: transform var(--ts-dur-fast) var(--ts-ease-out);
-    pointer-events: none;
-  }
-  .ts-ui-select_css:open::picker-icon {
-    transform: rotate(45deg);
-    border-color: var(--accent);
-  }
-  .choice:has(select:open) {
-    outline: 1px solid var(--accent);
-    outline-offset: -1px;
-  }
-  .ts-ui-select_css::picker(select) {
-    margin-block: var(--ts-sp-1);
-    padding: 0;
-    border: 1px solid var(--ts-input-border);
-    border-radius: var(--ts-radius-8);
-    color: var(--ink);
-    background: color-mix(in srgb, var(--ts-select-dropdown-bg) 94%, transparent);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 var(--ts-sp-3) 36px color-mix(in srgb, var(--base) 55%, transparent);
-    box-sizing: border-box;
-    inline-size: anchor-size(width);
-    max-inline-size: calc(100vw - var(--ts-sp-4));
-    font: inherit;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--muted) transparent;
-  }
-  #skin::picker(select) {
-    min-inline-size: 14ch;
-  }
-  #quickList::picker(select),
-  #lists::picker(select) {
-    max-block-size: min(var(--ts-select-dropdown-max-height), 45dvh);
+  .choice::after, #queue .choice--playlist::after { display: none; }
+  .choice > select { padding-inline-end: var(--ts-input-pad-x); }
+  #skin::picker(select) { min-inline-size: 14ch; }
+  #quickList::picker(select), #lists::picker(select) {
+    max-block-size: min(calc(var(--ts-select-option-h) * var(--ts-playlist-rows, 4) + 2px),45dvh);
     position-try-fallbacks: flip-block;
   }
-  .ts-ui-select_css option {
-    display: flex;
-    align-items: center;
-    min-height: var(--ts-select-option-height);
-    padding-block: var(--ts-input-pad-y);
-    padding-inline: var(--ts-input-pad-x);
-    --ts-input-bg: transparent;
-    --ts-input-ink: var(--ink);
-    background: var(--ts-input-bg);
-    color: var(--ts-input-ink);
-    cursor: pointer;
-    font: inherit;
-    font-size: var(--ts-select-option-fs);
-    font-weight: var(--ts-fw-normal, 400);
-    white-space: normal;
-    overflow-wrap: anywhere;
-    gap: var(--ts-sp-2);
-  }
-  .ts-ui-select_css option::checkmark {
-    order: 2;
-    margin-inline-start: auto;
-    flex: none;
-  }
-  .ts-ui-select_css option + option {
-    border-top: 1px solid var(--ts-input-border);
-  }
-  .ts-ui-select_css option:is(:hover, :focus-visible) {
-    --ts-input-bg: var(--ts-this-bg-dark-2);
-    --ts-input-ink: var(--accent);
-  }
-  .ts-ui-select_css option:checked {
-    --ts-input-bg: var(--accent);
-    --ts-input-ink: var(--ts-on-accent);
-    font-weight: var(--ts-fw-bold, 700);
-  }
-  @supports (color: contrast-color(red)) {
-    .ts-ui-select_css option:checked {
-      --ts-input-ink: contrast-color(var(--accent));
-    }
-  }
 }
-
-
-/* Keep utility controls on the same scale across the player and its dialogs. */
-:where(header, nav, .status, .filter-line, .list-heading, #browser, #queue footer, form, #library, #appearance) .ts-btn {
-  height: var(--ts-btn-h);
-  min-width: var(--ts-btn-h);
-  border-radius: var(--ts-btn-radius);
-  font-size: var(--ts-btn-fs);
-  gap: var(--ts-btn-gap);
-}
-.ts-btn > svg,
-.ts-btn > i > svg {
-  inline-size: var(--ts-btn-icon-size);
-  block-size: var(--ts-btn-icon-size);
-}
-:where(.choice, .search) i svg {
-  inline-size: var(--field-icon-size);
-  block-size: var(--field-icon-size);
-}
-#settings, #undock, #favorites, nav button:not(#add) {
-  border: 1px solid var(--edge);
-  background: var(--base);
-  color: var(--muted);
-}
-:is(#settings, #undock, #favorites, nav button:not(#add)):is(:hover, [aria-pressed=true]) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-#name, #apiKey, #upload {
-  height: var(--field-height);
-  padding-block: var(--ts-input-pad-y);
-  padding-inline: var(--ts-input-pad-x);
-  font-size: var(--field-font);
-  border-radius: var(--ts-radius-6);
-}
-.choice:focus-within {outline: 2px solid var(--accent);}
-.choice select:focus-visible {outline: none;}
-@media (pointer:coarse) {
-  :root { --deck-field-base: 44; }
-}
-
-
-/* Waveline's explicit motion preference is scoped to its interactive UI.
-   Toolskin's reduced-motion rule is !important, so these two narrow
-   declarations intentionally restore the existing transitions, not animations
-   across every descendant. */
+@media (pointer:coarse) { :root { --deck-field-base: 44; } }
 @media (prefers-reduced-motion: reduce) {
-  :is(main, dialog) {
-    --ts-dur-fast: 140ms;
-    --ts-dur-base: 220ms;
-  }
-}
-@layer toolskin {
-  @media (prefers-reduced-motion: reduce) {
-    :is(main, dialog) :is(.ts-btn, .ts-ui-select_css),
-    :is(main, dialog) .ts-ui-select_css::picker-icon {
-      transition-duration: var(--ts-dur-fast) !important;
-    }
-  }
+  :is(main,dialog) { --ts-dur-fast: 140ms; --ts-dur-base: 220ms; }
 }
