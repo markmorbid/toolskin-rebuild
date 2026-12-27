@@ -349,11 +349,12 @@ input[type='range'] {
   appearance: none;
   width: 100%;
   margin: 0;
-  height: 20px;
   background: linear-gradient(to right, var(--ts-accent) var(--fill, 0%), var(--ts-this-bg-border) 0) center/100%
     4px no-repeat;
   accent-color: var(--ts-accent);
 }
+/* The seek/volume rail keeps its original size; settings ranges use intrinsic height and padding. */
+:is(#seek, #volume) { height: 20px; }
 input::-webkit-slider-thumb {
   appearance: none;
   width: var(--ts-range-thumb);
@@ -549,19 +550,40 @@ textarea,
 }
 #appearance label output {
   color: var(--ts-text-secondary);
-  font: var(--ts-fs-xs) var(--mono);
+  font: var(--ts-fs) var(--mono);
 }
 #editor { --ts-modal-footer-justify: flex-end; }
-#appearance { --ts-modal-footer-justify: flex-start; }
-#appearance .ts-modal__body { --ts-modal-gap: 0px; }
+#appearance {
+  --ts-modal-footer-justify: flex-start;
+  --ts-modal-content-display: flex;
+  --ts-modal-gap: 0px;
+}
+#appearance .ts-modal__body { container: ts-modal-body / inline-size; }
+#appearance .ts-modal__body > details { flex: 0 0 auto; }
 #appearance .ts-settings-fields > label {
   display: flex; justify-content: space-between; align-items: center;
   gap: var(--ts-sp-3);
-  padding: var(--ts-sp-2) var(--ts-modal-pad);
+  font-size: var(--ts-fs-lg);
+  line-height: var(--ts-lh);
+  padding: var(--ts-sp-3) var(--ts-modal-pad);
   border-block-end: var(--ts-sp-px) solid var(--ts-this-bg-border);
 }
 #appearance input[type='range'] {
   flex: 0 0 46%;
+  padding-block: var(--ts-input-pad-x);
+  touch-action: pan-y;
+}
+@container ts-modal-body (inline-size < 26rem) {
+  #appearance .ts-settings-fields > label:has(> input[type='range']) {
+    flex-direction: column; align-items: stretch; gap: 0;
+    padding-block-end: var(--ts-sp-1);
+  }
+  #appearance .ts-settings-fields > label:has(> input[type='range']) > span {
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--ts-sp-2);
+    flex-wrap: wrap;
+  }
+  #appearance .ts-settings-fields > label:has(> input[type='range']) > span > br { display: none; }
+  #appearance input[type='range'] { flex: 0 0 auto; }
 }
 #appearance input[type='color'] {
   width: calc(var(--ts-input-h) * 2);
@@ -860,7 +882,7 @@ body:has(#drawer[open]) {
 .row > button:first-child {
   align-self: stretch;
   height: auto;
-  padding-block: var(--ts-sp-1);
+  padding-block: var(--ts-sp-2);
   gap: var(--ts-sp-2);
 }
 .metadata {

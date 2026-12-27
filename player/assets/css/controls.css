@@ -44,6 +44,8 @@
 @supports (appearance: base-select) {
   .choice::after, #queue .choice--playlist::after { display: none; }
   .choice > select { padding-inline-end: var(--ts-input-pad-x); }
+  /* The existing surface token stays opaque above artwork in either theme. */
+  :where(.ts-ui-select_css)::picker(select) { --ts-select-dropdown-bg-dim: var(--ts-bg-0); backdrop-filter: none; }
   #skin::picker(select) { min-inline-size: 14ch; }
   #quickList::picker(select), #lists::picker(select) {
     max-block-size: min(calc(var(--ts-select-option-h) * var(--ts-playlist-rows, 4) + 2px),45dvh);
