@@ -75,7 +75,7 @@
             --ts-font-mono: "JetBrains Mono", ui-monospace, monospace;
 
             /* icons — mask shapes; color comes from currentColor */
-            --ts-select-chevron-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='currentcolor' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            --ts-select-chevron-svg: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E%3Cpath d=\'M9 5l7 7-7 7\' stroke=\'black\' stroke-width=\'2\' fill=\'none\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E");
             --ts-icon-svg-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.8 2.8L10 3' stroke='black' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
             --ts-icon-svg-xmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' aria-hidden='true'%3E%3Cpath d='M5 5l14 14M19 5 5 19' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 
@@ -312,7 +312,7 @@
     min-block-size: var(--ts-input-h);
     min-inline-size: 0;
     padding: var(--ts-input-pad-y) var(--ts-input-pad-x);
-    font: var(--ts-btn-fw) var(--ts-input-fs) var(--ts-font-body);
+    font: var(--ts-input-fw, var(--ts-fw-normal)) var(--ts-input-fs) var(--ts-font-body);
     color: var(--ts-input-color);
     background: var(--ts-input-bg);
     border: var(--ts-sp-px) solid var(--ts-input-border);
@@ -328,29 +328,36 @@
       --ts-input-color: var(--ts-input-color-focus);
     }
   }
-  :where(.ts-ui-select_css) { cursor: pointer; }
+  :where(.ts-ui-select_css) {
+    font-weight: var(--ts-select-fw, var(--ts-input-fw, var(--ts-fw-normal)));
+    cursor: pointer;
+  }
   @supports (appearance: base-select) {
     :where(.ts-ui-select_css), :where(.ts-ui-select_css)::picker(select) { appearance: base-select; }
     :where(.ts-ui-select_css) {
       display: flex; align-items: center; gap: var(--ts-input-gap);
+      --ts-select-chevron-angle: 0deg;
+      &:open { --ts-select-chevron-angle: 90deg; }
       &::picker-icon {
         --ts-this-icon-svg: var(--ts-select-chevron-svg);
         content: "";
-        inline-size: var(--ts-input-icon-size); block-size: var(--ts-input-icon-size);
+        inline-size: var(--ts-select-chevron-size, var(--ts-input-icon-size));
+        block-size: var(--ts-select-chevron-size, var(--ts-input-icon-size));
         margin-inline-start: auto; flex: none;
         background-color: currentColor;
         mask: var(--ts-this-icon-svg) center / contain no-repeat;
-        rotate: -90deg;
+        rotate: var(--ts-select-chevron-angle);
         transition: rotate var(--ts-dur-base) var(--ts-ease-out);
       }
-      &:open::picker-icon { rotate: 0deg; color: var(--ts-text-accent); }
+      &:open::picker-icon { color: var(--ts-text-accent); }
       &::picker(select) {
         margin-block: var(--ts-box-gap-xs); padding: 0;
         font-family: var(--ts-font-body); font-size: var(--ts-select-fs);
+        font-weight: var(--ts-select-fw, var(--ts-input-fw, var(--ts-fw-normal)));
         background: var(--ts-select-dropdown-bg-dim);
         backdrop-filter: var(--ts-backdrop-blur);
         border: var(--ts-sp-px) solid var(--ts-this-bg-border);
-        border-radius: var(--ts-input-radius);
+        border-radius: var(--ts-select-picker-radius, var(--ts-radius-md));
         scrollbar-width: thin; scrollbar-color: var(--ts-this-bg-border) transparent;
         max-inline-size: calc(100vw - var(--ts-sp-4));
         overflow-y: auto; overscroll-behavior: contain;
@@ -362,6 +369,7 @@
         display: flex; align-items: center; gap: var(--ts-input-gap);
         min-block-size: var(--ts-select-option-h);
         padding-inline: var(--ts-input-pad-x);
+        font-weight: var(--ts-option-fw, var(--ts-select-fw, var(--ts-input-fw, var(--ts-fw-normal))));
         color: var(--ts-option-color); background: var(--ts-option-bg);
         cursor: pointer; transition: var(--ts-input-transition);
         & + option { border-block-start: var(--ts-sp-px) solid var(--ts-this-bg-border); }
@@ -371,7 +379,9 @@
           inline-size: var(--ts-input-icon-size); block-size: var(--ts-input-icon-size);
           order: var(--ts-select-checkmark-order, 0);
           margin-inline-start: var(--ts-select-checkmark-margin-start, 0);
-          margin-inline-end: var(--ts-input-gap);
+          margin-inline-end: 0;
+          padding: 0;
+          flex: none;
           background-color: currentColor;
           mask: var(--ts-this-icon-svg) center / contain no-repeat;
         }
@@ -381,7 +391,7 @@
           --ts-option-bg: var(--ts-this-bg-dark-2);
           --ts-option-bg-hover: var(--ts-this-bg-dark);
           --ts-option-color: var(--ts-on-surface);
-          font-weight: var(--ts-fw-bold);
+          --ts-option-fw: var(--ts-option-fw-checked, var(--ts-fw-bold));
           &::checkmark { --ts-this-icon-svg: var(--ts-icon-svg-check); }
           &:hover { --ts-option-bg: var(--ts-option-bg-hover); }
         }
