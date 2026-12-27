@@ -179,11 +179,23 @@ def run(browser, url, width, height):
     assert get('choices').locator('button').count() >= 1
     get('back').click()
     get('dismiss').click()
+    rail = page.locator('.controls')
+    def check_cover():
+        assert not pressed() and get('embed').evaluate('e=>e.hidden')
+        assert get('embed').locator('iframe').bounding_box() is None
+        assert rail.evaluate('''e=>{
+          const bar=e.getBoundingClientRect(), play=e.querySelector('#play').getBoundingClientRect()
+          return Math.abs(play.x+play.width/2-bar.x-bar.width/2)<1 &&
+            [...e.children].every(c=>Math.abs(c.getBoundingClientRect().y+c.offsetHeight/2-play.y-play.height/2)<1)
+        }'''), (width,rail.bounding_box())
+    idle_rail = rail.bounding_box()
     get('play').click()
     page.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
     assert compact() and not pressed()
     assert get('art').is_visible() and not get('embed').is_visible()
     assert get('embed').locator('iframe').evaluate("e=>getComputedStyle(e).display")=='none'
+    check_cover()
+    assert abs(rail.bounding_box()['width']-idle_rail['width'])<1
     page.evaluate("window.originalFrame=document.querySelector('#embed iframe')")
     assert page.evaluate("playerVars.controls===0 && playerVars.rel===0 && playerVars.fs===0 && playerVars.start===0")
     get('seek').evaluate("e=>{e.value=45;e.dispatchEvent(new Event('input',{bubbles:true}))}")
@@ -259,6 +271,8 @@ def run(browser, url, width, height):
     shot(page,width,'pulse-video')
     get('skin').select_option('arctic')
     assert not pressed() and not get('embed').is_visible()
+    check_cover()
+    shot(page,width,'arctic-playing')
     get('skin').select_option('pulse')
     assert pressed() and get('embed').is_visible() and calls()==before_calls
     get('video').click()
@@ -275,6 +289,7 @@ def run(browser, url, width, height):
             assert page.locator('html').get_attribute('data-controls') == preset
             assert page.evaluate('document.documentElement.scrollWidth') == width
             assert page.locator('.controls').evaluate("e=>Array.from(e.children).every(c=>c.getBoundingClientRect().left>=e.getBoundingClientRect().left-1 && c.getBoundingClientRect().right<=e.getBoundingClientRect().right+1)")
+            check_cover()
             check_desktop_rail()
             if preset=='minimal': check_minimal()
             page.mouse.move(1,1)

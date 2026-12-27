@@ -44,7 +44,11 @@ main .controls {
   gap: var(--transport-gap);
   min-width: 0;
 }
-main .controls > * { flex: 1 1 0; min-width: 0; }
+main .controls > * { min-width: 0; }
+:root:not([data-controls='classic']) main .controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, var(--play-column, 1fr)) repeat(3, minmax(0, 1fr));
+}
 main .controls .volume { display: grid; align-items: stretch; }
 main .controls .ts-btn {
   --ts-btn-bg-rest: transparent;
@@ -91,6 +95,7 @@ main .controls #play { --transport-icon-ratio: .55; }
 }
 /* Studio: individual flat, tactile-looking keys of a common proportion. */
 :root[data-controls='studio'] main .controls {
+  --play-column: 1.25fr;
   --transport-height: calc(var(--ts-input-h) * 1.15);
   --transport-gap: var(--ts-sp-2);
 }
@@ -100,7 +105,6 @@ main .controls #play { --transport-icon-ratio: .55; }
   --ts-btn-border-rest: var(--ts-this-bg-border);
   --ts-btn-border-hover: var(--ts-this-bg-border-active);
 }
-:root[data-controls='studio'] main .controls #play { flex: 1.25 1 0; }
 /* Compact: a continuous segmented strip; density comes from grouping,
    not shrinking the click targets or stripping the visual structure. */
 :root[data-controls='compact'] main .controls {
@@ -122,9 +126,9 @@ main .controls #play { --transport-icon-ratio: .55; }
   border-start-end-radius: var(--ts-input-radius);
   border-end-end-radius: var(--ts-input-radius);
 }
-:root[data-controls='compact'] main .controls > :nth-child(2),
-:root[data-controls='compact'] main .controls > :nth-child(5),
-:root[data-controls='compact'] main .controls > :last-child {
+:root[data-controls='compact'] main .controls > #prev,
+:root[data-controls='compact'] main .controls > #stop,
+:root[data-controls='compact'] main .controls > .volume {
   border-inline-start: 1px solid var(--ts-this-bg-border);
 }
 /* Minimal: a single flush rail. Only the glyph takes the accent. */

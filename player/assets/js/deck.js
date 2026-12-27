@@ -472,7 +472,8 @@ function status(label, on = false) {
 // Presentation is independent of transport; do not remount or seek the iframe.
 function showVideo(visible) {
   const expanded = videoExpanded
-  $('embed').hidden = !visible
+  // Loading and playback never opt the user into a visible iframe.
+  $('embed').hidden = !expanded || !visible
   art.hidden = false
   $('screen').classList.toggle('video-compact', visible && !expanded)
   toggle('video', videoExpanded)
