@@ -40,7 +40,6 @@
 .choice:has(> select) { overflow: hidden; }
 .search > input { padding: 0; flex: 1; }
 .choice i { z-index: 1; }
-.ts-checkbox { accent-color: var(--ts-accent); }
 @supports (appearance: base-select) {
   .choice::after, #queue .choice--playlist::after { display: none; }
   .choice > select { padding-inline-end: var(--ts-input-pad-x); }

@@ -110,13 +110,14 @@ export function movableDeck(main) {
     // The mobile browser's visible viewport can be smaller than 100dvh
     // (desktop site mode, browser toolbar or virtual keyboard).
     if (drawer.open) {
-      const w=Math.min(480,bounds.w-Math.min(64,Math.max(32,bounds.w*.12)))
+      const visibleWidth=Math.floor(bounds.w)+"px"
+      if (drawer.style.getPropertyValue("--ts-modal-visible-w")!==visibleWidth) drawer.style.setProperty("--ts-modal-visible-w",visibleWidth)
       setStyle(drawer,'height',Math.floor(bounds.h)+'px')
       setStyle(drawer,'maxHeight',Math.floor(bounds.h)+'px')
       setStyle(drawer,'top',bounds.y+'px')
       setStyle(drawer,'left','auto')
       setStyle(drawer,'right',Math.max(0,document.documentElement.clientWidth-bounds.x-bounds.w)+'px')
-      setStyle(drawer,'width',Math.floor(w)+'px')
+      setStyle(drawer,'width','')
     }
   }
   function apply() {

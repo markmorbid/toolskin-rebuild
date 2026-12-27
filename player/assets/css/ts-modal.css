@@ -35,7 +35,7 @@ dialog.ts-modal {
   & > .ts-modal__header {
     container: ts-modal-header / inline-size;
     --ts-btn-scale:1.25; --ts-btn-fs-ratio:.26; --ts-btn-radius-ratio:0;
-    min-block-size:var(--ts-modal-header-h); padding:0; gap:0;
+    min-block-size:var(--ts-modal-header-h); padding:0; gap:0; align-items:stretch;
     border-block-end:var(--ts-modal-border-w) solid var(--ts-this-bg-border);
   }
   & > .ts-modal__header > .ts-modal__title {
@@ -56,7 +56,8 @@ dialog.ts-modal {
     --ts-btn-color-hover:var(--ts-text-primary);
     --ts-btn-bg-hover:var(--ts-this-bg-hover);
     --ts-btn-radius-ratio:0;
-    flex:none; inline-size:var(--ts-modal-header-btn-h); block-size:var(--ts-modal-header-btn-h);
+    flex:none; inline-size:var(--ts-modal-header-btn-h); block-size:auto;
+    min-block-size:var(--ts-modal-header-btn-h); align-self:stretch;
     min-inline-size:0; border-width:0 0 0 var(--ts-modal-border-w); margin-inline-start:auto;
   }
   & > .ts-modal__body {
@@ -67,13 +68,15 @@ dialog.ts-modal {
     overscroll-behavior:contain; padding:var(--ts-modal-body-pad); color:var(--ts-text-primary);
   }
   & > .ts-modal__footer {
+    container: ts-modal-footer / inline-size;
     justify-content:var(--ts-modal-footer-justify); padding:var(--ts-modal-pad);
     border-block-start:var(--ts-modal-border-w) solid var(--ts-this-bg-border);
   }
   & > .ts-modal__footer > .ts-btn {
-    min-inline-size:0; max-inline-size:100%; white-space:normal;
+    min-inline-size:0; max-inline-size:100%; white-space:nowrap;
     height:auto; min-block-size:var(--ts-btn-h);
   }
+  &:not(.ts-modal--drawer) > .ts-modal__footer { align-items: stretch; }
   & > .ts-modal__footer > .primary { margin-inline-start: auto; }
   &.ts-modal--sm { --ts-modal-max-w:380px; }
   &.ts-modal--lg { --ts-modal-max-w:800px; }
@@ -81,9 +84,9 @@ dialog.ts-modal {
   &.ts-modal--drawer {
     --ts-modal-max-w:30rem; --ts-modal-radius:0; --ts-modal-body-pad:0px;
     --ts-modal-content-display:flex; --ts-modal-gap:0px;
-    --ts-modal-inset:clamp(2rem,12vw,4rem);
+    --ts-modal-inset:var(--ts-modal-drawer-inset, clamp(2rem,12vw,4rem));
     position:fixed; inset:0 0 auto auto; margin:0 0 0 auto;
-    inline-size:min(var(--ts-modal-max-w),calc(100% - var(--ts-modal-inset)));
+    inline-size:min(var(--ts-modal-max-w),calc(var(--ts-modal-visible-w, 100%) - var(--ts-modal-inset)));
     block-size:100dvh; max-block-size:100dvh;
     padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom);
     border-width:0 0 0 var(--ts-modal-border-w);
@@ -102,5 +105,17 @@ dialog.ts-modal {
     --ts-btn-pad-x-ratio: 0;
     --ts-btn-pad-y-ratio: 0;
     flex: 0 0 var(--ts-btn-h);
+  }
+}
+
+/* Action bar is one flexible group. A compact footer gives each action an
+   equal-height share, wrapping to full-width rows instead of staggered buttons. */
+@container ts-modal-footer (inline-size < 30rem) {
+  .ts-modal:not(.ts-modal--drawer) > .ts-modal__footer > .ts-btn {
+    flex: 1 1 min(var(--ts-modal-action-min, 9rem), 100%);
+    min-inline-size: min(var(--ts-modal-action-min, 9rem), 100%);
+    margin-inline-start: 0;
+    overflow: hidden; text-overflow: ellipsis;
+    justify-content: center;
   }
 }

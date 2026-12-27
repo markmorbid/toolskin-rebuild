@@ -1,6 +1,7 @@
 /* Candidate generated from owner reference, SHA256 f9d8ccc8f92aa37957c0730aea256074d2927040abcdc4a277a6ca8b754c39b2. Not approved production Core. */
 @layer ts.config, ts.system, ts.surface, ts.base, ts.components;
-@import url("ts-modal.css?v=20261226-modal") layer(ts.components);
+@import url("ts-modal.css?v=20261226-anti-default3") layer(ts.components);
+@import url("ts-form-controls.css?v=20261226-anti-default3") layer(ts.components);
 
 
         /* =====================================================================
@@ -228,7 +229,7 @@
     --ts-btn-border-w: var(--ts-sp-px);
 
   }
-  :where(:root, main, dialog, header, footer, .ts-btn, .ts-input, .ts-textarea, .ts-ui-select_css, .choice, .search, details, summary) {
+  :where(:root, main, dialog, header, footer, .ts-btn, .ts-input, .ts-textarea, .ts-ui-select_css, .choice, .search, .ts-file, details, summary, input[type=checkbox], input[type=radio], input[type=file]) {
     --ts-btn-size: calc(var(--ts-btn-base) * var(--ts-btn-scale));
     --ts-btn-h: calc(var(--ts-btn-size) * var(--ts-btn-h-ratio) * 1px);
     --ts-btn-pad-x: calc(var(--ts-btn-h) * var(--ts-btn-pad-x-ratio));
@@ -302,7 +303,7 @@
   }
   :where(.ts-btn--ghost) { --ts-btn-bg-rest: transparent; --ts-btn-border-rest: transparent; }
   :where(.ts-btn--outline) { --ts-btn-bg-rest: var(--ts-this-bg-dim); }
-  :where(.ts-input, .ts-textarea, .ts-ui-select_css, .choice, .search) {
+  :where(.ts-input, .ts-textarea, .ts-ui-select_css, .choice, .search, .ts-file, input[type=file]:not([data-ts-unstyled])) {
     --ts-input-bg: var(--ts-input-bg-rest, var(--ts-this-bg-dim-2));
     --ts-input-bg-hover: var(--ts-this-bg-hover);
     --ts-input-bg-focus: var(--ts-this-bg-focus);
@@ -331,14 +332,29 @@
       --ts-input-color: var(--ts-input-color-focus);
     }
   }
+  :where(input.ts-input:not([type=file]), .ts-btn > .ts-btn-label) {
+    min-inline-size: 0; max-inline-size: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   :where(.ts-ui-select_css) {
     font-weight: var(--ts-select-fw, var(--ts-input-fw, var(--ts-fw-normal)));
     cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   @supports (appearance: base-select) {
     :where(.ts-ui-select_css), :where(.ts-ui-select_css)::picker(select) { appearance: base-select; }
     :where(.ts-ui-select_css) {
       display: flex; align-items: center; gap: var(--ts-input-gap);
+      & > button {
+        appearance: none;
+        display: flex; align-items: center; gap: var(--ts-input-gap);
+        flex: 1 1 0; min-inline-size: 0; block-size: 100%;
+        padding: 0; border: 0; background: transparent; color: inherit; font: inherit;
+        text-align: start;
+      }
+      & selectedcontent, & .ts-option-label {
+        display: block; flex: 1 1 0; min-inline-size: 0; max-inline-size: 100%;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
       --ts-select-chevron-angle: 0deg;
       &:open { --ts-select-chevron-angle: 90deg; }
       &::picker-icon {
@@ -370,7 +386,8 @@
         --ts-option-bg-focus: var(--ts-input-bg-focus);
         --ts-option-color: var(--ts-input-color-focus);
         display: flex; align-items: center; gap: var(--ts-input-gap);
-        min-block-size: var(--ts-select-option-h);
+        block-size: var(--ts-select-option-h); min-block-size: var(--ts-select-option-h);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         padding-inline: var(--ts-input-pad-x);
         font-weight: var(--ts-option-fw, var(--ts-select-fw, var(--ts-input-fw, var(--ts-fw-normal))));
         color: var(--ts-option-color); background: var(--ts-option-bg);

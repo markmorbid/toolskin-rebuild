@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Waveline · Toolskin</title>
-    <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-modal" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=20261226-modal" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=20261226-modal" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=20261226-modal" />
-    <script type="module" src="assets/js/deck.js?v=20261226-modal"></script>
+    <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-anti-default3" />
+    <link rel="stylesheet" href="assets/css/themes.css?v=20261226-anti-default3" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=20261226-anti-default3" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=20261226-anti-default3" />
+    <script type="module" src="assets/js/deck.js?v=20261226-anti-default3"></script>
   </head>
   <body>
     <main>
@@ -185,12 +185,12 @@
               </label>
               <span id="count"></span>
             </div>
-            <button class="ts-btn ts-btn--ghost" id="browse" aria-controls="browser">
-              <i data-icon="list"></i>Explorar
+            <button class="ts-btn ts-btn--ghost" id="browse" aria-controls="browser" aria-label="Explorar playlists" title="Explorar playlists">
+              <i data-icon="list"></i><span class="ts-btn-label">Explorar</span>
             </button>
           </div>
           <nav aria-label="Gestionar playlist">
-            <button class="ts-btn ts-btn--outline" id="add"><i data-icon="plus"></i>Agregar</button>
+            <button class="ts-btn ts-btn--outline" id="add" title="Agregar playlist" aria-label="Agregar playlist"><i data-icon="plus"></i><span class="ts-btn-label">Agregar</span></button>
             <button class="ts-btn ts-btn--ghost" id="edit" title="Editar lista" data-icon="edit"></button>
             <button class="ts-btn ts-btn--ghost" id="sync" title="Actualizar desde YouTube" data-icon="sync"></button>
             <button class="ts-btn ts-btn--ghost" id="files" title="Importar o exportar JSON" data-icon="files"></button>
@@ -268,11 +268,15 @@
       </header>
       <div class="ts-modal__body">
         <p>Importá listas o guardá una copia en tu equipo.</p>
-        <input class="ts-input" type="file" accept=".json" id="upload" aria-label="Importar JSON" />
+        <label class="ts-file">
+          <input class="ts-input" type="file" accept=".json" id="upload" aria-label="Importar JSON" aria-describedby="upload-name" />
+          <span class="ts-btn ts-file__button" aria-hidden="true">Elegir archivo</span>
+          <span id="upload-name" class="ts-file__name" aria-live="polite">Sin archivo</span>
+        </label>
         <p id="feedback" role="alert"></p>
       </div>
       <footer class="ts-modal__footer">
-        <button class="ts-btn ts-btn--outline" id="examples">Sumar listas de ejemplo</button>
+        <button class="ts-btn ts-btn--outline" id="examples" title="Sumar listas de ejemplo"><span class="ts-btn-label">Listas de ejemplo</span></button>
         <button class="ts-btn ts-btn--primary primary" id="download">Exportar JSON</button>
       </footer>
     </dialog>
