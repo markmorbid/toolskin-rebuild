@@ -64,8 +64,8 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
     pinned = on
     $('compact').hidden = $('undock').hidden = !on
     $('dock').setAttribute('aria-pressed', on)
-    $('dock').lastElementChild.textContent = on ? 'Quitar del player' : 'Fijar en player'
-    $('dock').setAttribute('aria-label', $('dock').lastElementChild.textContent)
+    $('dock').lastElementChild.textContent = on ? 'Desfijar' : 'Fijar'
+    $('dock').setAttribute('aria-label', on ? 'Desfijar del player' : 'Fijar en player')
     const host = on && !drawer.open ? $('compact') : $('queueBody')
     if (rows.parentNode !== host) host.append(rows)
     reveal()
@@ -161,7 +161,9 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
         <span class="metadata"><span class="name"></span><span class="author"></span></span>
         <span class="length"></span></button><button class="ts-btn ts-btn--ghost" data-icon="heart"></button>`
       const [play, heart] = row.children
-      loadCover(play.querySelector('.thumb'), t.id)
+      const thumb = play.querySelector('.thumb')
+      if (entries.length < 10) thumb.loading = 'eager'
+      loadCover(thumb, t.id)
       const [name, author] = parts(t)
       play.querySelector('.number').textContent = String(i + 1).padStart(2, '0')
       play.querySelector('.name').textContent = name

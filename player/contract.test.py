@@ -42,6 +42,19 @@ try:
     pg.mouse.move(0,0);pg.wait_for_timeout(240)
     res=summary.evaluate("""e=>{const s=getComputedStyle(e), p=document.createElement('i');p.style.backgroundColor='var(--ts-accent)';p.style.color='var(--ts-on-accent)'; e.append(p);const v={bg:s.backgroundColor,expected:getComputedStyle(p).backgroundColor,fg:s.color,expectedFg:getComputedStyle(p).color};p.remove();return v}""")
     assert res["bg"]==res["expected"] and res["fg"]==res["expectedFg"],res
+    contrast=summary.evaluate("""e=>{
+      const ctx=document.createElement('canvas').getContext('2d')
+      function light(color){
+        ctx.fillStyle=color
+        ctx.fillRect(0,0,1,1)
+        const [r,g,b]=Array.from(ctx.getImageData(0,0,1,1).data,x=>x/255)
+          .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+        return .2126*r+.7152*g+.0722*b+.05
+      }
+      const s=getComputedStyle(e),ratio=light(s.color)/light(s.backgroundColor)
+      return Math.max(ratio,1/ratio)
+    }""")
+    assert contrast>=4.5,(skin,contrast,res)
     # Isolated accent must recompute locally without changing header/global accent.
     v=summary.evaluate("""async e=>{const old=getComputedStyle(document.documentElement).getPropertyValue('--ts-accent').trim();const before=getComputedStyle(e).backgroundColor;
       e.parentElement.style.setProperty('--ts-accent','hsl(240 65% 50%)');await new Promise(r=>setTimeout(r,260));const after=getComputedStyle(e).backgroundColor;

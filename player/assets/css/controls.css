@@ -23,9 +23,14 @@
 .ts-btn[data-icon] { --ts-btn-pad-x-ratio: 0; --ts-btn-pad-y-ratio: 0; }
 /* Active follows the actual background swap, including local overrides.
    Core already resolves active after hover at equal specificity. */
-:where(.ts-btn, .ts-ui-select_css option:checked) {
+:where(.ts-btn, .ts-ui-select_css option:checked, .ts-settings-group > summary) {
   --ts-on-surface-threshold: .6;
-  --ts-on-surface: oklch(from var(--ts-this-paint) clamp(.05, (var(--ts-on-surface-threshold) - l) * 999, .95) 0 0 / 1);
+  --ts-on-surface: oklch(from var(--ts-this-paint) clamp(.05, (var(--ts-on-surface-threshold) - l) * 999, var(--ts-on-surface-max, .95)) 0 0 / 1);
+}
+.ts-settings-group > summary {
+  --ts-this-paint: var(--ts-accent);
+  --ts-on-surface-max: 1;
+  --ts-on-accent: var(--ts-on-surface);
 }
 :where(.ts-btn) {
   --ts-this-paint: var(--ts-btn-bg);
