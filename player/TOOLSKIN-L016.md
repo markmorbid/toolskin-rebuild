@@ -11,12 +11,12 @@ Las doce anotaciones del propietario cubren tres temas en 320, 390 y 1440 px y s
 
 ## Reproducción
 
-En la ruta normal Mini cambia la presentación del mismo iframe visible. Al cerrar se guarda la posición y se pausa. Stop vuelve al inicio. La altura útil excluye bordes, cabecera y tirador. El margen vertical cede primero en horizontal. Si el espacio físico sigue siendo insuficiente se informa al usuario.
+La candidata retoma el comportamiento de producción ec4ea70. Video y la X de Pulse cambian la presentación del mismo iframe. Ni las dimensiones ni el desplazamiento ni la visibilidad de la pestaña envían órdenes de pausa o destrucción. El objetivo de 200 px solo afecta a la geometría visible. La pérdida de visibilidad guarda la posición. Stop vuelve al inicio. Esto reemplaza el ensayo Mini de da85478. La continuidad externa y los requisitos del proveedor se evalúan por separado antes de publicar.
 
 Desde la raíz ejecutar con Playwright instalado y los navegadores de prueba disponibles.
 
 - `python -B player/playback-modes.test.py` distingue la simulación silenciosa del doble de SDK en la ruta normal. Incluye WebKit a 640 × 320, interacción, reintento y retorno a la pestaña.
-- `python -B player/media.test.py` requiere ffmpeg. Genera barras en movimiento y un tono fijo local. Chromium decodifica WebM dentro del iframe con un adaptador de prueba. Comprueba continuidad, cierre y recarga.
+- `python -B player/media.test.py` requiere ffmpeg. Genera barras en movimiento y un tono fijo local. Chromium decodifica WebM dentro del iframe con un adaptador de prueba. Comprueba continuidad bajo la portada, pausa manual y recarga.
 - `python -B player/resume.test.py` y `python -B player/loading.test.py` verifican sesión y carga. Para validar el servicio externo hace falta una prueba separada con el SDK real y material autorizado.
 - `python -B player/surfaces.test.py capturas` genera las 36 vistas de la ruta normal con red externa deshabilitada. Las portadas locales repetidas de las capturas son material de prueba.
 

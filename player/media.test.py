@@ -50,12 +50,15 @@ def exercise(browser,url,width):
     page.locator('#video').tap()
     page.wait_for_function('clip.currentTime > 2 && clip.webkitAudioDecodedByteCount > 0 && clip.webkitDecodedFrameCount > 8',timeout=5000)
     assert page.evaluate("clip.isConnected && !clip.paused && !clip.muted && clip.volume>0")
-    page.locator('#video-close').tap()
+    page.locator('#video').tap()
+    assert not page.locator('#embed iframe').is_visible()
+    page.wait_for_function('clip.currentTime > 3 && !clip.paused && clip.isConnected',timeout=5000)
+    page.locator('#play').tap()
     page.reload()
     page.locator('#play').tap()
     page.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'",timeout=5000)
     assert page.evaluate("document.querySelector('iframe').contentDocument.querySelector('video').currentTime>=2")
-    print('PASS WebM decode, Mini, close, reload and resume',width)
+    print('PASS WebM decode, show, hide, pause, reload and resume',width)
     page.close()
 
 if __name__ == '__main__':

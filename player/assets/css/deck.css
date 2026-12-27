@@ -172,7 +172,7 @@ select {
   gap: var(--ts-sp-2);
   min-width: 0;
 }
-#poster, #screen {
+#screen {
   width: 100%;
   flex: auto;
   position: relative;
@@ -191,7 +191,6 @@ iframe {
   height: 100%;
   border: 0;
 }
-#poster { background: var(--cover, none) center / cover, var(--ts-bg-0); }
 #note a { color: inherit; font-weight: var(--ts-fw-bold); }
 #art {
   object-fit: cover;
@@ -519,7 +518,7 @@ textarea,
     grid-template-columns: 100%;
     gap: var(--pad);
   }
-  #poster, #screen {
+  #screen {
     min-height: 200px;
     height: clamp(200px, 26svh, 260px);
     max-height: 280px;
@@ -982,20 +981,13 @@ body:has(#drawer[open]) {
   :root:not([data-skin='pulse']) main :is(.console, .info, #queue) {
     display: contents;
   }
-  :root:not([data-skin='pulse']):not([data-floating]) main .media,
-  :root:not([data-skin='pulse']) main #poster {
+  :root:not([data-skin='pulse']) main .media {
     grid-column: 1 / 6;
     grid-row: 2;
     margin: var(--ts-nest-pad) calc(var(--ts-nest-pad) / 2) var(--ts-nest-pad) var(--ts-nest-pad);
     align-self: stretch;
   }
-  :root:not([data-skin='pulse']) main #poster {
-    width: auto;
-    justify-self: stretch;
-    min-height: 200px;
-    aspect-ratio: 16 / 9;
-  }
-  :root:not([data-skin='pulse']):not([data-floating]) main #screen {
+  :root:not([data-skin='pulse']) main #screen {
     flex: 1 0 auto;
     aspect-ratio: 16 / 9;
     min-height: 200px;

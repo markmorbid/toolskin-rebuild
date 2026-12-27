@@ -269,8 +269,8 @@ $('lists').onchange = $('quickList').onchange = switchList
 $('favorites').onclick = () => select(selected, !favorites)
 $('skin').onchange = () => {
   appearance(styles, save)
-  videoExpanded = preferredView()
-  updateVideoPresentation()
+  videoExpanded = videoViews[$('skin').value] === true
+  showVideo(!!player)
   save()
 }
 $('delete').onclick = () => {
@@ -468,76 +468,30 @@ function status(label, on = false) {
   clearInterval(timer)
   if (on) timer = setInterval(progress, 500)
 }
-// Only the silent fixture may keep playing behind the cover.
-function checkViewport() {
-  if (lab || !player) return true
-  const {width, height} = $('embed').getBoundingClientRect()
-  if (!document.hidden && width >= 200 && height >= 200) return true
-  checkpoint(true)
-  stop('En pausa')
-  if (!document.hidden) $('note').textContent = 'El video necesita 200 × 200 px. Ampliá la ventana y pulsá Play.'
-  return false
-}
-if (!lab) {
-  new ResizeObserver(checkViewport).observe($('embed'))
-  new IntersectionObserver(([entry]) => {
-    if (playing && !entry.isIntersecting) {
-      // A queued notification may describe the previous presentation.
-      const box = $('embed').getBoundingClientRect()
-      if (box.bottom > 0 && box.top < innerHeight && box.left < innerWidth && box.right > 0) return
-      checkpoint(true)
-      stop('En pausa')
-    }
-  }).observe($('embed'))
-}
-
-function preferredView() {
-  const skin = $('skin').value
-  return videoViews[skin] ?? (!lab && skin !== 'pulse')
-}
-function showVideo(visible) {
-  const pulse = $('skin').value === 'pulse'
-  const floating = visible && (lab ? pulse && videoExpanded : !videoExpanded)
-  document.documentElement.toggleAttribute('data-floating', floating)
-  $('poster').hidden = !floating || pulse
-  $('embed').hidden = !visible || (lab && !videoExpanded)
-  $('screen').classList.toggle('video-compact', lab && visible && !videoExpanded)
-  toggle('video', lab ? videoExpanded : !videoExpanded)
-  const label = lab ? (videoExpanded ? 'Ocultar video' : 'Mostrar video')
-    : (videoExpanded ? 'Usar ventana flotante' : 'Integrar video en el reproductor')
+// Presentation never changes transport or replaces the mounted iframe.
+function showVideo(mounted) {
+  const visible = mounted && videoExpanded
+  document.documentElement.toggleAttribute('data-floating', visible && $('skin').value === 'pulse')
+  $('embed').hidden = !visible
+  $('screen').classList.toggle('video-compact', mounted && !visible)
+  toggle('video', videoExpanded)
+  const label = videoExpanded ? 'Ocultar video' : 'Mostrar video'
   $('video').title = label
   $('video').setAttribute('aria-label', label)
-}
-function updateVideoPresentation() {
-  showVideo(!!player)
-  if (!lab && player && videoExpanded) {
-    const box = $('embed').getBoundingClientRect()
-    if (box.top < 0 || box.bottom > innerHeight) $('embed').scrollIntoView({block:'nearest'})
-  }
 }
 function setVideoExpanded(expanded) {
   videoExpanded = expanded
   videoViews[$('skin').value] = expanded
-  updateVideoPresentation()
+  showVideo(!!player)
   save()
 }
-if (!lab) {
-  $('video').querySelector('span').textContent = 'Mini'
-  $('video-close').title = 'Cerrar video y pausar'
-  $('video-close').setAttribute('aria-label', $('video-close').title)
-}
 $('video').onclick = () => setVideoExpanded(!videoExpanded)
-function closeVideo() {
-  if (lab) return setVideoExpanded(false)
-  checkpoint(true)
-  stop('En pausa')
-}
-$('video-close').onclick = closeVideo
+$('video-close').onclick = () => setVideoExpanded(false)
 // Do not pass a synthesized tap through to controls behind the window.
 $('video-close').addEventListener('touchend',event=>{
   event.preventDefault()
   event.stopPropagation()
-  closeVideo()
+  setVideoExpanded(false)
 },{passive:false})
 function stop(label = 'Listo', explicit = false) {
   listRequest?.abort()
@@ -630,10 +584,10 @@ async function start(i, refresh = false, allowSnapshot = true) {
   checkpoint(true, false)
   playlist.reveal()
   if (ready && !refresh && track()) {
-    updateVideoPresentation()
+    showVideo(!!player)
     status('Cargando')
     playlist.updateTime('00:00', track().duration ? clock(track().duration) : '--:--')
-    if (checkViewport()) player.loadVideoById(track().id)
+    player.loadVideoById(track().id)
     return
   }
   stop()
@@ -700,7 +654,6 @@ async function start(i, refresh = false, allowSnapshot = true) {
     if (!lab) await requestAPI()
     const provider = lab ? await import('./lab.js') : window.YT
     if (attempt !== version) return
-    if (!lab && document.hidden) return stop('En pausa')
     timeout = setTimeout(() => fail('El reproductor de YouTube no respondió. Reintentá.'), 25000)
     const mount = document.createElement('div')
     $('embed').append(mount)
@@ -728,9 +681,8 @@ async function start(i, refresh = false, allowSnapshot = true) {
       events: {
         onReady() {
           if (attempt !== version) return
-          if (!loadList) updateVideoPresentation()
-          if (!checkViewport()) return
           ready = true
+          if (videoExpanded && $('skin').value !== 'pulse') $('embed').scrollIntoView({block:'nearest'})
           volume()
           if (!loadList) {
             clearTimeout(timeout)
@@ -767,7 +719,6 @@ async function start(i, refresh = false, allowSnapshot = true) {
           if (data === 2) {
             checkpoint(true)
             status('En pausa')
-            showVideo(!lab || videoExpanded)
           }
           if (data === 1) {
             if (!lab && $('drawer').open) $('drawer').close()
@@ -820,8 +771,8 @@ $('play').onclick = () => {
   if (!track()) return
   if (playing) player.pauseVideo()
   else {
-    updateVideoPresentation()
-    if (checkViewport()) player.playVideo()
+    showVideo(!!player)
+    player.playVideo()
   }
 }
 $('next').onclick = () => step(1)
@@ -879,7 +830,7 @@ async function init() {
   }
 
   appearance(styles, save)
-  videoExpanded = preferredView()
+  videoExpanded = videoViews[$('skin').value] === true
   volume()
   let restored
   try { restored = JSON.parse(localStorage.getItem(resumeKey)) } catch {}
@@ -894,7 +845,5 @@ main.removeAttribute('aria-busy')
 $('play').disabled = false
 window.addEventListener('pagehide', () => checkpoint(true))
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return
-  checkpoint(true)
-  if (!lab && player) stop('En pausa')
+  if (document.hidden) checkpoint(true)
 })
