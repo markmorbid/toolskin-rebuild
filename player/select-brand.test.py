@@ -27,7 +27,8 @@ try:
     if not pg.evaluate("CSS.supports('appearance','base-select')"): raise AssertionError("base-select required")
     idle=select.evaluate("""e=>{const g=getComputedStyle;return {control:g(e).borderRadius,weight:g(e).fontWeight,arrow:g(e,'::picker-icon').rotate,picker:g(e,'::picker(select)').borderRadius}}""")
     brand=pg.evaluate("""()=>{const h=document.querySelector('main > header'),b=h.querySelector('.ts-brand'),r=h.getBoundingClientRect();return {exists:!!b,icon:!!h.querySelector('svg.brand')&&h.querySelector('svg.brand').getBoundingClientRect().width>0,name:!!b?.querySelector('strong')&&b.querySelector('strong').getBoundingClientRect().width>0,system:!!b?.querySelector('small')&&b.querySelector('small').getBoundingClientRect().width>0,container:b?getComputedStyle(b).containerName:'none',width:b?.getBoundingClientRect().width||0,fit:[...h.children].filter(x=>x.getBoundingClientRect().width>0).every(x=>x.getBoundingClientRect().right<=r.right+1 && x.getBoundingClientRect().left>=r.left-1)}}""")
-    select.click();pg.wait_for_function("document.querySelector('#quickList').matches(':open')");pg.wait_for_timeout(250)
+    select.click();pg.wait_for_function("document.querySelector('#quickList').matches(':open')")
+    pg.wait_for_function("getComputedStyle(document.querySelector('#quickList'),'::picker-icon').rotate==='90deg'",timeout=2000)
     actual=select.evaluate("""e=>{const g=getComputedStyle, a=e.selectedOptions[0],b=[...e.options].find(o=>!o.selected), mark=g(b,'::checkmark');return {picker:g(e,'::picker(select)').borderRadius,selected:g(a).fontWeight,unselected:g(b).fontWeight,margin:mark.marginInlineEnd,padding:mark.paddingInlineEnd,arrow:g(e,'::picker-icon').rotate}}""")
     print(width,skin,idle,actual,brand,flush=True)
     def require(condition,label):
@@ -41,7 +42,7 @@ try:
     if width>=1440: require(brand['name'] and brand['system'],"wide brand text")
     if dest: pg.screenshot(path=str(dest/f'{width}-{skin}-picker.png'))
     pg.keyboard.press("Escape"); pg.wait_for_function("!document.querySelector('#quickList').matches(':open')")
-    pg.wait_for_timeout(250)
+    pg.wait_for_function("getComputedStyle(document.querySelector('#quickList'),'::picker-icon').rotate==='0deg'",timeout=2000)
     pg.mouse.move(1,1)
     select.evaluate("e=>e.blur()")
     if dest: pg.screenshot(path=str(dest/f'{width}-{skin}-idle.png'))

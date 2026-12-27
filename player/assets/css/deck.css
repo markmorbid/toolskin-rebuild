@@ -23,6 +23,8 @@ body {
 main {
   container-type: inline-size;
   --ts-panel-radius: var(--ts-radius-xl);
+  --ts-panel-pad: var(--pad);
+  --ts-plain-radius-max: var(--round);
   --ts-shadow-1: 0 28px 80px var(--ts-this-bg-dark-2);
   width: min(var(--deck-width), 100%);
   min-width: 0;
@@ -160,7 +162,6 @@ select {
 .console {
   display: grid;
   grid-template-columns: var(--deck-art) minmax(0, 1fr);
-  padding: var(--pad);
   gap: var(--ts-sp-6);
   background: var(--ts-this-bg-grad-1);
 }
@@ -175,7 +176,6 @@ select {
   width: 100%;
   flex: auto;
   position: relative;
-  border-radius: var(--round);
   overflow: hidden;
   min-height: 220px;
   --ts-this-bg: var(--ts-bg-0);
@@ -221,7 +221,6 @@ iframe {
   --ts-this-bg: var(--ts-bg-0);
   background: var(--ts-this-bg);
   border: 1px solid var(--ts-this-bg-border);
-  border-radius: var(--round);
   padding: var(--ts-sp-2) var(--ts-sp-3);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -987,7 +986,7 @@ body:has(#drawer[open]) {
   :root:not([data-skin='pulse']) main #poster {
     grid-column: 1 / 6;
     grid-row: 2;
-    margin: var(--pad) calc(var(--pad) / 2) var(--pad) var(--pad);
+    margin: var(--ts-nest-pad) calc(var(--ts-nest-pad) / 2) var(--ts-nest-pad) var(--ts-nest-pad);
     align-self: stretch;
   }
   :root:not([data-skin='pulse']) main #poster {
@@ -1008,7 +1007,7 @@ body:has(#drawer[open]) {
   :root:not([data-skin='pulse']) main #player-info {
     grid-column: 6 / -1;
     grid-row: 2;
-    margin: var(--pad) var(--pad) var(--pad) calc(var(--pad) / 2);
+    margin: var(--ts-nest-pad) var(--ts-nest-pad) var(--ts-nest-pad) calc(var(--ts-nest-pad) / 2);
     padding: var(--ts-sp-4);
     grid-template-rows: auto minmax(0, 1fr) auto;
     gap: var(--ts-sp-3);

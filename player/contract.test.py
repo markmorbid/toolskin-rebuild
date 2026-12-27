@@ -55,6 +55,19 @@ try:
       return Math.max(ratio,1/ratio)
     }""")
     assert contrast>=4.5,(skin,contrast,res)
+    # Independently override the actual active paint, keeping the accent unchanged.
+    changed=summary.evaluate("""async e=>{
+      const colors=[]
+      for(const paint of ['white','black']){
+        e.style.setProperty('--ts-accordion-header-bg-active',paint)
+        await new Promise(r=>setTimeout(r,260))
+        colors.push(getComputedStyle(e).color)
+      }
+      e.style.removeProperty('--ts-accordion-header-bg-active')
+      await new Promise(r=>setTimeout(r,260))
+      return colors
+    }""")
+    assert changed==['oklch(0.05 0 0)','oklch(1 0 0)'],changed
     # Isolated accent must recompute locally without changing header/global accent.
     v=summary.evaluate("""async e=>{const old=getComputedStyle(document.documentElement).getPropertyValue('--ts-accent').trim();const before=getComputedStyle(e).backgroundColor;
       e.parentElement.style.setProperty('--ts-accent','hsl(240 65% 50%)');await new Promise(r=>setTimeout(r,260));const after=getComputedStyle(e).backgroundColor;

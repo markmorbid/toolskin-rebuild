@@ -22,7 +22,10 @@
   --ts-plain-radius: min(var(--ts-radius-cap-raw), var(--ts-plain-radius-max));
   border-radius: var(--ts-nest-radius);
 }
-:where(.ts-card) { padding: var(--ts-nest-pad); }
+:where(.ts-card, :is(.ts-panel, .ts-ui-panel) > .ts-panel__body) {
+  padding: var(--ts-nest-pad);
+}
+:where(.ts-plain) { border-radius: var(--ts-plain-radius); }
 :where(.ts-panel, .ts-ui-panel) {
   --ts-this-bg: var(--ts-bg-1);
   --ts-panel-bg: var(--ts-this-bg);

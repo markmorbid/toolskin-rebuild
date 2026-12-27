@@ -19,3 +19,13 @@ Desde la raíz ejecutar con Playwright instalado y los navegadores de prueba dis
 - `python -B player/media.test.py` requiere ffmpeg. Genera barras en movimiento y un tono fijo local. Chromium decodifica WebM dentro del iframe con un adaptador de prueba. Comprueba continuidad, cierre y recarga.
 - `python -B player/resume.test.py` y `python -B player/loading.test.py` verifican sesión y carga. Para validar el servicio externo hace falta una prueba separada con el SDK real y material autorizado.
 - `python -B player/surfaces.test.py capturas` genera las 36 vistas de la ruta normal con red externa deshabilitada. Las portadas locales repetidas de las capturas son material de prueba.
+
+## Complemento de la revisión L015
+
+Se mantiene la distribución generada. El marco de panel no agrega padding. Su hijo directo `.ts-panel__body` consume la reducción de profundidad una sola vez. Cuando la consola usa `display: contents`, los márgenes de sus dos celdas trasladan esa misma medida al grid. Las superficies interiores `.ts-plain` usan el radio local con límite de 25 px. La ventana flotante conserva el radio cero del video.
+
+La altura y el área de interacción de los dos controles de tamaño siguen independientes del icono. El botón y el tirador táctil existentes consumen tamaño, radio, color, acento y opacidades de Toolskin. En navegadores con consultas de estilo de contenedor, `--ts-resize-enabled: 0` en el panel oculta ambos y desactiva el resize nativo. Sin soporte se conserva la operación anterior. No se agrega otro controlador de eventos.
+
+El acordeón abierto deriva el contraste del fondo activo configurado. Se conserva el umbral local .6 para el acordeón, el estado activo de botón y la opción elegida. La cabecera y los favoritos mantienen sus excepciones transparentes. Classic conserva la decisión L016 de usar el texto primario en reposo y el gap reducido en columna.
+
+Las pruebas de superficies cambian las reducciones en dos ámbitos, el radio máximo, el padding, los dos porcentajes de gradiente y el color activo. Las de ventana comprueban el ratio .15 y los controles de tamaño. Las de contrato cambian el fondo del acordeón sin tocar el acento. Las de selector esperan el fin de la rotación. Las de scrollbar miden 10/6 px y el reemplazo local en los motores que exponen esas medidas.

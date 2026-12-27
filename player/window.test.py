@@ -67,6 +67,18 @@ def test(browser,url,width,height,touch=None):
     assert media.evaluate("e=>getComputedStyle(e).position")== 'fixed'
     assert media.evaluate("e=>getComputedStyle(e).resize")== ('none' if p.evaluate("matchMedia('(pointer:coarse)').matches") else 'both')
     assert abs(main.bounding_box()['height']-main_before['height'])<1,(width,main_before,main.bounding_box())
+    glyph=get('video-resize').locator('svg')
+    if width==1440:
+        main.evaluate("""e=>e.style.cssText+=';--ts-resizer-size:19px;--ts-resizer-radius:3px;--ts-resizer-opacity:.7;--ts-resizer-opacity-hover:.9;--ts-resizer-color:red;--ts-resizer-accent:blue'""")
+        style="e=>{const s=getComputedStyle(e);return [s.width,s.borderRadius,s.color,s.opacity]}"
+        p.mouse.move(0,0)
+        assert glyph.evaluate(style)==['19px','3px','rgb(255, 0, 0)','0.7'],glyph.evaluate(style)
+        glyph.hover()
+        assert glyph.evaluate(style)==['19px','3px','rgb(0, 0, 255)','0.9'],glyph.evaluate(style)
+        main.evaluate("e=>e.style.setProperty('--ts-resize-enabled','0')")
+        assert not get('video-resize').is_visible() and media.evaluate('e=>getComputedStyle(e).resize')=='none'
+        main.evaluate("e=>[...e.style].filter(k=>k.startsWith('--ts-resize')).forEach(k=>e.style.removeProperty(k))")
+        assert get('video-resize').is_visible()
     bar=media.locator('.video-chrome span')
     before=media.bounding_box()
     r=bar.bounding_box();x=r['x']+5;y=r['y']+r['height']/2

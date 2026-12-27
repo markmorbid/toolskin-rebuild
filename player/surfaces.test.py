@@ -1,4 +1,4 @@
-"""L015. Render actual CSS in Chromium, block external requests and never play media."""
+"""L015/L016. Render actual CSS in Chromium, block external requests and never play media."""
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -19,18 +19,24 @@ SCOPES = """() => {
   for (const [radius,pad,dr,dp] of [[15,23,2,3],[9,11,4,6]]) {
     const scope = document.createElement('div')
     scope.style.cssText = '--ts-card-radius:'+radius+'px;--ts-card-pad:'+pad+'px;--ts-radius-nest-reduction:'+dr+'px;--ts-pd-nest-reduction:'+dp+'px'
-    scope.innerHTML='<div class="ts-ui-panel"><div class="ts-card"><div class="ts-panel"></div></div></div>'
+    scope.innerHTML='<div class="ts-ui-panel"><section class="ts-panel__body"><div class="ts-card"><div class="ts-panel"><section class="ts-panel__body"><i class="ts-plain"></i></section></div></div></section></div>'
     host.append(scope)
   }
-  const read = () => [...host.querySelectorAll('[class]')].map(el=>{
+  const read = () => [...host.querySelectorAll('div[class]')].map(el=>{
     const s=getComputedStyle(el)
     return [parseFloat(s.borderRadius),parseFloat(s.getPropertyValue('--ts-nest-pad')),parseFloat(s.padding)]
   })
-  const before = read()
+  const bodies = () => [...host.querySelectorAll('section')].map(e=>parseFloat(getComputedStyle(e).padding))
+  const before = read(), initial = bodies()
   host.firstChild.style.setProperty('--ts-card-radius','18px')
   const after = read()
+  const panel = host.querySelector('.ts-panel'), plain=panel.querySelector('i')
+  panel.style.cssText='--ts-panel-pad:29px;--ts-plain-radius-max:35px'
+  const changed=bodies(), cap=parseFloat(getComputedStyle(plain).borderRadius)
+  panel.style.setProperty('--ts-radius-cap-raw','13px')
+  const tuned=parseFloat(getComputedStyle(plain).borderRadius)
   host.remove()
-  return {before,after}
+  return {before,after,initial,changed,cap,tuned}
 }"""
 
 PAINT = """e=>{
@@ -81,7 +87,30 @@ def check(page, width, theme, preset):
     assert play['fill']==play['fg'] and play['stroke']=='none',play
     assert page.evaluate('document.documentElement.scrollWidth')==width
     if preset=='classic':
-        assert '128deg' in page.locator('.console').evaluate('e=>getComputedStyle(e).backgroundImage')
+        surface=page.locator('main').evaluate("""e=>{
+          const console=e.querySelector('.console'), info=e.querySelector('#player-info')
+          const image=()=>getComputedStyle(getComputedStyle(console).display==='contents'?e:console).backgroundImage
+          const grad=image(), controls=e.querySelector('.controls')
+          const prop=(el,k)=>getComputedStyle(el).getPropertyValue(k).trim()
+          const stops=['--ts-this-bg-grad-bright-pct','--ts-this-bg-grad-dark-pct']
+          const defaults=stops.map(k=>prop(e,k))
+          const variants=stops.map(k=>{
+            e.style.setProperty(k,'31%')
+            const result=image()
+            e.style.removeProperty(k)
+            return result
+          })
+          e.style.setProperty('--ts-plain-radius-max','34px')
+          e.style.setProperty('--ts-panel-pad','19px')
+          const radius=getComputedStyle(info).borderRadius
+          const pad=getComputedStyle(console).display==='contents'?getComputedStyle(info).marginRight:getComputedStyle(console).paddingLeft
+          e.style.removeProperty('--ts-plain-radius-max')
+          e.style.removeProperty('--ts-panel-pad')
+          return {grad,defaults,variants,pad,radius,gap:getComputedStyle(controls).columnGap}
+        }""")
+        assert '128deg' in surface['grad'] and surface['defaults']==['2%','8%'],surface
+        assert len(set([surface['grad'],*surface['variants']]))==3,surface
+        assert (surface['pad'],surface['radius'],surface['gap'])==('19px','25px','4px'),surface
         button.evaluate("e=>{e.style.setProperty('--ts-btn-bg-active','white');e.setAttribute('aria-pressed','true')}")
         assert button.evaluate(PAINT)['contrast']>15
         button.evaluate("e=>{e.style.removeProperty('--ts-btn-bg-active');e.setAttribute('aria-pressed','false')}")
@@ -100,6 +129,8 @@ try:
         data=page.evaluate(SCOPES)
         assert data['before']==[[15,23,0],[13,20,20],[11,17,0],[9,11,0],[5,5,5],[1,0,0]],data
         assert data['after']==[[18,23,0],[16,20,20],[14,17,0]]+data['before'][3:],data
+        assert data['initial']==[23,17,11,0] and data['changed']==[23,23,11,0],data
+        assert (data['cap'],data['tuned'])==(25,13),data
         for width in (320,390,1440):
             page.set_viewport_size({'width':width,'height':900})
             for theme in ('carbon','arctic','pulse'):
@@ -112,6 +143,8 @@ try:
                     const s=getComputedStyle(e),probe=document.createElement('i')
                     probe.style.background='var(--ts-this-bg-dark)'; e.append(probe)
                     const ok=s.backgroundColor===getComputedStyle(probe).backgroundColor && s.fontWeight==='700'
+                      && Math.abs(e.getBoundingClientRect().height-e.parentElement.getBoundingClientRect().height*.8)<1
+                      && Number(s.getPropertyValue('--ts-on-surface-threshold'))===.6
                     probe.remove();return ok
                 }""")
                 page.keyboard.press('Escape')

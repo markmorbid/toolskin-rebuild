@@ -1,4 +1,4 @@
-@import url("ts-surfaces.css?v=L015") layer(ts.surface);
+@import url("ts-surfaces.css?v=L016b") layer(ts.surface);
 /* Waveline instance settings. Shared component paint rules live in toolskin.css. */
 :root {
   --deck-field-base: 40;
@@ -28,7 +28,7 @@
   --ts-on-surface: oklch(from var(--ts-this-paint) clamp(.05, (var(--ts-on-surface-threshold) - l) * 999, var(--ts-on-surface-max, .95)) 0 0 / 1);
 }
 .ts-settings-group > summary {
-  --ts-this-paint: var(--ts-accent);
+  --ts-this-paint: var(--ts-accordion-header-bg-active);
   --ts-on-surface-max: 1;
   --ts-on-accent: var(--ts-on-surface);
 }

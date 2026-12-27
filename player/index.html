@@ -7,9 +7,9 @@
     <title>Waveline · Toolskin</title>
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=L016" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=L016" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L016" />
+    <link rel="stylesheet" href="assets/css/themes.css?v=L016b" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=L016b" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L016b" />
     <script type="module" src="assets/js/deck.js?v=L016.1"></script>
   </head>
   <body>
@@ -39,15 +39,15 @@
           data-icon="settings"
         ></button>
       </header>
-      <section class="console" aria-label="Reproductor">
-        <div id="poster" hidden aria-hidden="true"></div>
+      <section class="console ts-panel__body" aria-label="Reproductor">
+        <div id="poster" class="ts-plain" hidden aria-hidden="true"></div>
         <div class="media">
           <div class="video-chrome ts-header">
             <span>Video</span>
             <button class="ts-btn ts-btn--ghost" id="video-resize" type="button" title="Cambiar tamaño: clic, arrastre o flechas" data-icon="resize"></button>
             <button class="ts-btn ts-btn--ghost" id="video-close" type="button" title="Ocultar video" data-icon="close"></button>
           </div>
-          <div id="screen">
+          <div id="screen" class="ts-plain">
             <img id="art" src="assets/images/sunset.webp" alt="" />
             <div id="embed" hidden></div>
           </div>
@@ -56,7 +56,7 @@
           </button>
         </div>
         <div class="info">
-          <div id="player-info" role="group" aria-label="Tema actual">
+          <div id="player-info" class="ts-plain" role="group" aria-label="Tema actual">
             <div class="status">
               <span id="state" role="status">Listo</span>
               <button class="ts-btn ts-btn--ghost" id="info-toggle" aria-controls="info-screen"

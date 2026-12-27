@@ -14,7 +14,8 @@ Candidata del 27/12/2026. Requiere aprobación visual de Mark. Se conserva la di
 | Ejemplo comentado de 6 px global, líneas repetidas y prioridades de inspector | NO APLICA | Contradicen la separación local, la declaración final o la personalización por ámbito. |
 | Lista, select y picker | ADAPTADO | Pulgar plano, pista transparente y gutter automático. Solo Gecko real recibe ancho estándar y colores sólidos. Se mantiene ts-moz-env y la detección de capacidad. |
 | Checkbox | ADAPTADO | 25 px a escala base de 40 px mediante el ratio de tipografía de ts-form-controls. Se conservan los tamaños explícitos y el control nativo. |
-| Radios de pestañas, activación y parámetros del resizer, barra de carga e índice | NO APLICA | No hay esos componentes en el DOM. La ventana Pulse tiene sus propios controles de tamaño y no usa el resizer genérico. |
+| Radios de pestañas, barra de carga e índice | PENDIENTE EN CORE | Sin consumidor en Waveline. Se conservan como patrones de Core. |
+| Parámetros del resizer | ADAPTADO EN L016 | Ver [complemento de L016](TOOLSKIN-L016.md). Se aprovechan los controles existentes de la ventana flotante. |
 | Teclas cuadradas y alineación | YA EXISTE | Flex y aspect-ratio conservan Play centrado y la fila en anchos estrechos. |
 | Radio clásico, bordes y color | IMPLEMENTADO | Ratio .15 × escala, hover .18 y bordes .5/.75 en ts.surface. Color atenuado en reposo, primario al pasar y contraste al enfocar. |
 | Cabecera y selector de tema | IMPLEMENTADO | Fondo transparente en reposo y hover, borde inicial único y radio cero. El wrapper recibe el borde de reposo. Se conserva la excepción de la barra flotante. |
