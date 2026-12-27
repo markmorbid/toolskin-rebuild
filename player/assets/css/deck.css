@@ -337,13 +337,19 @@ h1 {
   color: var(--ts-text-secondary);
 }
 #elapsed,
-[aria-pressed='true'],
+[aria-pressed='true']:not(:where(.ts-btn--ghost[data-icon=heart])),
 nav i,
 #position {
   color: var(--ts-accent);
 }
-[aria-pressed='true'] svg.icon-heart {
-  fill: currentColor;
+/* Favorites are toggles, not primary actions. Same ghost surface in both states. */
+.ts-btn--ghost[data-icon=heart] {
+  --ts-btn-border-w: 0;
+  --ts-btn-bg-active: var(--ts-btn-bg-rest);
+  --ts-btn-border-active: var(--ts-btn-border-rest);
+  --ts-btn-color-active: var(--ts-accent);
+  & .icon-heart { color: inherit; }
+  &[aria-pressed=true] .icon-heart { fill: currentColor; }
 }
 input[type='range'] {
   appearance: none;

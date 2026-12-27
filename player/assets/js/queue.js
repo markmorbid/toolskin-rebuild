@@ -159,7 +159,7 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
       row.innerHTML = `<button class="ts-btn ts-btn--ghost">
         <span class="number"></span><img class="thumb" loading="lazy" decoding="async" alt="">
         <span class="metadata"><span class="name"></span><span class="author"></span></span>
-        <span class="length"></span></button><button class="ts-btn ts-btn--ghost"></button>`
+        <span class="length"></span></button><button class="ts-btn ts-btn--ghost" data-icon="heart"></button>`
       const [play, heart] = row.children
       loadCover(play.querySelector('.thumb'), t.id)
       const [name, author] = parts(t)
