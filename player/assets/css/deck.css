@@ -566,7 +566,8 @@ textarea,
 #appearance input[type=color]::-webkit-color-swatch { border: var(--ts-sp-px) solid var(--ts-this-bg-border); border-radius: var(--ts-input-radius); }
 @media (max-width: 680px) {
   body {
-    padding: var(--ts-sp-2);
+    /* Keep the viewport gutter independent of internal spacing and header breakpoints. */
+    padding: var(--ts-sp-2) calc(2 * var(--ts-sp-base));
     align-items: start;
   }
 }

@@ -188,7 +188,7 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
   align-items: stretch;
 }
 @media (max-width: 340px) {
-  :root[data-controls='minimal'] body { padding-inline: var(--ts-sp-1); }
+  :root[data-controls='minimal'] body { padding-inline: var(--ts-sp-base); }
 }
 /* Give the artwork its own inset so the rail spans the panel without negative margins. */
 :root[data-controls='minimal'][data-skin='pulse'] main .console { padding: 0; }
