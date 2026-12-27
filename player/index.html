@@ -10,10 +10,10 @@
     <link rel="stylesheet" href="assets/css/themes.css?v=L016" />
     <link rel="stylesheet" href="assets/css/controls.css?v=L016" />
     <link rel="stylesheet" href="assets/css/deck.css?v=L016" />
-    <script type="module" src="assets/js/deck.js?v=L016"></script>
+    <script type="module" src="assets/js/deck.js?v=L016.1"></script>
   </head>
   <body>
-    <main class="ts-ui-panel">
+    <main class="ts-ui-panel" inert aria-busy="true">
       <header class="ts-header">
         <div class="ts-brand" role="img" aria-label="Waveline · Toolskin">
           <svg class="brand" viewBox="0 0 36 28" aria-hidden="true">
@@ -109,7 +109,7 @@
               ></button>
               <button
                 class="ts-btn"
-                id="play"
+                id="play" disabled
                 title="Reproducir"
                 data-icon="play"
               ></button>

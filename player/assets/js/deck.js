@@ -75,12 +75,6 @@ function checkpoint(force = false, readPlayer = true) {
     }))
   } catch {}
 }
-window.addEventListener('pagehide', () => checkpoint(true))
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return
-  checkpoint(true)
-  if (!lab && player) stop('En pausa')
-})
 function save() {
   try {
     localStorage.setItem(
@@ -344,7 +338,7 @@ $('files').onclick = () => {
   $('library').showModal()
 }
 async function examples() {
-  return validate(await (await fetch('library.json')).json())
+  return validate(await (await fetch('library.json', { signal: AbortSignal.timeout(10000) })).json())
 }
 $('examples').onclick = async () => {
   $('examples').disabled = true
@@ -892,4 +886,15 @@ async function init() {
   const restoreSelection = restored?.selected === selected
   select(selected, restoreSelection && restored.favorites === true, restoreSelection ? restored : null)
 }
+// A late select() would tear down a player started during library restoration.
 await init()
+const main = document.querySelector('main')
+main.inert = false
+main.removeAttribute('aria-busy')
+$('play').disabled = false
+window.addEventListener('pagehide', () => checkpoint(true))
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return
+  checkpoint(true)
+  if (!lab && player) stop('En pausa')
+})
