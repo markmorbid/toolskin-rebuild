@@ -65,6 +65,7 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
     $('compact').hidden = $('undock').hidden = !on
     $('dock').setAttribute('aria-pressed', on)
     $('dock').lastElementChild.textContent = on ? 'Quitar del player' : 'Fijar en player'
+    $('dock').setAttribute('aria-label', $('dock').lastElementChild.textContent)
     const host = on && !drawer.open ? $('compact') : $('queueBody')
     if (rows.parentNode !== host) host.append(rows)
     reveal()
@@ -79,9 +80,6 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
     reveal()
   }
   $('dismiss').onclick = () => drawer.close()
-  drawer.onclick = (e) => {
-    if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left) drawer.close()
-  }
   drawer.onclose = () => {
     if (drawer.open) return
     $('openQueue').setAttribute('aria-expanded', 'false')

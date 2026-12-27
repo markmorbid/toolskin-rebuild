@@ -1,0 +1,59 @@
+/* Toolskin native scrollbars: recovered Showcase/Rebuild token API.
+   Paint fallbacks are evaluated on the scrollbar, so overrides and relative
+   surface tokens remain local. No universal custom-property declarations. */
+:root {
+  --ts-sb-size: 12px;
+  --ts-sb-border-w: var(--ts-sp-px);
+}
+:where(.ts-scrollbar-thin) {
+  --ts-sb-size: 6px;
+  --ts-sb-moz-width: thin;
+}
+
+/* Chromium and WebKit: standard properties must retain auto so that the
+   native pseudo-elements control thickness, gradient, border and states. */
+:where(html:not(.ts-moz-env))::-webkit-scrollbar,
+:where(html:not(.ts-moz-env)) ::-webkit-scrollbar {
+  width: var(--ts-sb-size);
+  height: var(--ts-sb-size);
+}
+:where(html:not(.ts-moz-env))::-webkit-scrollbar-thumb,
+:where(html:not(.ts-moz-env)) ::-webkit-scrollbar-thumb {
+  background: var(--ts-sb-thumb, linear-gradient(-73deg, var(--ts-this-bg-bright), var(--ts-this-bg-border-hover), var(--ts-this-bg-border)));
+  border: var(--ts-sb-border-w) solid transparent;
+  border-radius: var(--ts-sb-border-rad, var(--ts-sb-size));
+  background-clip: border-box;
+  outline: var(--ts-sb-border-w) solid var(--ts-sb-border, var(--ts-this-bg-border));
+  outline-offset: calc(-1 * var(--ts-sb-border-w));
+  cursor: pointer;
+}
+:where(html:not(.ts-moz-env))::-webkit-scrollbar-thumb:hover,
+:where(html:not(.ts-moz-env))::-webkit-scrollbar-thumb:active,
+:where(html:not(.ts-moz-env)) ::-webkit-scrollbar-thumb:hover,
+:where(html:not(.ts-moz-env)) ::-webkit-scrollbar-thumb:active {
+  background: var(--ts-sb-thumb-hover, linear-gradient(-23deg, var(--ts-this-bg-border-active), var(--ts-text-accent), var(--ts-accent)));
+  outline-color: var(--ts-sb-border-hover, var(--ts-this-bg-border-active));
+}
+:where(html:not(.ts-moz-env))::-webkit-scrollbar-track,
+:where(html:not(.ts-moz-env)) ::-webkit-scrollbar-track {
+  background: var(--ts-sb-track, transparent);
+  border-radius: var(--ts-sb-border-rad, var(--ts-sb-size));
+  border-inline: var(--ts-sb-border-w) solid transparent;
+  background-clip: border-box;
+}
+:where(html:not(.ts-moz-env))::-webkit-scrollbar-track:hover,
+:where(html:not(.ts-moz-env)) ::-webkit-scrollbar-track:hover {
+  background: var(--ts-sb-track-hover, var(--ts-this-bg-dim-2));
+}
+:where(html:not(.ts-moz-env))::-webkit-scrollbar-corner,
+:where(html:not(.ts-moz-env)) ::-webkit-scrollbar-corner {
+  background: var(--ts-sb-track, transparent);
+}
+
+/* Gecko supports keywords and solid colors, not pixel width or gradients.
+   Only actual Gecko gets these properties. Custom properties are inherited
+   normally; the universal selector sets native properties, NOT tokens. */
+:where(html.ts-moz-env, html.ts-moz-env *) {
+  scrollbar-width: var(--ts-sb-moz-width, auto);
+  scrollbar-color: var(--ts-sb-moz-thumb, var(--ts-this-bg-border-hover)) var(--ts-sb-moz-track, transparent);
+}

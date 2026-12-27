@@ -1,0 +1,261 @@
+/* Toolskin form harness. Recovered from original Showcase checkbox/radio
+   recipes and Rebuild UI-kit form column and group API; native semantics. */
+:where(input[type=checkbox], input[type=radio]):not([data-ts-unstyled]) {
+  --ts-checkbox-control-size: var(--ts-checkbox-size, var(--ts-ui-control-size, calc(var(--ts-input-fs) * var(--ts-checkbox-size-ratio, 1.7))));
+  --ts-checkbox-bg: var(--ts-this-bg-dim-2);
+  --ts-checkbox-bg-hover: var(--ts-this-bg-hover);
+  --ts-checkbox-bg-active: var(--ts-accent);
+  --ts-checkbox-border: var(--ts-checkbox-border-rest, var(--ts-this-bg-border-hover));
+  --ts-checkbox-border-hover: var(--ts-on-surface);
+  --ts-checkbox-border-active: var(--ts-this-bg-border-active);
+  --ts-checkbox-mark-color: var(--ts-on-accent);
+  --ts-checkbox-mark-scale: 0;
+  --ts-checkbox-mark-shape: var(--ts-ui-control-checkbox-mark);
+  --ts-checkbox-mark-radius: 0;
+  --ts-checkbox-corner: var(--ts-checkbox-radius, var(--ts-radius-xs));
+
+  appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--ts-checkbox-control-size);
+  block-size: var(--ts-checkbox-control-size);
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  background: var(--ts-checkbox-bg);
+  border: var(--ts-sp-px) solid var(--ts-checkbox-border);
+  border-radius: var(--ts-checkbox-corner);
+  cursor: pointer;
+  transition: var(--ts-input-transition);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: var(--ts-checkbox-mark-inset, var(--ts-ui-control-mark-inset, 22%));
+    background: var(--ts-checkbox-mark-color);
+    clip-path: var(--ts-checkbox-mark-shape);
+    border-radius: var(--ts-checkbox-mark-radius);
+    transform: scale(var(--ts-checkbox-mark-scale));
+    transition: transform var(--ts-dur-base) var(--ts-ease-out);
+    pointer-events: none;
+  }
+  &:is(:hover, :focus-visible):not(:disabled) {
+    --ts-checkbox-bg: var(--ts-checkbox-bg-hover);
+    --ts-checkbox-border: var(--ts-checkbox-border-hover);
+  }
+  &:is(:checked, :indeterminate) {
+    --ts-checkbox-bg: var(--ts-checkbox-bg-active);
+    --ts-checkbox-border: var(--ts-checkbox-border-active);
+    --ts-checkbox-mark-scale: 1;
+  }
+  &:is(:checked, :indeterminate)[type=checkbox] {
+    --ts-this-bg: var(--ts-accent);
+  }
+  &:indeterminate {
+    --ts-checkbox-mark-shape: inset(38% 0 round var(--ts-radius-2xs));
+  }
+  &[type=radio] {
+    --ts-checkbox-control-size: var(--ts-radio-size, var(--ts-checkbox-size, var(--ts-ui-control-size, calc(var(--ts-input-fs) * var(--ts-checkbox-size-ratio, 1.7)))));
+    --ts-checkbox-corner: var(--ts-radius-full);
+    --ts-checkbox-mark-shape: none;
+    --ts-checkbox-mark-radius: var(--ts-radius-full);
+    --ts-checkbox-mark-color: var(--ts-accent);
+    --ts-checkbox-bg-active: var(--ts-this-bg-focus);
+  }
+  &:focus-visible {
+    outline: calc(var(--ts-sp-px) * 2) solid var(--ts-this-bg-focus-outline);
+    outline-offset: var(--ts-sp-px);
+  }
+  &:disabled { opacity: var(--ts-disabled-alpha); cursor: not-allowed; }
+}
+:root { --ts-ui-control-checkbox-mark: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
+
+:where(label:has(>input:is([type=checkbox], [type=radio]):not([data-ts-unstyled])),
+  .ts-checkbox:not(input), .ts-radio:not(input), .ts-control--checkbox, .ts-control--radio,
+  .ts-ui-control--checkbox, .ts-ui-control--radio, .ts-checkbox-row, .ts-ui-control-row) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ts-sp-2);
+  min-block-size: var(--ts-input-h);
+  color: var(--ts-text-primary);
+  font-size: var(--ts-input-fs);
+  cursor: pointer;
+  user-select: none;
+}
+@media (pointer: coarse) {
+  :where(label:has(>input:is([type=checkbox], [type=radio]):not([data-ts-unstyled]))) {
+    min-block-size: max(2.75rem, var(--ts-input-h));
+  }
+}
+:where(label:has(>input:is([type=checkbox], [type=radio]):disabled)) {
+  cursor: not-allowed;
+}
+:where(.ts-checkbox--md, .ts-radio--md) { --ts-checkbox-size-ratio: 1.7; --ts-ui-control-mark-inset: 22%; }
+:where(.ts-checkbox--lg, .ts-radio--lg) { --ts-checkbox-size-ratio: calc(1.7 * 1.375 / 1.125); --ts-ui-control-mark-inset: 26%; }
+:where(.ts-checkbox--xl, .ts-radio--xl) { --ts-checkbox-size-ratio: calc(1.7 * 1.625 / 1.125); --ts-ui-control-mark-inset: 28%; }
+:where(.ts-table--bulk, .ts-ui-table--bulk) { --ts-checkbox-size-ratio: calc(1.7 / 1.125); }
+:where(.ts-field-group, .ts-form-column, .ts-checkbox-group, .ts-ui-checkbox-group, .ts-radio-group, .ts-ui-radio-group) {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  gap: var(--ts-sp-3);
+}
+:where(.ts-form-column-group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ts-sp-4);
+  align-items: flex-start;
+}
+:where(.ts-form-column) { flex: 1 1 min(var(--ts-form-column-min, calc(var(--ts-input-h) * 7)), 100%); }
+:where(.ts-group-title-label, .ts-ui-group-title-label) {
+  margin: 0 0 var(--ts-sp-2);
+  font-size: var(--ts-fs-xs);
+  font-weight: var(--ts-fw-semibold);
+  color: var(--ts-text-secondary);
+}
+:where(.ts-checkbox-group, .ts-ui-checkbox-group) { gap: var(--ts-sp-2); margin: 0; }
+:where(.ts-checkbox-container, .ts-ui-checkbox-container, .ts-checkbox-row, .ts-ui-control-row) {
+  --ts-control-row-bg: var(--ts-this-bg-dim);
+  --ts-control-row-border: var(--ts-this-bg-border);
+  display: flex;
+  align-items: center;
+  gap: var(--ts-sp-2);
+  padding: var(--ts-input-pad-y) var(--ts-input-pad-x);
+  border: var(--ts-sp-px) solid var(--ts-control-row-border);
+  border-radius: var(--ts-input-radius);
+  background: var(--ts-control-row-bg);
+  transition: var(--ts-input-transition);
+  &:hover {
+    --ts-control-row-bg: var(--ts-this-bg-hover);
+    --ts-control-row-border: var(--ts-this-bg-border-hover);
+  }
+}
+:where(.ts-radio-group,.ts-ui-radio-group) {
+  --ts-ui-radio-group-item-py: var(--ts-sp-2);
+  --ts-ui-radio-group-item-px: var(--ts-sp-3);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  inline-size: 100%;
+}
+:where(.ts-radio-group--compact,.ts-ui-radio-group--compact,.ts-radio-group.compact,.ts-ui-radio-group.compact) {
+  padding: var(--ts-ui-radio-group-compact-padding, 0px);
+  border: var(--ts-sp-px) solid var(--ts-this-bg-border);
+  border-radius: var(--ts-radius-md);
+  background: var(--ts-this-bg-dim);
+}
+:where(.ts-radio-item,.ts-ui-radio-item) {
+  display: flex;
+  align-items: center;
+  gap: var(--ts-sp-2);
+  inline-size: 100%;
+  min-block-size: var(--ts-input-h);
+  padding: var(--ts-ui-radio-group-item-py) var(--ts-ui-radio-group-item-px);
+  font-size: var(--ts-input-fs);
+  cursor: pointer;
+}
+:where(.ts-radio-group--compact,.ts-ui-radio-group--compact,.ts-radio-group.compact,.ts-ui-radio-group.compact) > :where(.ts-radio-item,.ts-ui-radio-item):not(:last-child) {
+  border-block-end: var(--ts-sp-px) solid var(--ts-this-bg-border);
+}
+
+/* File chooser is a native input with a shared, token-mapped button slot,
+   not an opaque browser button or a JS replica of the file dialog. */
+input[type=file]:not([data-ts-unstyled]) {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--ts-input-h);
+  padding: 0 var(--ts-input-pad-x) 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  &::file-selector-button {
+    --ts-btn-bg: var(--ts-this-bg-dim);
+    --ts-btn-bg-hover: var(--ts-this-bg-hover);
+    --ts-btn-color: var(--ts-input-color-focus);
+    --ts-btn-color-hover: var(--ts-text-accent);
+    --ts-btn-border: var(--ts-this-bg-border);
+    --ts-btn-border-hover: var(--ts-this-bg-border-hover);
+    box-sizing: border-box;
+    block-size: calc(var(--ts-input-h) - 2 * var(--ts-sp-px));
+    min-block-size: 0;
+    padding: var(--ts-input-pad-y) var(--ts-input-pad-x);
+    margin: 0 var(--ts-input-gap) 0 0;
+    border: 0 solid var(--ts-btn-border);
+    border-inline-end-width: var(--ts-sp-px);
+    border-radius: 0;
+    font: inherit;
+    font-weight: var(--ts-btn-fw);
+    color: var(--ts-btn-color);
+    background: var(--ts-btn-bg);
+    cursor: pointer;
+    transition: var(--ts-input-transition);
+  }
+  &:hover::file-selector-button {
+    --ts-btn-bg: var(--ts-btn-bg-hover);
+    --ts-btn-color: var(--ts-btn-color-hover);
+    --ts-btn-border: var(--ts-btn-border-hover);
+  }
+  &:disabled, &:disabled::file-selector-button { cursor: not-allowed; }
+}
+
+/* Optional localized file wrapper: the real native input fills the hit area.
+   The two visual slots are normal Toolskin button/text, not a fake picker. */
+.ts-file {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--ts-input-gap);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0 var(--ts-input-pad-x) 0 0;
+  cursor: pointer;
+  overflow: hidden;
+  & > input[type=file] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    z-index: 1;
+  }
+  & > .ts-file__button {
+    --ts-btn-bg-rest: var(--ts-this-bg-dim);
+    --ts-btn-border-rest: var(--ts-this-bg-border);
+    --ts-btn-color-rest: var(--ts-input-color-focus);
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    min-block-size: calc(var(--ts-input-h) - 2 * var(--ts-sp-px));
+    block-size: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-width: 0 var(--ts-sp-px) 0 0;
+    border-radius: 0;
+  }
+  & > .ts-file__name {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    display: block;
+    align-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ts-input-color);
+  }
+  &:is(:hover, :focus-within) > .ts-file__button {
+    --ts-btn-bg: var(--ts-this-bg-hover);
+    --ts-btn-color: var(--ts-text-accent);
+    --ts-btn-border: var(--ts-this-bg-border-hover);
+  }
+  &:has(> input:focus-visible) {
+    outline: calc(var(--ts-sp-px) * 2) solid var(--ts-this-bg-focus-outline);
+    outline-offset: var(--ts-sp-px);
+  }
+  &:has(> input:disabled) { opacity: var(--ts-disabled-alpha); cursor: not-allowed; }
+}

@@ -1,14 +1,19 @@
 import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=20261225-2332'
 import { parse, validate } from './sources.js?v=20261225-2255'
-import { queue, clock } from './queue.js'
+import { queue, clock } from './queue.js?v=20261226-modal'
+import { bindModals } from './modal.js?v=20261226-modal'
+import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
 import { icon, button } from './icons.js?v=20261224-2055'
-import { appearance } from './appearance.js'
-import { movableDeck } from './window-position.js?v=20261225-2320'
+import { appearance } from './appearance.js?v=20261226-settings'
+import { movableDeck } from './window-position.js?v=20261226-anti-default3'
 const $ = (id) => document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach((el) => {
   if (el.title) button(el, el.dataset.icon, el.title)
   else el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon))
 })
+bindModals()
+bindFileInputs()
+document.querySelectorAll("select.ts-ui-select_css").forEach(prepareSelect)
 movableDeck(document.querySelector('main'))
 // Decorative seek mask. The iframe exposes playback time, not audio samples.
 function waveform(id) {
@@ -229,6 +234,7 @@ function updatePickers() {
     if (favorites || likes.length) picker.add(new Option('Favoritos', 'likes'))
     if (!picker.length) picker.add(new Option('Sin playlists', '0'))
     picker.value = favorites ? 'likes' : selected
+    prepareSelect(picker)
     picker.disabled = !lists.length
   }
 }
@@ -274,11 +280,11 @@ $('delete').onclick = () => {
     select(0)
   }
 }
-const form = document.querySelector('form')
+const form = $('playlist-form')
 function openEditor(editing) {
   form.reset()
   form.dataset.mode = editing ? 'edit' : 'add'
-  form.querySelector('strong').textContent = editing ? 'Editar lista' : 'Agregar a Waveline'
+  $('editorTitle').textContent = editing ? 'Editar lista' : 'Agregar a Waveline'
   $('append').parentElement.hidden = editing || !tracks().length || favorites
   if (editing) {
     $('name').value = current().name
@@ -378,6 +384,7 @@ $('upload').onchange = async (e) => {
     $('feedback').textContent = 'JSON inválido. Usá el formato de library.json.'
   } finally {
     e.target.value = ''
+    e.target.dispatchEvent(new Event('input', { bubbles: true }))
   }
 }
 

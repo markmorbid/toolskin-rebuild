@@ -1,0 +1,127 @@
+/* Native ts-modal harness, adapted from Rebuild assets/css/components/ts-modal.css. */
+dialog.ts-modal {
+  --ts-this-bg: var(--ts-bg-0);
+  --ts-modal-pad: var(--ts-sp-3);
+  --ts-modal-gap: var(--ts-sp-2);
+  --ts-modal-radius: var(--ts-radius-lg);
+  --ts-modal-header-h: calc(var(--ts-btn-h) * 1.25);
+  --ts-modal-header-btn-h: var(--ts-modal-header-h);
+  --ts-modal-header-fs: calc(var(--ts-modal-header-h) * var(--ts-modal-header-fs-ratio, .29));
+  --ts-modal-border-w: var(--ts-sp-px);
+  --ts-modal-section-pad: var(--ts-sp-5);
+  --ts-sb-size: 6px; --ts-sb-moz-width: thin;
+  --ts-modal-max-w: 560px;
+  --ts-modal-inset: var(--ts-sp-4);
+  --ts-modal-content-display: grid;
+  --ts-modal-content-columns: minmax(0,1fr);
+  --ts-modal-footer-justify: space-between;
+  inline-size: min(var(--ts-modal-max-w),calc(100% - 2 * var(--ts-modal-inset)));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2 * var(--ts-modal-inset));
+  margin: auto;
+  padding: 0;
+  border: var(--ts-modal-border-w) solid var(--ts-this-bg-border);
+  border-radius: var(--ts-modal-radius);
+  background: var(--ts-this-bg);
+  color: var(--ts-text-primary);
+  box-shadow: 0 var(--ts-sp-6) var(--ts-sp-10) var(--ts-this-bg-dark-2);
+  overflow: hidden;
+  min-inline-size: 0;
+  &[open] { display:flex; flex-direction:column; }
+  &::backdrop { background:var(--ts-this-bg-dim-2); }
+  & > :is(.ts-modal__header,.ts-modal__footer) {
+    display:flex; align-items:center; flex-wrap:wrap; flex:0 0 auto;
+    min-inline-size:0; gap:var(--ts-modal-gap);
+  }
+  & > .ts-modal__header {
+    container: ts-modal-header / inline-size;
+    --ts-btn-scale:1.25; --ts-btn-fs-ratio:.26; --ts-btn-radius-ratio:0;
+    min-block-size:var(--ts-modal-header-h); padding:0; gap:0; align-items:stretch;
+    border-block-end:var(--ts-modal-border-w) solid var(--ts-this-bg-border);
+  }
+  & > .ts-modal__header > .ts-modal__title {
+    display:flex; align-items:center; flex:1 1 min-content; min-inline-size:0;
+    min-block-size:var(--ts-modal-header-h);
+    padding:var(--ts-sp-2) var(--ts-modal-pad); margin:0;
+    overflow-wrap:anywhere;
+    font:var(--ts-btn-fw) var(--ts-modal-header-fs)/var(--ts-lh) var(--ts-font-body);
+    color:var(--ts-text-primary); text-transform:uppercase;
+  }
+  & > .ts-modal__header > .ts-modal__title:not(:first-child) {
+    border-inline-start:var(--ts-modal-border-w) solid var(--ts-this-bg-border);
+  }
+  & > .ts-modal__header > .ts-modal__close {
+    --ts-btn-bg-rest:transparent;
+    --ts-btn-border-rest:var(--ts-this-bg-border);
+    --ts-btn-color-rest:var(--ts-text-secondary);
+    --ts-btn-color-hover:var(--ts-text-primary);
+    --ts-btn-bg-hover:var(--ts-this-bg-hover);
+    --ts-btn-radius-ratio:0;
+    flex:none; inline-size:var(--ts-modal-header-btn-h); block-size:auto;
+    min-block-size:var(--ts-modal-header-btn-h); align-self:stretch;
+    min-inline-size:0; border-width:0 0 0 var(--ts-modal-border-w); margin-inline-start:auto;
+  }
+  & > .ts-modal__body {
+    display:var(--ts-modal-content-display);
+    grid-template-columns:var(--ts-modal-content-columns);
+    flex-direction:column; align-content:start; gap:var(--ts-modal-gap);
+    flex:1 1 auto; min-block-size:0; min-inline-size:0; overflow:auto;
+    overscroll-behavior:contain; padding:0; color:var(--ts-text-primary);
+  }
+  & .ts-modal__section {
+    display: grid; grid-template-columns: minmax(0,1fr);
+    gap: var(--ts-modal-gap); min-inline-size: 0;
+    padding: var(--ts-modal-section-pad);
+  }
+  & > .ts-modal__footer {
+    container: ts-modal-footer / inline-size;
+    justify-content:var(--ts-modal-footer-justify); padding:var(--ts-modal-pad);
+    border-block-start:var(--ts-modal-border-w) solid var(--ts-this-bg-border);
+  }
+  & > .ts-modal__footer > .ts-btn {
+    min-inline-size:0; max-inline-size:100%; white-space:nowrap;
+    height:auto; min-block-size:var(--ts-btn-h);
+  }
+  &:not(.ts-modal--drawer) > .ts-modal__footer { align-items: stretch; }
+  & > .ts-modal__footer > .primary { margin-inline-start: auto; }
+  &.ts-modal--sm { --ts-modal-max-w:380px; }
+  &.ts-modal--lg { --ts-modal-max-w:800px; }
+  &.ts-modal--xl { --ts-modal-max-w:1100px; }
+  &.ts-modal--drawer {
+    --ts-modal-max-w:30rem; --ts-modal-radius:0;
+    --ts-modal-content-display:flex; --ts-modal-gap:0px;
+    --ts-modal-inset:var(--ts-modal-drawer-inset, clamp(2rem,12vw,4rem));
+    position:fixed; inset:0 0 auto auto; margin:0 0 0 auto;
+    inline-size:min(var(--ts-modal-max-w),calc(var(--ts-modal-visible-w, 100%) - var(--ts-modal-inset)));
+    block-size:100dvh; max-block-size:100dvh;
+    padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom);
+    border-width:0 0 0 var(--ts-modal-border-w);
+    box-shadow:calc(-1 * var(--ts-sp-3)) 0 var(--ts-sp-6) var(--ts-this-bg-dark-2);
+    overscroll-behavior:contain;
+    & > .ts-modal__header { gap:0; }
+    & > .ts-modal__body { flex:1 1 0; }
+    & > .ts-modal__footer { gap:var(--ts-sp-2); }
+  }
+}
+
+/* Optional action labels may collapse within the header itself; title/close stay. */
+@container ts-modal-header (inline-size < 20rem) {
+  .ts-modal__action > [data-ts-compact-label] { display: none; }
+  .ts-modal__action {
+    --ts-btn-pad-x-ratio: 0;
+    --ts-btn-pad-y-ratio: 0;
+    flex: 0 0 var(--ts-btn-h);
+  }
+}
+
+/* Action bar is one flexible group. A compact footer gives each action an
+   equal-height share, wrapping to full-width rows instead of staggered buttons. */
+@container ts-modal-footer (inline-size < 30rem) {
+  .ts-modal:not(.ts-modal--drawer) > .ts-modal__footer > .ts-btn {
+    flex: 1 1 min(var(--ts-modal-action-min, 9rem), 100%);
+    min-inline-size: min(var(--ts-modal-action-min, 9rem), 100%);
+    margin-inline-start: 0;
+    overflow: hidden; text-overflow: ellipsis;
+    justify-content: center;
+  }
+}

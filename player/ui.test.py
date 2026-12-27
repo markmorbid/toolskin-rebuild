@@ -89,7 +89,7 @@ def run(browser, url, width, height):
     assert not get('info-screen').is_visible()
     get('info-toggle').click()
     assert get('info-screen').is_visible()
-    assert page.evaluate("()=>{const s=getComputedStyle(document.documentElement);return s.getPropertyValue('--wave-progress').trim()===s.getPropertyValue('--accent').trim()}")
+    assert page.evaluate("()=>{const s=getComputedStyle(document.documentElement);return s.getPropertyValue('--wave-progress').trim()===s.getPropertyValue('--ts-accent').trim()}")
     assert get('skin').evaluate("el=>parseFloat(getComputedStyle(el).paddingRight)") >= 10
     assert get('skin').evaluate("el=>getComputedStyle(el).borderRadius") == '0px'
     assert get('skin').evaluate("el=>getComputedStyle(el.closest('.choice')).overflow") == 'hidden'
@@ -99,13 +99,13 @@ def run(browser, url, width, height):
     if page.evaluate("CSS.supports('appearance','base-select')"):
         assert get('skin').evaluate("el=>getComputedStyle(el,'::picker-icon').display") != 'none'
         assert get('skin').evaluate("el=>getComputedStyle(el.closest('.choice'),'::after').display") == 'none'
-        assert get('skin').evaluate("el=>getComputedStyle(el,'::picker-icon').transform") != 'none'
+        assert get('skin').evaluate("el=>getComputedStyle(el,'::picker-icon').rotate") != 'none'
     assert page.locator('#move-player').count()==0
     handle=page.locator('main > header')
     if page.locator('main').get_attribute('data-movable') is not None:
         assert handle.evaluate("e=>getComputedStyle(e).cursor")=="grab"
         assert get('skin').evaluate("e=>getComputedStyle(e).cursor")=="pointer"
-        label=handle.locator('strong').bounding_box()
+        label=handle.locator('.ts-brand').bounding_box()
         before=page.locator('main').bounding_box()
         x,y=label['x']+label['width']/2,label['y']+label['height']/2
         page.mouse.move(x,y)
@@ -263,12 +263,13 @@ def run(browser, url, width, height):
     assert pressed() and get('embed').is_visible() and calls()==before_calls
     get('video').click()
     assert compact() and not pressed() and not page.locator('.media').is_visible()
-    assert page.evaluate("()=>{const s=getComputedStyle(document.documentElement);return s.getPropertyValue('--wave-progress').trim()===s.getPropertyValue('--accent').trim()}")
+    assert page.evaluate("()=>{const s=getComputedStyle(document.documentElement);return s.getPropertyValue('--wave-progress').trim()===s.getPropertyValue('--ts-accent').trim()}")
     shot(page, width, 'pulse')
     for theme in ('pulse','arctic','carbon'):
         get('skin').select_option(theme)
         for preset in ('classic','studio','compact','minimal'):
             get('settings').click()
+            if get('globalControls').get_attribute('open') is None: get('globalControls').locator('summary').click()
             get('preset').select_option(preset)
             get('done').click()
             assert page.locator('html').get_attribute('data-controls') == preset
@@ -279,21 +280,22 @@ def run(browser, url, width, height):
             page.mouse.move(1,1)
             get('play').evaluate("e=>e.blur()")
             page.wait_for_timeout(250)
-            assert get('play').evaluate("e=>{const s=getComputedStyle(e);const p=document.createElement('i');p.style.backgroundColor='var(--accent)';e.append(p);const c=getComputedStyle(p).backgroundColor;p.remove();return s.backgroundImage==='none' && (e.classList.contains('playing') ? (document.documentElement.dataset.controls==='minimal' ? s.color===c && s.backgroundColor!==c : s.backgroundColor===c) : s.backgroundColor!==c)}"),(theme,preset)
+            assert get('play').evaluate("e=>{const s=getComputedStyle(e);const p=document.createElement('i');p.style.backgroundColor='var(--ts-accent)';e.append(p);const c=getComputedStyle(p).backgroundColor;p.remove();return s.backgroundImage==='none' && (e.classList.contains('playing') ? (document.documentElement.dataset.controls==='minimal' ? s.color===c && s.backgroundColor!==c : s.backgroundColor===c) : s.backgroundColor!==c)}"),(theme,preset)
             shot(page,width,theme+'-'+preset)
             # Real play/pause state changes, with no accent on the idle key.
             get('play').click()
             page.mouse.move(1,1)
             get('play').evaluate("e=>e.blur()")
             page.wait_for_timeout(250)
-            assert get('play').evaluate("e=>{const p=document.createElement('i');p.style.color='var(--accent)';e.append(p);const accent=getComputedStyle(p).color;p.remove();const s=getComputedStyle(e);return !e.classList.contains('playing') && s.color!==accent && s.backgroundColor!==accent && s.backgroundImage==='none'}"),(theme,preset,'idle')
+            assert get('play').evaluate("e=>{const p=document.createElement('i');p.style.color='var(--ts-accent)';e.append(p);const accent=getComputedStyle(p).color;p.remove();const s=getComputedStyle(e);return !e.classList.contains('playing') && s.color!==accent && s.backgroundColor!==accent && s.backgroundImage==='none'}"),(theme,preset,'idle')
             shot(page,width,theme+'-'+preset+'-idle')
             get('play').hover()
             page.wait_for_timeout(250)
-            assert get('play').evaluate("e=>{const p=document.createElement('i');p.style.color='var(--accent)';e.append(p);const accent=getComputedStyle(p).color;p.remove();return getComputedStyle(e).color===accent && !e.classList.contains('playing')}"),(theme,preset,'hover')
+            assert get('play').evaluate("e=>{const p=document.createElement('i');p.style.color='var(--ts-accent)';e.append(p);const accent=getComputedStyle(p).color;p.remove();return getComputedStyle(e).color===accent && !e.classList.contains('playing')}"),(theme,preset,'hover')
             get('play').click()
     get('skin').select_option('carbon')
     get('settings').click()
+    if get('globalControls').get_attribute('open') is None: get('globalControls').locator('summary').click()
     get('preset').select_option('minimal')
     get('done').click()
     check_minimal()
@@ -306,6 +308,7 @@ def run(browser, url, width, height):
     get('play').click()
     get('skin').select_option('arctic')
     get('settings').click()
+    if get('themeAppearance').get_attribute('open') is None: get('themeAppearance').locator('summary').click()
     get('accent').fill('#ff6600')
     get('done').click()
     assert page.locator('#spectrum').evaluate("el=>getComputedStyle(el).backgroundImage.includes('255, 102, 0')")
