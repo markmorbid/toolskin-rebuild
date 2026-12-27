@@ -198,7 +198,7 @@ main .controls #play { --transport-icon-ratio: .55; }
 :root[data-skin='pulse'] .console {
   grid-template-columns: minmax(0, 1fr);
 }
-:root[data-skin='pulse'] .media {
+:root[data-skin='pulse'] .media:has(#embed[hidden]) {
   display: none;
 }
 :root[data-skin='pulse'] #player-info {
@@ -214,10 +214,10 @@ main .controls #play { --transport-icon-ratio: .55; }
 :root[data-skin='pulse'] #info-screen {
   align-self: end;
 }
-/* Pulse uses the same mounted iframe inside an independently movable
+/* Mini mode keeps the same mounted iframe inside an independently movable
    window. Native browser PiP is not impersonated. */
 .video-chrome, #video-grip { display: none; }
-:root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) {
+:root[data-floating] main .media {
   display: flex;
   position: fixed;
   padding: 0; /* Remove native popover padding from the video viewport. */
@@ -226,7 +226,7 @@ main .controls #play { --transport-icon-ratio: .55; }
   inline-size: min(302px, calc(100vw - var(--ts-sp-4) * 2));
   block-size: calc(200px + var(--ts-input-h) * .85 + 2px + var(--ts-sp-2));
   min-inline-size: min(202px, calc(100vw - 8px));
-  min-block-size: min(calc(120px + var(--ts-input-h) * .85), calc(100dvh - 8px));
+  min-block-size: min(calc(202px + var(--ts-input-h) * .85 + var(--ts-sp-2)), 100dvh);
   max-inline-size: calc(100vw - 8px);
   max-block-size: calc(100dvh - 8px);
   resize: both;
@@ -239,7 +239,7 @@ main .controls #play { --transport-icon-ratio: .55; }
   overflow: hidden;
   box-shadow: 0 var(--ts-sp-3) var(--ts-sp-6) var(--ts-this-bg-dark-2);
 }
-:root[data-skin='pulse'] .media .video-chrome {
+:root[data-floating] .media .video-chrome {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -266,7 +266,7 @@ main .controls #play { --transport-icon-ratio: .55; }
 }
 .video-chrome #video-resize { cursor: nwse-resize; touch-action: none; }
 .media[data-moving] .video-chrome { cursor: grabbing; }
-:root[data-skin='pulse'] .media #screen {
+:root[data-floating] .media #screen {
   min-height: 0;
   height: auto;
   aspect-ratio: auto;
@@ -276,21 +276,22 @@ main .controls #play { --transport-icon-ratio: .55; }
   outline: 0;
 }
 /* The native CSS resize grip stays outside the embedded document. */
-:root[data-skin='pulse'] .media #screen { margin-block-end: var(--ts-sp-2); }
+:root[data-floating] .media #screen { margin-block-end: var(--ts-sp-2); }
 
 /* Touch has its own generous resize strip, outside the iframe. Keep desktop's
    native grip. Scope pull-to-refresh containment to the open floating window;
    normal page/queue scrolling and navigation remain available elsewhere. */
 @media (pointer: coarse) {
-  :root[data-skin='pulse']:has(#video[aria-pressed=true]):has(#embed:not([hidden])) {
+  :root[data-floating] {
     overscroll-behavior: contain;
   }
-  :root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) {
+  :root[data-floating] main .media {
     --video-touch-target: max(44px, var(--ts-input-h));
+    inset: calc(var(--ts-input-h) * 1.25 + var(--ts-sp-6)) var(--ts-sp-3) auto auto;
     block-size: calc(200px + 2 * var(--video-touch-target) + 2px);
     resize: none;
   }
-  :root[data-skin='pulse'] .media .video-chrome {
+  :root[data-floating] .media .video-chrome {
     min-block-size: var(--video-touch-target);
     padding-inline: var(--ts-sp-3) var(--ts-sp-1);
   }
@@ -299,7 +300,7 @@ main .controls #play { --transport-icon-ratio: .55; }
     min-inline-size: var(--video-touch-target, 44px);
     min-block-size: var(--video-touch-target, 44px);
   }
-  :root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) #video-grip {
+  :root[data-floating] main .media #video-grip {
     display: flex;
     flex: none;
     align-items: center;
@@ -317,7 +318,7 @@ main .controls #play { --transport-icon-ratio: .55; }
   }
   #video-grip i { display: inline-flex; }
   #video-grip svg { inline-size: var(--ts-btn-icon-size); block-size: var(--ts-btn-icon-size); }
-  :root[data-skin='pulse'] .media #screen { margin-block-end: 0; }
+  :root[data-floating] .media #screen { margin-block-end: 0; }
   .media[data-moving] :is(.video-chrome, #video-grip) {
     background: var(--ts-this-bg);
     color: var(--ts-text-primary);

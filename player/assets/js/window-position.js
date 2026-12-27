@@ -21,10 +21,10 @@ export function movableDeck(main) {
   })
   // Two independent windows: overlap is intentional. Bound each one
   // only to the visual viewport; never constrain it against the other.
-  function place(r, margin = inset) {
+  function place(r, margin = inset, verticalMargin = margin) {
     return {...r,
       x:clamp(r.x,bounds.x+margin,bounds.x+bounds.w-margin-r.w),
-      y:clamp(r.y,bounds.y+margin,bounds.y+bounds.h-margin-r.h)}
+      y:clamp(r.y,bounds.y+verticalMargin,bounds.y+bounds.h-verticalMargin-r.h)}
   }
   function setStyle(el, prop, value) {
     if (el.style[prop] !== value) el.style[prop] = value
@@ -42,10 +42,13 @@ export function movableDeck(main) {
   }
   function videoPosition(nx,ny,width=video?.w,height=video?.h) {
     if (!video) return
+    // Preserve the video viewport before reserving cosmetic edge margins.
     const margin = coarse.matches ? 12 : inset
-    const maxW=Math.max(1,bounds.w-2*margin), maxH=Math.max(1,bounds.h-2*margin)
+    const maxW=Math.max(1,bounds.w-2*margin)
+    const verticalMargin=Math.max(0,Math.min(margin, (bounds.h-videoMinH)/2))
+    const maxH=Math.max(1,bounds.h-2*verticalMargin)
     const minW=Math.min(202,maxW), minH=Math.min(videoMinH,maxH)
-    const p=place({x:nx,y:ny,w:clamp(width,minW,maxW),h:clamp(height,minH,maxH)}, margin)
+    const p=place({x:nx,y:ny,w:clamp(width,minW,maxW),h:clamp(height,minH,maxH)}, margin, verticalMargin)
     video=p
     for (const [key,value] of Object.entries({
       left:p.x+'px',top:p.y+'px',right:'auto',bottom:'auto',
@@ -65,9 +68,7 @@ export function movableDeck(main) {
     bounds=getBounds()
     // A manual top-layer popover escapes any overflow/containing block
     // without moving the iframe node. Older browsers retain fixed CSS.
-    const show=document.documentElement.dataset.skin==='pulse' &&
-      main.querySelector('#video').getAttribute('aria-pressed')==='true' &&
-      !main.querySelector('#embed').hidden
+    const show=document.documentElement.hasAttribute('data-floating')
     if (typeof media.showPopover==='function') {
       if (show && !media.hasAttribute('popover')) {
         media.setAttribute('popover','manual')
@@ -85,7 +86,8 @@ export function movableDeck(main) {
       for (const key of ['left','top','right','bottom','width','height','minWidth','minHeight','maxWidth','maxHeight']) setStyle(media,key,'')
     } else {
       video=rect(media.getBoundingClientRect())
-      videoMinH=coarse.matches ? 202+chrome.offsetHeight+grip.offsetHeight : 160
+      videoMinH=Math.ceil(202 + chrome.getBoundingClientRect().height + grip.getBoundingClientRect().height +
+        parseFloat(getComputedStyle(main.querySelector('#screen')).marginBottom))
     }
     const fits=dock.w<=bounds.w-2*inset && dock.h<=bounds.h-2*inset
     if (main.hasAttribute('data-movable')!==fits) {
@@ -217,7 +219,7 @@ export function movableDeck(main) {
   const layout=new MutationObserver(measure)
   layout.observe(main.querySelector('#video'),{attributes:true,attributeFilter:['aria-pressed']})
   layout.observe(main.querySelector('#embed'),{attributes:true,attributeFilter:['hidden']})
-  layout.observe(document.documentElement,{attributes:true,attributeFilter:['data-skin']})
+  layout.observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-floating']})
   layout.observe(drawer,{attributes:true,attributeFilter:['open']})
   measure()
 }

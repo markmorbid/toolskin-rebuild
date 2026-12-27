@@ -145,7 +145,13 @@ def test_touch(browser,url):
     def ev(t,pts):session.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':pts})
     def drag(x,y,dx,dy):
         ev('touchStart',[{'x':x,'y':y}]);ev('touchMove',[{'x':x+dx,'y':y+dy}]);ev('touchEnd',[]);p.wait_for_timeout(120)
-    drag(x,y,-25,-220);after=media.bounding_box();assert after['y']<before['y']-100,(before,after)
+    # The floating player starts near the top so the transport remains reachable.
+    drag(x,y,-25,220)
+    moved=media.bounding_box()
+    assert moved['y']>before['y']+100,(before,moved)
+    drag(x-25,moved['y']+8,0,-220)
+    after=media.bounding_box()
+    assert after['y']<moved['y']-100,(moved,after)
     p.locator('#video-resize').tap();p.wait_for_timeout(400)
     bigger=media.bounding_box();assert bigger['width']>after['width']+10,(after,bigger)
     assert p.locator('#video-resize').bounding_box()['height']>=44

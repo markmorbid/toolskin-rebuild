@@ -5,7 +5,7 @@ import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
 import { icon, button } from './icons.js?v=20261224-2055'
 import { appearance } from './appearance.js?v=20261226-settings'
-import { movableDeck } from './window-position.js?v=20261226-anti-default3'
+import { movableDeck } from './window-position.js?v=L016'
 const $ = (id) => document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach((el) => {
   if (el.title) button(el, el.dataset.icon, el.title)
@@ -113,7 +113,7 @@ function artwork(id = '') {
   art.dataset.video = id
   waveform(id || 'empty')
   loadCover(art, id, 'hqdefault', (url) => {
-    $('player-info').style.setProperty('--cover', 'url("' + url + '")')
+    document.querySelector('main').style.setProperty('--cover', 'url("' + url + '")')
   })
 }
 let durationRequest, listRequest
@@ -275,7 +275,7 @@ $('lists').onchange = $('quickList').onchange = switchList
 $('favorites').onclick = () => select(selected, !favorites)
 $('skin').onchange = () => {
   appearance(styles, save)
-  videoExpanded = videoViews[$('skin').value] === true
+  videoExpanded = preferredView()
   updateVideoPresentation()
   save()
 }
@@ -481,51 +481,69 @@ function checkViewport() {
   if (!document.hidden && width >= 200 && height >= 200) return true
   checkpoint(true)
   stop('En pausa')
+  if (!document.hidden) $('note').textContent = 'El video necesita 200 × 200 px. Ampliá la ventana y pulsá Play.'
   return false
 }
 if (!lab) {
   new ResizeObserver(checkViewport).observe($('embed'))
   new IntersectionObserver(([entry]) => {
     if (playing && !entry.isIntersecting) {
+      // A queued notification may describe the previous presentation.
+      const box = $('embed').getBoundingClientRect()
+      if (box.bottom > 0 && box.top < innerHeight && box.left < innerWidth && box.right > 0) return
       checkpoint(true)
       stop('En pausa')
     }
   }).observe($('embed'))
 }
 
+function preferredView() {
+  const skin = $('skin').value
+  return videoViews[skin] ?? (!lab && skin !== 'pulse')
+}
 function showVideo(visible) {
-  if (!lab && visible) videoExpanded = true
-  $('embed').hidden = !videoExpanded || !visible
-  art.hidden = false
-  $('screen').classList.toggle('video-compact', visible && !videoExpanded)
-  toggle('video', videoExpanded)
-  const label = videoExpanded ? 'Ocultar video' : 'Mostrar video'
+  const pulse = $('skin').value === 'pulse'
+  const floating = visible && (lab ? pulse && videoExpanded : !videoExpanded)
+  document.documentElement.toggleAttribute('data-floating', floating)
+  $('poster').hidden = !floating || pulse
+  $('embed').hidden = !visible || (lab && !videoExpanded)
+  $('screen').classList.toggle('video-compact', lab && visible && !videoExpanded)
+  toggle('video', lab ? videoExpanded : !videoExpanded)
+  const label = lab ? (videoExpanded ? 'Ocultar video' : 'Mostrar video')
+    : (videoExpanded ? 'Usar ventana flotante' : 'Integrar video en el reproductor')
   $('video').title = label
   $('video').setAttribute('aria-label', label)
 }
 function updateVideoPresentation() {
-  // Keep the existing player mounted; CSS controls its presentation.
-  const active = playing || ['Cargando', 'Conectando'].includes($('state').textContent)
-  showVideo(!!player && (active || videoExpanded))
+  showVideo(!!player)
+  if (!lab && player && videoExpanded) {
+    const box = $('embed').getBoundingClientRect()
+    if (box.top < 0 || box.bottom > innerHeight) $('embed').scrollIntoView({block:'nearest'})
+  }
 }
 function setVideoExpanded(expanded) {
-  if (videoExpanded === expanded) return
   videoExpanded = expanded
-  videoViews[$('skin').value] = videoExpanded
-  if (!lab && !expanded && (player || $('state').textContent === 'Conectando')) {
-    checkpoint(true)
-    stop('En pausa')
-  } else updateVideoPresentation()
+  videoViews[$('skin').value] = expanded
+  updateVideoPresentation()
   save()
 }
+if (!lab) {
+  $('video').querySelector('span').textContent = 'Mini'
+  $('video-close').title = 'Cerrar video y pausar'
+  $('video-close').setAttribute('aria-label', $('video-close').title)
+}
 $('video').onclick = () => setVideoExpanded(!videoExpanded)
-$('video-close').onclick = () => setVideoExpanded(false)
-// Consume the touch activation before removing the overlay. Closing on
-// pointerup alone can retarget a synthesized click onto transport beneath it.
+function closeVideo() {
+  if (lab) return setVideoExpanded(false)
+  checkpoint(true)
+  stop('En pausa')
+}
+$('video-close').onclick = closeVideo
+// Do not pass a synthesized tap through to controls behind the window.
 $('video-close').addEventListener('touchend',event=>{
   event.preventDefault()
   event.stopPropagation()
-  setVideoExpanded(false)
+  closeVideo()
 },{passive:false})
 function stop(label = 'Listo', explicit = false) {
   listRequest?.abort()
@@ -556,6 +574,14 @@ function fail(message) {
   stop()
   status('No disponible')
   $('note').textContent = message
+  if (!lab && track()) {
+    const link = document.createElement('a')
+    link.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(track().id)
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = 'Abrir en YouTube'
+    $('note').append(' ', link)
+  }
 }
 let apiRequest
 function requestAPI() {
@@ -610,7 +636,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
   checkpoint(true, false)
   playlist.reveal()
   if (ready && !refresh && track()) {
-    showVideo(true)
+    updateVideoPresentation()
     status('Cargando')
     playlist.updateTime('00:00', track().duration ? clock(track().duration) : '--:--')
     if (checkViewport()) player.loadVideoById(track().id)
@@ -708,6 +734,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
       events: {
         onReady() {
           if (attempt !== version) return
+          if (!loadList) updateVideoPresentation()
           if (!checkViewport()) return
           ready = true
           volume()
@@ -722,7 +749,10 @@ async function start(i, refresh = false, allowSnapshot = true) {
           }
         },
         onAutoplayBlocked() {
-          if (attempt === version) status('Pulsá reproducir')
+          if (attempt !== version || !ready) return
+          if ($('drawer').open) $('drawer').close()
+          status('Pulsá reproducir')
+          $('note').textContent = 'Tocá Play de nuevo o iniciá el video directamente en YouTube.'
         },
         onError({ data }) {
           if (attempt !== version) return
@@ -743,13 +773,14 @@ async function start(i, refresh = false, allowSnapshot = true) {
           if (data === 2) {
             checkpoint(true)
             status('En pausa')
-            showVideo(videoExpanded)
+            showVideo(!lab || videoExpanded)
           }
           if (data === 1) {
             if (!lab && $('drawer').open) $('drawer').close()
             checkpoint(true)
             showVideo(true)
             clearTimeout(timeout)
+            $('note').textContent = ''
             status('Reproduciendo', true)
             const meta = player.getVideoData()
             if (track() && meta.video_id === track().id && meta.title && !track().title) {
@@ -790,11 +821,12 @@ function step(delta) {
   start((index + delta + n) % n)
 }
 $('play').onclick = () => {
+  if (!ready && $('state').textContent === 'Conectando') return
   if (!ready) return start(index)
   if (!track()) return
   if (playing) player.pauseVideo()
   else {
-    showVideo(true)
+    updateVideoPresentation()
     if (checkViewport()) player.playVideo()
   }
 }
@@ -827,7 +859,6 @@ async function init() {
       // Preserve legacy preference for its current non-Pulse theme only.
       videoViews = saved.videoViews || (saved.videoExpanded && saved.skin !== 'pulse'
         ? { [saved.skin]: true } : {})
-      videoExpanded = videoViews[$('skin').value] === true
       styles = saved.styles || {}
       playlist.setPinned(saved.pinned === true)
       const demos = await examples().catch(() => [])
@@ -854,6 +885,7 @@ async function init() {
   }
 
   appearance(styles, save)
+  videoExpanded = preferredView()
   volume()
   let restored
   try { restored = JSON.parse(localStorage.getItem(resumeKey)) } catch {}
