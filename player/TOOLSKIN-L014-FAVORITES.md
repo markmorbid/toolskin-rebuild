@@ -6,4 +6,4 @@ Reproducción: con cinco favoritos guardados y lista Favoritos abierta, los seis
 
 Corrección: mantener el rol y aria-pressed real; data-icon=heart identifica también los controles generados por JS. Scope .ts-btn--ghost[data-icon=heart] usa exclusivamente los mappings de estado del sistema: background activo = reposo transparente, borde activo = reposo transparente, ancho de borde = 0, color activo = ts-accent. SVG hereda color; sólo marcado recibe fill currentColor. La antigua regla de color directo no participa en estos corazones; el comportamiento del resto de botones no cambia.
 
-Prueba: favorites.test.cjs usa 5 datos sintéticos, 3 temas, 390/1440 px, Chrome/Brave, interacción táctil/click/teclado, quitar/agregar, cambio de lista, recarga, y verificación de que la acción primaria del footer conserva relleno. No prueba playback. Revisión visual pendiente.
+Prueba: favorites.test.cjs usa 5 datos sintéticos, 3 temas, 390/1440 px, Chrome/Brave, interacción táctil/click/teclado, quitar/agregar, cambio de lista, recarga, y verificación de que la acción primaria del footer conserva relleno. No prueba playback. Mark aprobó L014 para el Showcase el 27/12/2026.

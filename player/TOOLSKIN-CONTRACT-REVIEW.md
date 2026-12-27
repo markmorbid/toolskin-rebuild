@@ -1,4 +1,6 @@
-# Waveline / revisión del contrato de Toolskin (candidata local)
+# Waveline / revisión del contrato de Toolskin (historial)
+
+**Estado del 27/12/2026.** Mark aprobó L013 y L014 para el Showcase. El checkpoint 6c79d01 separa el laboratorio silencioso de YouTube visible. El bloqueo histórico descrito abajo corresponde al código anterior. [L015](TOOLSKIN-L015.md) queda en revisión visual, sin autorización de producción. La cronología conserva las decisiones de cada corte.
 
 Base publicada: 8f14299. Candidato rechazado preservado: 9e5bbfe y su enlace documental f8d6cc9.
 
@@ -57,14 +59,14 @@ node --test player/sources.test.mjs
 python -B player/settings.test.py "$out/settings"
 ```
 
-Las comprobaciones usan datos de prueba e iframe silencioso. No acreditan audio real, reproducción en segundo plano ni aprobación visual. L013 y L014 siguen pendientes de revisión de Mark.
+Las comprobaciones usan datos de prueba e iframe silencioso. No acreditan audio real, reproducción en segundo plano ni aprobación visual. Mark aprobó L013 y L014 el 27/12/2026.
 
 ### Regresión L010 en Firefox
 
 En ec4ea707 y d13dc0e, Firefox de Playwright reconoce el selector ::-webkit-scrollbar sin pintar sus partes. El veto por selector desactivaba ts-moz-env y perdía los colores locales de los tres temas. La corrección posterior al preview usa la capacidad -moz-appearance por sí sola. Repetir `python -B player/scrollbar.test.py` en ambos árboles y en la corrección para verificar el fallback, los colores locales y los canales de 6 y 12 px de Chromium y WebKit.
 
-### Revisión integrada sobre 893c8dd · publicación bloqueada
+### Revisión integrada sobre 893c8dd · bloqueo histórico
 
 La prueba de la variante mini descartada dio una columna de 200 px y controles de 140 px en Arctic a 390 px de viewport. La barra original tenía 348 px. El montaje del iframe activaba la división por presencia del nodo. El candidato conserva el ancho y la identidad del iframe al alternar la presentación. Repetir `python -B player/ui.test.py <directorio>` y `python -B player/window.test.py`. Comparar las capturas de cada preset en pausa y reproducción, con Video apagado. Comprobar el centro de Play, la fila única y el ancho antes y después de iniciar. No reincorporar el árbol de la variante mini.
 
-**Bloqueo de publicación.** Con Video apagado, el candidato permite iniciar reproducción con el iframe oculto. Las [políticas de YouTube](https://developers.google.com/youtube/terms/developer-policies) excluyen un reproductor que reproduce estando oculto. La [referencia IFrame](https://developers.google.com/youtube/iframe_api_reference#Requirements) exige al menos 200 × 200 px visibles. Para una versión publicable, reservar la portada sola para reposo o pausa y mantener visible el reproductor durante playback de YouTube. Volver a validar con el proveedor y el propietario antes de integrar. El doble silencioso sólo acredita comportamiento local de UI.
+**Bloqueo histórico anterior a 6c79d01.** Con Video apagado, el candidato permite iniciar reproducción con el iframe oculto. Las [políticas de YouTube](https://developers.google.com/youtube/terms/developer-policies) excluyen un reproductor que reproduce estando oculto. La [referencia IFrame](https://developers.google.com/youtube/iframe_api_reference#Requirements) exige al menos 200 × 200 px visibles. Para una versión publicable, reservar la portada sola para reposo o pausa y mantener visible el reproductor durante playback de YouTube. Volver a validar con el proveedor y el propietario antes de integrar. El doble silencioso sólo acredita comportamiento local de UI.
