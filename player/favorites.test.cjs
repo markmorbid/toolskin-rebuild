@@ -15,15 +15,13 @@ const server = http.createServer((req,res) => {
 });
 const tracks = Array.from({length:5},(_,i)=>({id:'Fixture000'+i,title:'Tema de prueba '+(i+1)+' - Artista',duration:180+i}));
 async function run(browser, url, name, theme, width) {
-  const ctx = await browser.newContext({viewport:{width,height:width<500?750:900},hasTouch:width<500});
+  const saved={lists:[{name:'Prueba',tracks}],likes:tracks,selected:0,examplesChecked:true,skin:theme,volume:50,styles:{},pinned:true};
+  const storageState={cookies:[],origins:[{origin:new URL(url).origin,localStorage:[{name:'waveline.v1',value:JSON.stringify(saved)}]}]};
+  const ctx = await browser.newContext({storageState,viewport:{width,height:width<500?750:900},hasTouch:width<500});
   try {
     await ctx.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.request().resourceType()==='image'?r.fulfill({path:path.join(root,'assets/images/sunset.webp')}):r.abort());
     const page=await ctx.newPage();
     await page.addInitScript(mock);
-    await page.addInitScript(({tracks,theme}) => {
-      const saved={lists:[{name:'Prueba',tracks}],likes:tracks,selected:0,examplesChecked:true,skin:theme,volume:50,styles:{},pinned:true};
-      if(!localStorage.getItem('waveline.v1'))localStorage.setItem('waveline.v1',JSON.stringify(saved));
-    },{tracks,theme});
     await page.goto(url);
     await page.locator('#quickList').selectOption('likes');
     await page.locator('#openQueue').click();
@@ -47,17 +45,25 @@ async function run(browser, url, name, theme, width) {
     const heart=page.locator('#rows .row > button:last-child').first();
     await heart[width<500?'tap':'click']();
     assert.equal(await page.locator('#rows .row').count(),4);
+    await page.reload();
+    await page.locator('#quickList').selectOption('likes');
+    await page.locator('#openQueue').click();
+    const savedIds = await page.evaluate(()=>JSON.parse(localStorage.getItem('waveline.v1')).likes.map(t=>t.id));
+    assert.deepEqual(savedIds,tracks.slice(1).map(t=>t.id));
+    assert.equal(await page.locator('#rows .row').count(),4);
     await page.locator('#favorites').click();
+    await page.mouse.move(0,0);
     await page.waitForTimeout(250);
     assert.equal(await page.locator('#rows .row').count(),5);
     const off=(await measurements()).filter(x=>x.pressed==='false');
-    assert(off.length===2&&off.every(x=>x.bg==='rgba(0, 0, 0, 0)'||x.activeToken==='transparent'));
+    assert(off.length===2&&off.every(x=>x.bg==='rgba(0, 0, 0, 0)'));
     await page.locator('#rows .row > button:last-child').first().focus();
     await page.keyboard.press('Space');
     assert((await measurements()).slice(1).every(x=>x.pressed==='true'));
     await page.reload();await page.locator('#quickList').selectOption('likes');await page.locator('#openQueue').click();
     await page.mouse.move(0,0);await page.waitForTimeout(280);
-    assert((await measurements()).every(x=>x.pressed==='true'&&x.bg==='rgba(0, 0, 0, 0)'));
+    const restored=await measurements();
+    assert(restored.length===6 && restored.every(x=>x.pressed==='true'&&x.bg==='rgba(0, 0, 0, 0)'));
   } finally {await ctx.close();}
 }
 (async()=>{
