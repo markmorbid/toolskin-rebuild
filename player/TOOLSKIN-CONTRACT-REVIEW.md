@@ -58,3 +58,7 @@ python -B player/settings.test.py "$out/settings"
 ```
 
 Las comprobaciones usan datos de prueba e iframe silencioso. No acreditan audio real, reproducción en segundo plano ni aprobación visual. L013 y L014 siguen pendientes de revisión de Mark.
+
+### Regresión L010 en Firefox
+
+En ec4ea707 y d13dc0e, Firefox de Playwright reconoce el selector ::-webkit-scrollbar sin pintar sus partes. El veto por selector desactivaba ts-moz-env y perdía los colores locales de los tres temas. La corrección posterior al preview usa la capacidad -moz-appearance por sí sola. Repetir `python -B player/scrollbar.test.py` en ambos árboles y en la corrección para verificar el fallback, los colores locales y los canales de 6 y 12 px de Chromium y WebKit.

@@ -1,5 +1,5 @@
-/* Actual Gecko capability, not the "Mozilla" UA prefix (also used by Chromium). */
+/* Gecko may parse ::-webkit-scrollbar without painting its parts. */
 document.documentElement.classList.toggle(
   'ts-moz-env',
-  CSS.supports('-moz-appearance', 'none') && !CSS.supports('selector(::-webkit-scrollbar)')
+  CSS.supports('-moz-appearance', 'none')
 )
