@@ -8,4 +8,5 @@
 
 - Para la rama candidata, la distribucion de pruebas se genera desde el HTML del propietario (documentado en el contrato central ../docs/TOOLSKIN-LEARNING-RULES.md (portable; contrato de evidencia privado de Core)). No cargar junto con otro motor, no publicar sin autorizacion.
 
-- Leer [reglas L001–L012](../docs/TOOLSKIN-LEARNING-RULES.md) antes de tocar UI; el aprendizaje es aplicable a futuras sesiones. Las pruebas de settings, scrollbar, modal, select-brand y anti-default son gates adicionales cuando corresponda.
+- Leer [reglas L001–L014](../docs/TOOLSKIN-LEARNING-RULES.md) antes de tocar UI; el aprendizaje es aplicable a futuras sesiones. Las pruebas de settings, scrollbar, modal, select-brand y anti-default son gates adicionales cuando corresponda.
+- Para ajustes y corazones, reproducir [L013 y L014](TOOLSKIN-CONTRACT-REVIEW.md#revisión-l013-y-l014) con Chrome y Brave. Ejecutar density con --check. Conservar el control de botones primarios y distinguir la revisión visual pendiente de L012.

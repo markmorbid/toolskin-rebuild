@@ -35,3 +35,26 @@ Se adapta el API original de Toolskin v4 (fuente y SHA inventariados en contrato
 Los botones del header del player, modal y video flotante comparten una variante de componente con fondo idle transparente, separador de un solo lado y foco de teclado visible sin relleno idle. Los estados hover/activo siguen usando mappings ts-btn existentes. El modal Personalizar usa details/summary nativos con name compartido, secciones a ras, sin paneles redundantes ni chequeo visual por IDs aislados. Ajustes comunes (escala de control, tipo, espaciado, radio, ancho, alto de fila, menu, preset y onda) se guardan una vez en styles.global y se aplican a todos los temas; el acento sigue siendo por tema. Los valores previos del tema activo se migran una sola vez y el resto de las preferencias originales se conserva. Ambos resets son independientes. Las escalas consumen ts-btn-base, ts-font-scale, ts-sp-density y ts-radius-scale; ts-ui-scale ajusta el base responsive sin pisar las proporciones. Ver settings.test.py.
 
 Aprobacion visual de Mark: 26/12/2026 22:53 ART, autorizada la integracion de este candidato y sus pruebas. No implica aprobar Core general ni los hallazgos de contraste previamente pendientes. Las reglas portables y reutilizables se publican en docs/TOOLSKIN-LEARNING-RULES.md.
+
+## Revisión L013 y L014
+
+La [producción](https://toolskin-rebuild.vercel.app/player/) ya incorpora PR #3 (ec4ea707, L012). El [candidato d13dc0e](https://toolskin-rebuild-iq6quqw2n-riberomarcos2-3200s-projects.vercel.app/player/) requiere acceso a Vercel. [Diferencias](https://github.com/markmorbid/toolskin-rebuild/compare/ec4ea707...gerald/waveline-density-20261227). No reaplicar el layout anterior que devolvía el video de Pulse al flujo. La ventana flotante y el estado de reproducción son independientes.
+
+- [L013](TOOLSKIN-L013-DENSITY.md), e94affb. Reproducido el range de 20 px. Candidato con área de 52.625 px en móvil y 48.9375 px en escritorio a escala 110%, picker opaco, scroll y pie visible. Pasaron 18 combinaciones.
+- [L014](TOOLSKIN-L014-FAVORITES.md), d13dc0e. Reproducidos seis corazones del mismo color que su fondo. Pasaron 12 combinaciones con filtro y filas visibles, persistencia y botón primario intacto.
+
+Para repetir desde la raíz con Playwright de Node, definir CHROME_PATH y BRAVE_PATH si los ejecutables están fuera de las rutas Windows predeterminadas. Usar un directorio temporal nuevo para el control. Sólo los scripts de prueba se copian al control.
+
+```sh
+out=$(mktemp -d)
+git archive ec4ea707 player | tar -x -C "$out"
+cp player/density.test.cjs player/favorites.test.cjs "$out/player/"
+node "$out/player/density.test.cjs" "$out/before"
+node "$out/player/favorites.test.cjs" "$out/before" --baseline
+node player/density.test.cjs "$out/density" --check
+node player/favorites.test.cjs "$out/favorites"
+node --test player/sources.test.mjs
+python -B player/settings.test.py "$out/settings"
+```
+
+Las comprobaciones usan datos de prueba e iframe silencioso. No acreditan audio real, reproducción en segundo plano ni aprobación visual. L013 y L014 siguen pendientes de revisión de Mark.
