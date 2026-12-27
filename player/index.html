@@ -7,9 +7,9 @@
     <title>Waveline · Toolskin</title>
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=L017" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=L017" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L017" />
+    <link rel="stylesheet" href="assets/css/themes.css?v=L018" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=L018" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L018" />
     <script type="module" src="assets/js/deck.js?v=L016c"></script>
   </head>
   <body>
@@ -294,12 +294,12 @@
       <details id="globalAppearance" name="appearance-settings" class="ts-disclosure ts-settings-group">
         <summary><i class="fa-solid fa-sliders ts-icon" aria-hidden="true"></i><span>Interfaz global</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
-          <label><span>Tamaño de controles<br /><output for="uiScale" id="uiScaleValue"></output></span><input class="ts-range" id="uiScale" type="range" min="90" max="115" step="5" value="100" /></label>
-          <label><span>Escala tipográfica<br /><output for="fontScale" id="fontScaleValue"></output></span><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></label>
-          <label><span>Espaciado<br /><output for="spacing" id="spacingValue"></output></span><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></label>
-          <label><span>Redondeo<br /><output for="radius" id="radiusValue"></output></span><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></label>
+          <label><span>Tamaño de controles<output class="ts-range-value" for="uiScale" id="uiScaleValue"></output></span><input class="ts-range" id="uiScale" type="range" min="90" max="115" step="5" value="100" /></label>
+          <label><span>Escala tipográfica<output class="ts-range-value" for="fontScale" id="fontScaleValue"></output></span><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></label>
+          <label><span>Espaciado<output class="ts-range-value" for="spacing" id="spacingValue"></output></span><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></label>
+          <label><span>Redondeo<output class="ts-range-value" for="radius" id="radiusValue"></output></span><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></label>
       <label
-        ><span>Ancho máximo<br /><output for="width" id="widthValue"></output></span><input
+        ><span>Ancho máximo<output class="ts-range-value" for="width" id="widthValue"></output></span><input
           class="ts-range"
           id="width"
           type="range"
@@ -309,7 +309,7 @@
           value="940"
       /></label>
       <label
-        ><span>Alto de las filas<br /><output for="density" id="densityValue"></output></span><input
+        ><span>Alto de las filas<output class="ts-range-value" for="density" id="densityValue"></output></span><input
           class="ts-range"
           id="density"
           type="range"
@@ -319,7 +319,7 @@
           value="50"
       /></label>
       <label>
-        <span>Alto del menú de playlists<br /><output for="menuRows" id="menuSize"></output></span>
+        <span>Alto del menú de playlists<output class="ts-range-value" for="menuRows" id="menuSize"></output></span>
         <input class="ts-range" id="menuRows" type="range" min="2" max="10" value="4" />
       </label>
         </div>

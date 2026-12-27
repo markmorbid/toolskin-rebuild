@@ -75,7 +75,7 @@
 :where(.ts-panel, .ts-ui-panel) {
   --ts-this-bg-border-hover: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) calc(var(--ts-mix-perc-hover) * 1.5));
 }
-:where([data-controls=classic] main) {
+:where([data-controls]:not([data-controls=minimal]) main) {
   --ts-this-bg-grad-bright-pct: 2%;
   --ts-this-bg-grad-dark-pct: 8%;
   --ts-this-bg-grad-angle: 128deg;

@@ -86,7 +86,10 @@ def check(page, width, theme, preset):
     play = page.locator('#play').evaluate(PAINT)
     assert play['fill']==play['fg'] and play['stroke']=='none',play
     assert page.evaluate('document.documentElement.scrollWidth')==width
-    if preset=='classic':
+    if preset=='minimal':
+        assert page.locator('main, main .console, main .transport-dock, main .controls, main .controls .ts-btn').evaluate_all(
+            "els=>els.every(el=>getComputedStyle(el).backgroundImage==='none')")
+    else:
         surface=page.locator('main').evaluate("""e=>{
           const console=e.querySelector('.console'), info=e.querySelector('#player-info')
           const image=()=>getComputedStyle(getComputedStyle(console).display==='contents'?e:console).backgroundImage
@@ -108,8 +111,9 @@ def check(page, width, theme, preset):
           e.style.removeProperty('--ts-panel-pad')
           return {grad,defaults,variants,pad,radius,gap:getComputedStyle(controls).columnGap}
         }""")
-        assert '128deg' in surface['grad'] and surface['defaults']==['2%','8%'],surface
+        assert '128deg' in surface['grad'] and surface['defaults']==['2%','2%' if theme=='arctic' else '8%'],surface
         assert len(set([surface['grad'],*surface['variants']]))==3,surface
+    if preset=='classic':
         assert (surface['pad'],surface['radius'],surface['gap'])==('19px','25px','4px'),surface
         button.evaluate("e=>{e.style.setProperty('--ts-btn-bg-active','white');e.setAttribute('aria-pressed','true')}")
         assert button.evaluate(PAINT)['contrast']>15

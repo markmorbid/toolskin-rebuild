@@ -25,6 +25,7 @@
   --ts-accent: #126ada;
   --ts-text-secondary: #505c69;
 }
+:root[data-skin='arctic'] main { --ts-this-bg-grad-dark-pct: 2%; }
 :root[data-skin='pulse'] {
   --ts-bg-body: #100e19;
   --ts-bg-1: #221d31;
@@ -71,11 +72,11 @@ main .controls .ts-btn > svg {
 }
 main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
 /* The wide grid flattens .console, so main paints the same surface there. */
-:root[data-controls='classic'] main {
+:root[data-controls]:not([data-controls='minimal']) main :where(.console),
+:root[data-controls]:not([data-controls='minimal']) main {
   background: var(--ts-this-bg-grad);
 }
 :root[data-controls='classic'] main .console {
-  background: var(--ts-this-bg-grad);
   gap: var(--ts-sp-6);
 }
 :root[data-controls='classic'] main .info { gap: var(--pad); }

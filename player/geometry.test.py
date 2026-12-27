@@ -1,4 +1,4 @@
-"""Rendered L017 contracts. No network, SDK or playback."""
+"""Rendered L017/L018 contracts. No network, SDK or playback."""
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -60,6 +60,31 @@ def headers(page):
             page.keyboard.press('Escape')
             page.wait_for_selector(selector,state='hidden')
 
+def range_badges(page):
+    page.locator('#settings').click()
+    group=page.locator('#globalAppearance')
+    if group.get_attribute('open') is None:
+        group.locator('summary').click()
+    if page.viewport_size['width']==320:
+        # Stress the longest label without persisting settings in the next scenario.
+        group.locator('label > span').evaluate_all("els=>els.forEach(e=>e.style.fontSize='1.5em')")
+    metrics=group.locator('input[type=range]').evaluate_all("""inputs=>inputs.map(input=>{
+      const row=input.closest('label')
+      const badge=row.querySelector('output')
+      const slider=input.getBoundingClientRect(), value=badge.getBoundingClientRect()
+      return {id:input.id, height:slider.height, end:slider.right-value.right,
+        gap:slider.top+slider.height/2-value.bottom, top:value.top-row.getBoundingClientRect().top,
+        arrow:parseFloat(getComputedStyle(badge,'::after').borderTopWidth)}
+    })""")
+    assert metrics
+    for m in metrics:
+        assert m['height']>=44 and abs(m['end'])<1 and m['top']>=12,m
+        assert 0<m['arrow']<m['gap']<=18,m
+    if page.viewport_size['width']==320:
+        group.locator('label > span').evaluate_all("els=>els.forEach(e=>e.style.removeProperty('font-size'))")
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#appearance',state='hidden')
+
 def rail(page,width,theme):
     page.evaluate("document.documentElement.dataset.controls='minimal'")
     data=page.evaluate("""()=>{
@@ -113,6 +138,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(ui['Handler'],directory=str(roo
                     page.locator('#skin').select_option(theme)
                     if width==390:
                         headers(page)
+                    range_badges(page)
                     rail(page,width,theme)
                 page.close()
             browser.close()
