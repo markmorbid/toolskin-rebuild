@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Waveline · Toolskin</title>
-    <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-anti-default3" />
+    <script src="assets/js/toolskin-env.js?v=20261226-scrollbar"></script>
+    <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-scrollbar" />
     <link rel="stylesheet" href="assets/css/themes.css?v=20261226-anti-default3" />
     <link rel="stylesheet" href="assets/css/controls.css?v=20261226-anti-default3" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=20261226-anti-default3" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=20261226-scrollbar" />
     <script type="module" src="assets/js/deck.js?v=20261226-anti-default3"></script>
   </head>
   <body>
@@ -236,6 +237,7 @@
           ></button>
       </header>
       <form id="playlist-form" class="ts-modal__body">
+        <div class="ts-modal__section">
         <label
           >Playlist de YouTube, enlace con IDs o videos, uno por línea (ID | título)<textarea
             class="ts-textarea ts-input"
@@ -256,6 +258,7 @@
           actual</label
         >
         <div id="error" role="alert"></div>
+        </div>
       </form>
       <footer class="ts-modal__footer">
         <button type="submit" form="playlist-form" class="ts-btn ts-btn--primary primary">Guardar y cargar</button>
@@ -267,6 +270,7 @@
         ><button class="ts-btn ts-btn--ghost ts-modal__close" id="exit" title="Cerrar" data-icon="close"></button>
       </header>
       <div class="ts-modal__body">
+        <div class="ts-modal__section">
         <p>Importá listas o guardá una copia en tu equipo.</p>
         <label class="ts-file">
           <input class="ts-input" type="file" accept=".json" id="upload" aria-label="Importar JSON" aria-describedby="upload-name" />
@@ -274,6 +278,7 @@
           <span id="upload-name" class="ts-file__name" aria-live="polite">Sin archivo</span>
         </label>
         <p id="feedback" role="alert"></p>
+        </div>
       </div>
       <footer class="ts-modal__footer">
         <button class="ts-btn ts-btn--outline" id="examples" title="Sumar listas de ejemplo"><span class="ts-btn-label">Listas de ejemplo</span></button>

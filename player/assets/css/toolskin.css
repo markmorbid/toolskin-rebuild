@@ -1,7 +1,8 @@
 /* Candidate generated from owner reference, SHA256 f9d8ccc8f92aa37957c0730aea256074d2927040abcdc4a277a6ca8b754c39b2. Not approved production Core. */
 @layer ts.config, ts.system, ts.surface, ts.base, ts.components;
-@import url("ts-modal.css?v=20261226-anti-default3") layer(ts.components);
+@import url("ts-modal.css?v=20261226-scrollbar") layer(ts.components);
 @import url("ts-form-controls.css?v=20261226-anti-default3") layer(ts.components);
+@import url("ts-scrollbar.css?v=20261226-scrollbar") layer(ts.components);
 
 
         /* =====================================================================
@@ -377,7 +378,7 @@
         backdrop-filter: var(--ts-backdrop-blur);
         border: var(--ts-sp-px) solid var(--ts-this-bg-border);
         border-radius: var(--ts-select-picker-radius, var(--ts-radius-md));
-        scrollbar-width: thin; scrollbar-color: var(--ts-this-bg-border) transparent;
+
         max-inline-size: calc(100vw - var(--ts-sp-4));
         overflow-y: auto; overscroll-behavior: contain;
       }

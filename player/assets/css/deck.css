@@ -453,8 +453,6 @@ main footer {
   background: var(--ts-this-bg);
   height: var(--deck-queue);
   overflow: auto;
-  scrollbar-color: var(--ts-this-bg-border) transparent;
-  scrollbar-width: thin;
 }
 .row:hover {
   background: var(--ts-this-bg-hover);
@@ -486,7 +484,7 @@ main footer {
 #position {
   white-space: nowrap;
 }
-form > label:not(:has(> input:is([type=checkbox],[type=radio]))) { display: grid; gap: var(--ts-sp-2); }
+form :where(.ts-modal__section) > label:not(:has(> input:is([type=checkbox],[type=radio]))) { display: grid; gap: var(--ts-sp-2); }
 #rows p { margin: var(--ts-sp-3) var(--pad); }
 textarea,
 #name {
@@ -555,10 +553,11 @@ textarea,
 }
 #editor { --ts-modal-footer-justify: flex-end; }
 #appearance { --ts-modal-footer-justify: flex-start; }
+#appearance .ts-modal__body { --ts-modal-gap: 0px; }
 #appearance .ts-modal__body > label {
   display: flex; justify-content: space-between; align-items: center;
   gap: var(--ts-sp-3);
-  padding-block: var(--ts-sp-2);
+  padding: var(--ts-sp-2) var(--ts-modal-pad);
   border-block-end: var(--ts-sp-px) solid var(--ts-this-bg-border);
 }
 #appearance input[type='range'] {
