@@ -47,6 +47,12 @@ window.YT={Player:class {
 }};
 """
 
+def open_lab(page, url):
+    # Freeze the fixture clock and record transport calls for identity assertions.
+    page.add_init_script(MOCK)
+    page.route('**/lab.js', lambda r: r.fulfill(content_type='text/javascript', body='export const Player=window.YT.Player'))
+    page.goto(url+'?lab=1')
+
 def shot(page, width, name):
     if CAPTURES:
         page.screenshot(path=str(CAPTURES / f'{width}-{name}.png'), animations='disabled')
@@ -67,8 +73,7 @@ def run(browser, url, width, height):
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.add_init_script(MOCK)
-    page.goto(url)
+    open_lab(page, url)
     page.wait_for_function("document.querySelector('#quickList').options.length >= 7")
     get = lambda id: page.locator(f'#{id}')
     state = lambda: get('state').inner_text().lower()

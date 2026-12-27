@@ -29,6 +29,8 @@ function waveform(id) {
   spectrum.style.setProperty('--wave-mask', 'url("data:image/svg+xml,' + encodeURIComponent(mask) + '")')
 }
 
+const lab = new URLSearchParams(location.search).get('lab') === '1'
+if (lab) document.title += ' · Simulación sin audio'
 let styles = {}
 let videoViews = {}
 let lists = [],
@@ -47,7 +49,8 @@ let player,
   videoExpanded = false,
   version = 0
 let resumePosition = 0, lastCheckpoint = 0
-const resumeKey = 'waveline.resume.v1'
+const storageKey = lab ? 'waveline.lab.v1' : 'waveline.v1'
+const resumeKey = lab ? 'waveline.lab.resume.v1' : 'waveline.resume.v1'
 const current = () => (favorites ? { name: 'Favoritos', tracks: likes } : lists[selected])
 const tracks = () => current()?.tracks ?? []
 const track = () => tracks()[index]
@@ -74,12 +77,14 @@ function checkpoint(force = false, readPlayer = true) {
 }
 window.addEventListener('pagehide', () => checkpoint(true))
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) checkpoint(true)
+  if (!document.hidden) return
+  checkpoint(true)
+  if (!lab && player) stop('En pausa')
 })
 function save() {
   try {
     localStorage.setItem(
-      'waveline.v1',
+      storageKey,
       JSON.stringify({
         lists,
         examplesChecked: true,
@@ -407,7 +412,7 @@ function progress() {
   const active = track()
   const seconds = Math.floor(total)
   if (
-    active && Number.isSafeInteger(seconds) && seconds > 0 && !active.duration &&
+    !lab && active && Number.isSafeInteger(seconds) && seconds > 0 && !active.duration &&
     player.getVideoData().video_id === active.id
   ) {
     rememberDurations(new Map([[active.id, seconds]]))
@@ -469,13 +474,30 @@ function status(label, on = false) {
   clearInterval(timer)
   if (on) timer = setInterval(progress, 500)
 }
-// Presentation is independent of transport; do not remount or seek the iframe.
+// Only the silent fixture may keep playing behind the cover.
+function checkViewport() {
+  if (lab || !player) return true
+  const {width, height} = $('embed').getBoundingClientRect()
+  if (!document.hidden && width >= 200 && height >= 200) return true
+  checkpoint(true)
+  stop('En pausa')
+  return false
+}
+if (!lab) {
+  new ResizeObserver(checkViewport).observe($('embed'))
+  new IntersectionObserver(([entry]) => {
+    if (playing && !entry.isIntersecting) {
+      checkpoint(true)
+      stop('En pausa')
+    }
+  }).observe($('embed'))
+}
+
 function showVideo(visible) {
-  const expanded = videoExpanded
-  // Loading and playback never opt the user into a visible iframe.
-  $('embed').hidden = !expanded || !visible
+  if (!lab && visible) videoExpanded = true
+  $('embed').hidden = !videoExpanded || !visible
   art.hidden = false
-  $('screen').classList.toggle('video-compact', visible && !expanded)
+  $('screen').classList.toggle('video-compact', visible && !videoExpanded)
   toggle('video', videoExpanded)
   const label = videoExpanded ? 'Ocultar video' : 'Mostrar video'
   $('video').title = label
@@ -490,7 +512,10 @@ function setVideoExpanded(expanded) {
   if (videoExpanded === expanded) return
   videoExpanded = expanded
   videoViews[$('skin').value] = videoExpanded
-  updateVideoPresentation()
+  if (!lab && !expanded && (player || $('state').textContent === 'Conectando')) {
+    checkpoint(true)
+    stop('En pausa')
+  } else updateVideoPresentation()
   save()
 }
 $('video').onclick = () => setVideoExpanded(!videoExpanded)
@@ -588,7 +613,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
     showVideo(true)
     status('Cargando')
     playlist.updateTime('00:00', track().duration ? clock(track().duration) : '--:--')
-    player.loadVideoById(track().id)
+    if (checkViewport()) player.loadVideoById(track().id)
     return
   }
   stop()
@@ -615,6 +640,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
         } else start(index)
         return
       }
+      if (lab) return fail('La simulación necesita una lista con temas guardados.')
       const request = new AbortController()
       listRequest = request
       const deadline = setTimeout(() => request.abort(), 18000)
@@ -651,13 +677,15 @@ async function start(i, refresh = false, allowSnapshot = true) {
         if (listRequest === request) listRequest = null
       }
     }
-    await requestAPI()
+    if (!lab) await requestAPI()
+    const provider = lab ? await import('./lab.js') : window.YT
     if (attempt !== version) return
+    if (!lab && document.hidden) return stop('En pausa')
     timeout = setTimeout(() => fail('El reproductor de YouTube no respondió. Reintentá.'), 25000)
     const mount = document.createElement('div')
     $('embed').append(mount)
     showVideo(true)
-    player = new YT.Player(mount, {
+    player = new provider.Player(mount, {
       width: '100%',
       height: '100%',
       // YouTube validates videoId when the key exists, even if undefined.
@@ -680,6 +708,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
       events: {
         onReady() {
           if (attempt !== version) return
+          if (!checkViewport()) return
           ready = true
           volume()
           if (!loadList) {
@@ -717,6 +746,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
             showVideo(videoExpanded)
           }
           if (data === 1) {
+            if (!lab && $('drawer').open) $('drawer').close()
             checkpoint(true)
             showVideo(true)
             clearTimeout(timeout)
@@ -765,7 +795,7 @@ $('play').onclick = () => {
   if (playing) player.pauseVideo()
   else {
     showVideo(true)
-    player.playVideo()
+    if (checkViewport()) player.playVideo()
   }
 }
 $('next').onclick = () => step(1)
@@ -786,7 +816,7 @@ async function init() {
   try {
     let saved
     try {
-      saved = JSON.parse(localStorage.getItem('waveline.v1'))
+      saved = JSON.parse(localStorage.getItem(storageKey))
     } catch {}
     if (saved) {
       lists = saved.lists

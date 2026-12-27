@@ -18,8 +18,7 @@ def test(browser,url,width,height,touch=None):
         else: r.abort()
     context.route('**/*',route)
     p=context.new_page()
-    p.add_init_script(m.MOCK)
-    p.goto(url)
+    m.open_lab(p,url)
     p.wait_for_function("document.querySelector('#quickList').options.length>=7")
     get=lambda id:p.locator('#'+id)
     for theme in ('carbon','arctic','pulse'):
@@ -111,7 +110,7 @@ def test(browser,url,width,height,touch=None):
 def test_drag_batch(browser,url):
     context=browser.new_context(viewport={'width':1440,'height':900})
     context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-    p=context.new_page();p.add_init_script(m.MOCK);p.goto(url)
+    p=context.new_page();m.open_lab(p,url)
     p.wait_for_function("document.querySelector('#quickList').options.length>=7")
     session=context.new_cdp_session(p);session.send('Performance.enable')
     def metrics():return {v['name']:v['value'] for v in session.send('Performance.getMetrics')['metrics']}
@@ -132,7 +131,7 @@ def test_drag_batch(browser,url):
 def test_touch(browser,url):
     context=browser.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1)
     context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-    p=context.new_page();p.add_init_script(m.MOCK);p.goto(url)
+    p=context.new_page();m.open_lab(p,url)
     p.wait_for_function("document.querySelector('#quickList').options.length>=7")
     p.locator('#skin').select_option('pulse');p.locator('#play').tap()
     p.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")

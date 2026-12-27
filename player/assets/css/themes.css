@@ -205,6 +205,7 @@ main .controls #play { --transport-icon-ratio: .55; }
 :root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) {
   display: flex;
   position: fixed;
+  padding: 0; /* Remove native popover padding from the video viewport. */
   margin: 0;
   inset: auto var(--ts-sp-4) var(--ts-sp-4) auto;
   inline-size: min(302px, calc(100vw - var(--ts-sp-4) * 2));
