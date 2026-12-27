@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Waveline · Toolskin</title>
-    <script src="assets/js/toolskin-env.js?v=20261226-scrollbar"></script>
-    <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-scrollbar" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=20261226-anti-default3" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=20261226-anti-default3" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=20261226-scrollbar" />
-    <script type="module" src="assets/js/deck.js?v=20261226-anti-default3"></script>
+    <script src="assets/js/toolskin-env.js?v=20261226-settings"></script>
+    <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
+    <link rel="stylesheet" href="assets/css/themes.css?v=20261226-settings" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=20261226-settings" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=20261226-settings" />
+    <script type="module" src="assets/js/deck.js?v=20261226-settings"></script>
   </head>
   <body>
     <main>
-      <header>
+      <header class="ts-header">
         <div class="ts-brand" role="img" aria-label="Waveline · Toolskin">
           <svg class="brand" viewBox="0 0 36 28" aria-hidden="true">
             <path fill="currentColor" d="M0 6h6l4 14L15 2h6l5 18 4-14h6l-7 21h-6L18 11l-5 16H7z" />
@@ -41,7 +41,7 @@
       </header>
       <section class="console" aria-label="Reproductor">
         <div class="media">
-          <div class="video-chrome">
+          <div class="video-chrome ts-header">
             <span>Video</span>
             <button class="ts-btn ts-btn--ghost" id="video-resize" type="button" title="Cambiar tamaño: clic, arrastre o flechas" data-icon="resize"></button>
             <button class="ts-btn ts-btn--ghost" id="video-close" type="button" title="Ocultar video" data-icon="close"></button>
@@ -169,7 +169,7 @@
       </section>
     </main>
     <dialog id="drawer" class="ts-modal ts-modal--drawer" aria-labelledby="drawerTitle" closedby="any">
-      <header class="ts-modal__header">
+      <header class="ts-modal__header ts-header">
         <strong id="drawerTitle" class="ts-modal__title">Playlists</strong>
         <button class="ts-btn ts-btn--ghost ts-modal__action" id="dock" aria-controls="compact" aria-label="Fijar en player">
           <i data-icon="dock"></i><span data-ts-compact-label>Fijar en player</span>
@@ -226,7 +226,7 @@
       </footer>
     </dialog>
     <dialog id="editor" class="ts-modal" aria-labelledby="editorTitle" closedby="any">
-      <header class="ts-modal__header">
+      <header class="ts-modal__header ts-header">
           <strong id="editorTitle" class="ts-modal__title">Agregar a Waveline</strong
           ><button
             class="ts-btn ts-btn--ghost ts-modal__close"
@@ -265,7 +265,7 @@
       </footer>
     </dialog>
     <dialog id="library" class="ts-modal" aria-labelledby="libraryTitle" closedby="any">
-      <header class="ts-modal__header">
+      <header class="ts-modal__header ts-header">
         <strong id="libraryTitle" class="ts-modal__title">Biblioteca JSON</strong
         ><button class="ts-btn ts-btn--ghost ts-modal__close" id="exit" title="Cerrar" data-icon="close"></button>
       </header>
@@ -286,12 +286,18 @@
       </footer>
     </dialog>
     <dialog id="appearance" class="ts-modal" aria-labelledby="appearanceTitle" closedby="any">
-      <header class="ts-modal__header">
+      <header class="ts-modal__header ts-header">
         <strong id="appearanceTitle" class="ts-modal__title">Personalizar</strong
         ><button class="ts-btn ts-btn--ghost ts-modal__close" id="done" title="Cerrar" data-icon="close"></button>
       </header>
       <div class="ts-modal__body">
-      <label>Color de acento<input id="accent" type="color" class="ts-input" /></label>
+      <details id="globalAppearance" name="appearance-settings" class="ts-disclosure ts-settings-group">
+        <summary><i class="fa-solid fa-sliders ts-icon" aria-hidden="true"></i><span>Interfaz global</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <div class="ts-disclosure-body ts-settings-fields">
+          <label><span>Tamaño de controles<br /><output for="uiScale" id="uiScaleValue"></output></span><input class="ts-range" id="uiScale" type="range" min="90" max="115" step="5" value="100" /></label>
+          <label><span>Escala tipográfica<br /><output for="fontScale" id="fontScaleValue"></output></span><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></label>
+          <label><span>Espaciado<br /><output for="spacing" id="spacingValue"></output></span><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></label>
+          <label><span>Redondeo<br /><output for="radius" id="radiusValue"></output></span><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></label>
       <label
         ><span>Ancho máximo<br /><output for="width" id="widthValue"></output></span><input
           class="ts-range"
@@ -316,6 +322,11 @@
         <span>Alto del menú de playlists<br /><output for="menuRows" id="menuSize"></output></span>
         <input class="ts-range" id="menuRows" type="range" min="2" max="10" value="4" />
       </label>
+        </div>
+      </details>
+      <details id="globalControls" name="appearance-settings" class="ts-disclosure ts-settings-group">
+        <summary><i class="fa-solid fa-list ts-icon" aria-hidden="true"></i><span>Controles y listas</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <div class="ts-disclosure-body ts-settings-fields">
       <label>Controles
         <span class="choice"><select class="ts-select ts-ui-select_css" id="preset">
           <option value="classic">Clásicos</option>
@@ -327,7 +338,16 @@
       <label
         >Progreso en onda<input class="ts-checkbox" id="wave" type="checkbox" checked
       /></label>
-      <details id="metadata" class="ts-disclosure">
+        </div>
+      </details>
+      <details id="themeAppearance" name="appearance-settings" class="ts-disclosure ts-settings-group">
+        <summary><i class="fa-solid fa-palette ts-icon" aria-hidden="true"></i><span>Tema actual</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <div class="ts-disclosure-body ts-settings-fields">
+      <label>Color de acento<input id="accent" type="color" class="ts-input" /></label>
+          <div class="ts-settings-reset"><button class="ts-btn ts-btn--outline" id="resetTheme" type="button">Restablecer tema</button></div>
+        </div>
+      </details>
+      <details id="metadata" name="appearance-settings" class="ts-disclosure ts-settings-group">
         <summary><i class="fa-solid fa-folder ts-icon" aria-hidden="true"></i><span>Metadatos y duraciones</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body">
         <p>Sin clave se usan los tiempos del JSON y los aprendidos al reproducir. Para consultar playlists completas y tiempos faltantes mediante YouTube Data API, usá una clave restringida a este sitio. Solo se usa en esta pestaña.</p>
@@ -340,7 +360,7 @@
       </details>
       </div>
       <footer class="ts-modal__footer">
-        <button class="ts-btn ts-btn--outline" id="reset">Restablecer tema</button>
+        <button class="ts-btn ts-btn--outline" id="reset">Restablecer ajustes globales</button>
       </footer>
     </dialog>
   </body>

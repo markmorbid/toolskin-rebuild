@@ -98,7 +98,7 @@ dialog.ts-modal {
     border-width:0 0 0 var(--ts-modal-border-w);
     box-shadow:calc(-1 * var(--ts-sp-3)) 0 var(--ts-sp-6) var(--ts-this-bg-dark-2);
     overscroll-behavior:contain;
-    & > .ts-modal__header { gap:var(--ts-sp-1); }
+    & > .ts-modal__header { gap:0; }
     & > .ts-modal__body { flex:1 1 0; }
     & > .ts-modal__footer { gap:var(--ts-sp-2); }
   }

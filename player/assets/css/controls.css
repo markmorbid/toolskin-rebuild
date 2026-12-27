@@ -1,7 +1,8 @@
 /* Waveline instance settings. Shared component paint rules live in toolskin.css. */
 :root {
   --deck-field-base: 40;
-  --ts-btn-base: var(--deck-field-base);
+  --ts-btn-base: calc(var(--deck-field-base) * var(--ts-ui-scale, 1));
+  --ts-btn-radius-ratio: calc(.15 * var(--ts-radius-scale));
   --ts-btn-fs-ratio: .31;
   --ts-input-fs-ratio: var(--ts-btn-fs-ratio);
   --ts-btn-pad-x-ratio: .42;
@@ -53,3 +54,20 @@
 @media (prefers-reduced-motion: reduce) {
   :is(main,dialog) { --ts-dur-fast: 140ms; --ts-dur-base: 220ms; }
 }
+
+/* One shared header variant; idle and keyboard focus never fill the segment.
+   The existing state tokens remain responsible for hover/pressed paint. */
+.ts-header > .ts-btn {
+  --ts-btn-bg-rest: transparent;
+  --ts-btn-border-rest: var(--ts-this-bg-border);
+  --ts-btn-radius-ratio: 0;
+  border-width: 0 0 0 var(--ts-header-separator-w, var(--ts-sp-px));
+}
+.ts-header > .ts-btn:focus-visible:not(:hover, :active, [aria-pressed=true], [aria-expanded=true], .playing) {
+  --ts-btn-bg: var(--ts-btn-bg-rest);
+  --ts-btn-border: var(--ts-btn-border-rest);
+}
+.ts-modal__header > .ts-btn {
+  align-self: stretch; block-size: auto; min-block-size: var(--ts-modal-header-btn-h);
+}
+.video-chrome { --ts-header-separator-w: 0px; }

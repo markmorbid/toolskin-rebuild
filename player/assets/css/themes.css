@@ -47,7 +47,6 @@ main .controls {
 main .controls > * { flex: 1 1 0; min-width: 0; }
 main .controls .volume { display: grid; align-items: stretch; }
 main .controls .ts-btn {
-  --ts-btn-base: var(--deck-field-base);
   --ts-btn-bg-rest: transparent;
   --ts-btn-color-rest: var(--ts-text-primary);
   --ts-btn-border-rest: transparent;

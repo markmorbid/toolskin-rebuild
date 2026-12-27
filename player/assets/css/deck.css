@@ -554,7 +554,7 @@ textarea,
 #editor { --ts-modal-footer-justify: flex-end; }
 #appearance { --ts-modal-footer-justify: flex-start; }
 #appearance .ts-modal__body { --ts-modal-gap: 0px; }
-#appearance .ts-modal__body > label {
+#appearance .ts-settings-fields > label {
   display: flex; justify-content: space-between; align-items: center;
   gap: var(--ts-sp-3);
   padding: var(--ts-sp-2) var(--ts-modal-pad);
@@ -692,7 +692,6 @@ textarea,
 #drawer {
   --ts-modal-drawer-inset: clamp(var(--ts-sp-2), 5vw, var(--ts-sp-6));
   --pad: clamp(0.75rem, 4vw, 1.25rem);
-  --ts-btn-base: var(--deck-field-base);
 }
 body:has(#drawer[open]) {
   overflow: hidden;
@@ -739,7 +738,7 @@ body:has(#drawer[open]) {
   min-width: 0;
 }
 #dock span {
-  white-space: normal;
+  white-space: nowrap;
   line-height: 1.15;
   text-align: start;
 }
@@ -1074,8 +1073,6 @@ main > header > strong, .ts-brand > strong {
 }
 main > header :is(#video, #settings, [data-icon="close"]) {
   --ts-this-bg: var(--ts-bg-1);
-  --ts-btn-bg-rest: var(--ts-this-bg-dim);
-  --ts-btn-bg-hover: var(--ts-this-bg-hover);
   --ts-btn-bg-active: var(--ts-this-bg-focus);
   --ts-btn-border-rest: var(--ts-this-bg-border);
   --ts-btn-border-hover: var(--ts-this-bg-border-hover);
@@ -1123,3 +1120,25 @@ main > header #video { margin-inline-start: 0; }
   main > header .choice { flex: 0 1 auto; }
 
 }
+
+/* Settings use the existing disclosure harness, with flush, single separators. */
+#appearance .ts-settings-group {
+  --ts-accordion-toggle-rad: 0px;
+  border-width: 0 0 var(--ts-sp-px);
+}
+#appearance .ts-settings-group:last-child { border-block-end-width: 0; }
+#appearance .ts-settings-group > summary {
+  --ts-accordion-header-bg: transparent;
+  min-inline-size: 0;
+}
+#appearance .ts-settings-group > summary:hover { --ts-accordion-header-bg: var(--ts-accordion-header-bg-hover); }
+#appearance .ts-settings-group[open] > summary { --ts-accordion-header-bg: var(--ts-accordion-header-bg-active); }
+#appearance .ts-settings-group > summary > span {
+  min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#appearance .ts-settings-fields { padding: 0; }
+#appearance .ts-settings-fields > label:last-child { border-block-end: 0; }
+#appearance .ts-settings-fields > label > span:first-child { min-inline-size: 0; }
+#appearance .ts-settings-reset { padding: var(--ts-sp-2) var(--ts-modal-pad); }
+#appearance .ts-settings-reset > button { inline-size: 100%; }
+#appearance > .ts-modal__footer > .ts-btn { flex: 1 1 auto; }

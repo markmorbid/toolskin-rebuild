@@ -25,6 +25,8 @@ try:
     def check(cond,label):
      if not cond: errors.append((width,skin,label))
     pg.locator("#skin").select_option(skin);pg.locator("#settings").click()
+    group=pg.locator("#globalControls");
+    if group.get_attribute("open") is None: group.locator("summary").click()
     wave=pg.locator("#wave"); size=wave.evaluate("e=>{const s=getComputedStyle(e);return {w:e.offsetWidth,h:e.offsetHeight,a:s.appearance,mark:getComputedStyle(e,'::before').content}}")
     check(size['w']>=20 and size['h']>=20 and size['a']=='none' and size['mark']!='none',"real checkbox custom size")
     old=wave.is_checked();wave.locator("..").click();check(wave.is_checked()!=old,"label hit");wave.locator("..").click()

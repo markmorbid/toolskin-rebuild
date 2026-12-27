@@ -4,7 +4,7 @@ import { queue, clock } from './queue.js?v=20261226-modal'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
 import { icon, button } from './icons.js?v=20261224-2055'
-import { appearance } from './appearance.js'
+import { appearance } from './appearance.js?v=20261226-settings'
 import { movableDeck } from './window-position.js?v=20261226-anti-default3'
 const $ = (id) => document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach((el) => {

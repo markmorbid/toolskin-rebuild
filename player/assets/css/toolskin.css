@@ -1,6 +1,6 @@
 /* Candidate generated from owner reference, SHA256 f9d8ccc8f92aa37957c0730aea256074d2927040abcdc4a277a6ca8b754c39b2. Not approved production Core. */
 @layer ts.config, ts.system, ts.surface, ts.base, ts.components;
-@import url("ts-modal.css?v=20261226-scrollbar") layer(ts.components);
+@import url("ts-modal.css?v=20261226-settings") layer(ts.components);
 @import url("ts-form-controls.css?v=20261226-anti-default3") layer(ts.components);
 @import url("ts-scrollbar.css?v=20261226-scrollbar") layer(ts.components);
 
@@ -491,6 +491,9 @@
     font-style: normal;
     font-size: var(--ts-input-icon-size);
   }
+  :where(.ts-disclosure > summary) > .fa-sliders::before { content: "\f1de"; }
+  :where(.ts-disclosure > summary) > .fa-list::before { content: "\f03a"; }
+  :where(.ts-disclosure > summary) > .fa-palette::before { content: "\f53f"; }
   :where(.ts-disclosure > summary) > .fa-folder::before { content: "\f07b"; }
   :where(.ts-disclosure > summary) > .fa-chevron-right::before { content: "\f054"; }
   :where(.ts-disclosure[open] > summary) > .fa-chevron-right::before { content: "\f078"; }
