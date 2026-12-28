@@ -46,8 +46,19 @@ def run(browser, url):
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.add_init_script("""if (location.protocol==='http:' || location.protocol==='https:') localStorage.setItem('waveline.v1', JSON.stringify({lists:[{name:'Mix',listId:'PLtest1234567',tracks:[]}],likes:[],selected:0,skin:'pulse',volume:0,styles:{},examplesChecked:true,pinned:true}))""")
-    page.goto(url)
+    pending = []
+    page.route('**/library.json',lambda r:pending.append(r))
+    with page.expect_request('**/library.json'):
+        page.goto(url,wait_until='commit')
+    page.wait_for_function("document.querySelector('#skin')?.value==='pulse'")
+    assert page.locator('main').evaluate('e=>e.inert')
+    assert page.locator('#play').is_disabled()
+    page.keyboard.press('Space')
+    page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+    assert not attempts and not page.evaluate("localStorage.getItem('waveline.resume.v1')")
+    pending[0].continue_()
     page.wait_for_function("document.querySelector('#quickList').options[0]?.text==='Mix'")
+    assert page.locator('#play').is_enabled() and not page.locator('main').evaluate('e=>e.inert')
     page.locator('#play').click()
     page.wait_for_function("document.querySelector('#note').textContent.includes('API de YouTube')")
     assert page.locator('#state').text_content()=='No disponible'

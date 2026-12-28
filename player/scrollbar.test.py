@@ -48,7 +48,7 @@ try:
      check((data['local']['width']=='thin' or data['forcedWidth']=='none') and '255, 0, 0' in data['local']['color'] and '0, 0, 255' in data['local']['color'],'local standard colors')
     else:
      check(data['root']['width']=='auto' and data['rows']['width']=='auto' and data['rows']['color'] in ('auto',None),'no standard override')
-     check(data['rows']['pseudo']=='6px' and data['root']['pseudo']=='12px','global 12 / sidebar 6')
+     check(data['rows']['pseudo']=='6px' and data['root']['pseudo']=='10px','global 10 / sidebar 6')
      check(data['local']['pseudo']=='17px' and 'linear-gradient' in data['local']['thumb'] and data['local']['border']=='2px' and data['rows']['gutter']==6 and data['local']['gutter']==17,'custom local tokens and measured gutter')
      check('linear-gradient' in data['rows']['thumb'],'gradient scrollbar')
     print(engine,theme,data,flush=True)

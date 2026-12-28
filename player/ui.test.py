@@ -47,6 +47,22 @@ window.YT={Player:class {
 }};
 """
 
+def open_lab(page, url):
+    # Freeze the fixture clock and record transport calls for identity assertions.
+    page.add_init_script(MOCK)
+    page.route('**/lab.js', lambda r: r.fulfill(content_type='text/javascript', body='export const Player=window.YT.Player'))
+    page.goto(url+'?lab=1')
+
+def token_length(element, token):
+    return element.evaluate("""(e,token)=>{
+        const probe=document.createElement('i')
+        probe.style.cssText='position:absolute;width:var('+token+')'
+        e.append(probe)
+        const length=parseFloat(getComputedStyle(probe).width)
+        probe.remove()
+        return length
+    }""",token)
+
 def shot(page, width, name):
     if CAPTURES:
         page.screenshot(path=str(CAPTURES / f'{width}-{name}.png'), animations='disabled')
@@ -67,8 +83,7 @@ def run(browser, url, width, height):
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.add_init_script(MOCK)
-    page.goto(url)
+    open_lab(page, url)
     page.wait_for_function("document.querySelector('#quickList').options.length >= 7")
     get = lambda id: page.locator(f'#{id}')
     state = lambda: get('state').inner_text().lower()
@@ -156,7 +171,8 @@ def run(browser, url, width, height):
         get('quickList').click()
         page.wait_for_function("document.querySelector('#quickList').matches(':open')")
         picker = get('quickList').evaluate("e=>({h:parseFloat(getComputedStyle(e,'::picker(select)').maxBlockSize), option:parseFloat(getComputedStyle(e.querySelector('option')).minHeight)})")
-        assert picker['option'] >= 40, picker
+        picker['field'] = token_length(get('quickList'), '--ts-input-h')
+        assert picker['field'] >= 40 and abs(picker['option'] - .8 * picker['field']) < .01, picker
         assert picker['h'] <= picker['option'] * 4 + 2, picker
         assert get('quickList').evaluate("e=>{const o=e.selectedOptions[0]; const s=getComputedStyle(o);return s.backgroundColor!=='rgba(0, 0, 0, 0)' && Number(s.fontWeight)>=600}")
         assert get('quickList').evaluate("e=>getComputedStyle(e.selectedOptions[0],'::checkmark').order")== '2'
@@ -179,11 +195,23 @@ def run(browser, url, width, height):
     assert get('choices').locator('button').count() >= 1
     get('back').click()
     get('dismiss').click()
+    rail = page.locator('.controls')
+    def check_cover():
+        assert not pressed() and get('embed').evaluate('e=>e.hidden')
+        assert get('embed').locator('iframe').bounding_box() is None
+        assert rail.evaluate('''e=>{
+          const bar=e.getBoundingClientRect(), play=e.querySelector('#play').getBoundingClientRect()
+          return Math.abs(play.x+play.width/2-bar.x-bar.width/2)<1 &&
+            [...e.children].every(c=>Math.abs(c.getBoundingClientRect().y+c.offsetHeight/2-play.y-play.height/2)<1)
+        }'''), (width,rail.bounding_box())
+    idle_rail = rail.bounding_box()
     get('play').click()
     page.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
     assert compact() and not pressed()
     assert get('art').is_visible() and not get('embed').is_visible()
     assert get('embed').locator('iframe').evaluate("e=>getComputedStyle(e).display")=='none'
+    check_cover()
+    assert abs(rail.bounding_box()['width']-idle_rail['width'])<1
     page.evaluate("window.originalFrame=document.querySelector('#embed iframe')")
     assert page.evaluate("playerVars.controls===0 && playerVars.rel===0 && playerVars.fs===0 && playerVars.start===0")
     get('seek').evaluate("e=>{e.value=45;e.dispatchEvent(new Event('input',{bubbles:true}))}")
@@ -259,6 +287,8 @@ def run(browser, url, width, height):
     shot(page,width,'pulse-video')
     get('skin').select_option('arctic')
     assert not pressed() and not get('embed').is_visible()
+    check_cover()
+    shot(page,width,'arctic-playing')
     get('skin').select_option('pulse')
     assert pressed() and get('embed').is_visible() and calls()==before_calls
     get('video').click()
@@ -275,6 +305,7 @@ def run(browser, url, width, height):
             assert page.locator('html').get_attribute('data-controls') == preset
             assert page.evaluate('document.documentElement.scrollWidth') == width
             assert page.locator('.controls').evaluate("e=>Array.from(e.children).every(c=>c.getBoundingClientRect().left>=e.getBoundingClientRect().left-1 && c.getBoundingClientRect().right<=e.getBoundingClientRect().right+1)")
+            check_cover()
             check_desktop_rail()
             if preset=='minimal': check_minimal()
             page.mouse.move(1,1)
@@ -291,7 +322,7 @@ def run(browser, url, width, height):
             shot(page,width,theme+'-'+preset+'-idle')
             get('play').hover()
             page.wait_for_timeout(250)
-            assert get('play').evaluate("e=>{const p=document.createElement('i');p.style.color='var(--ts-accent)';e.append(p);const accent=getComputedStyle(p).color;p.remove();return getComputedStyle(e).color===accent && !e.classList.contains('playing')}"),(theme,preset,'hover')
+            assert get('play').evaluate("e=>{const p=document.createElement('i');p.style.color=document.documentElement.dataset.controls==='classic'?'var(--ts-text-primary)':'var(--ts-accent)';e.append(p);const hover=getComputedStyle(p).color;p.remove();return getComputedStyle(e).color===hover && !e.classList.contains('playing')}"),(theme,preset,'hover')
             get('play').click()
     get('skin').select_option('carbon')
     get('settings').click()

@@ -18,8 +18,7 @@ def test(browser,url,width,height,touch=None):
         else: r.abort()
     context.route('**/*',route)
     p=context.new_page()
-    p.add_init_script(m.MOCK)
-    p.goto(url)
+    m.open_lab(p,url)
     p.wait_for_function("document.querySelector('#quickList').options.length>=7")
     get=lambda id:p.locator('#'+id)
     for theme in ('carbon','arctic','pulse'):
@@ -31,7 +30,8 @@ def test(browser,url,width,height,touch=None):
         header_ok=p.locator('main > header').evaluate("e=>{const r=e.getBoundingClientRect();return [...e.children].filter(x=>x.getBoundingClientRect().width>0).every(x=>x.getBoundingClientRect().right<=r.right+1 && x.getBoundingClientRect().left>=r.left-1)}")
         assert header_ok,(theme,width)
         geometry=p.locator('.controls button').evaluate_all("es=>es.map(e=>({id:e.id,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,r:getComputedStyle(e).borderRadius}))")
-        assert all(abs(v['w']-v['h'])<1.1 and v['r']==('50%' if v['id']=='play' else '0px') for v in geometry),(theme,width,geometry)
+        radius=m.token_length(get('play'),'--ts-btn-h')*.15*get('play').evaluate("e=>Number(getComputedStyle(e).getPropertyValue('--ts-radius-scale'))")
+        assert all(abs(v['w']-v['h'])<1.1 and abs(float(v['r'].removesuffix('px')) - radius) < .01 for v in geometry),(theme,width,geometry)
     get('openQueue').click()
     p.wait_for_timeout(240)
     def footer():
@@ -67,6 +67,18 @@ def test(browser,url,width,height,touch=None):
     assert media.evaluate("e=>getComputedStyle(e).position")== 'fixed'
     assert media.evaluate("e=>getComputedStyle(e).resize")== ('none' if p.evaluate("matchMedia('(pointer:coarse)').matches") else 'both')
     assert abs(main.bounding_box()['height']-main_before['height'])<1,(width,main_before,main.bounding_box())
+    glyph=get('video-resize').locator('svg')
+    if width==1440:
+        main.evaluate("""e=>e.style.cssText+=';--ts-resizer-size:19px;--ts-resizer-radius:3px;--ts-resizer-opacity:.7;--ts-resizer-opacity-hover:.9;--ts-resizer-color:red;--ts-resizer-accent:blue'""")
+        style="e=>{const s=getComputedStyle(e);return [s.width,s.borderRadius,s.color,s.opacity]}"
+        p.mouse.move(0,0)
+        assert glyph.evaluate(style)==['19px','3px','rgb(255, 0, 0)','0.7'],glyph.evaluate(style)
+        glyph.hover()
+        assert glyph.evaluate(style)==['19px','3px','rgb(0, 0, 255)','0.9'],glyph.evaluate(style)
+        main.evaluate("e=>e.style.setProperty('--ts-resize-enabled','0')")
+        assert not get('video-resize').is_visible() and media.evaluate('e=>getComputedStyle(e).resize')=='none'
+        main.evaluate("e=>[...e.style].filter(k=>k.startsWith('--ts-resize')).forEach(k=>e.style.removeProperty(k))")
+        assert get('video-resize').is_visible()
     bar=media.locator('.video-chrome span')
     before=media.bounding_box()
     r=bar.bounding_box();x=r['x']+5;y=r['y']+r['height']/2
@@ -111,7 +123,7 @@ def test(browser,url,width,height,touch=None):
 def test_drag_batch(browser,url):
     context=browser.new_context(viewport={'width':1440,'height':900})
     context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-    p=context.new_page();p.add_init_script(m.MOCK);p.goto(url)
+    p=context.new_page();m.open_lab(p,url)
     p.wait_for_function("document.querySelector('#quickList').options.length>=7")
     session=context.new_cdp_session(p);session.send('Performance.enable')
     def metrics():return {v['name']:v['value'] for v in session.send('Performance.getMetrics')['metrics']}
@@ -132,7 +144,7 @@ def test_drag_batch(browser,url):
 def test_touch(browser,url):
     context=browser.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1)
     context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-    p=context.new_page();p.add_init_script(m.MOCK);p.goto(url)
+    p=context.new_page();m.open_lab(p,url)
     p.wait_for_function("document.querySelector('#quickList').options.length>=7")
     p.locator('#skin').select_option('pulse');p.locator('#play').tap()
     p.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
@@ -145,7 +157,13 @@ def test_touch(browser,url):
     def ev(t,pts):session.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':pts})
     def drag(x,y,dx,dy):
         ev('touchStart',[{'x':x,'y':y}]);ev('touchMove',[{'x':x+dx,'y':y+dy}]);ev('touchEnd',[]);p.wait_for_timeout(120)
-    drag(x,y,-25,-220);after=media.bounding_box();assert after['y']<before['y']-100,(before,after)
+    # The floating player starts near the top so the transport remains reachable.
+    drag(x,y,-25,220)
+    moved=media.bounding_box()
+    assert moved['y']>before['y']+100,(before,moved)
+    drag(x-25,moved['y']+8,0,-220)
+    after=media.bounding_box()
+    assert after['y']<moved['y']-100,(moved,after)
     p.locator('#video-resize').tap();p.wait_for_timeout(400)
     bigger=media.bounding_box();assert bigger['width']>after['width']+10,(after,bigger)
     assert p.locator('#video-resize').bounding_box()['height']>=44

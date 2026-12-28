@@ -1,11 +1,11 @@
 import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=20261225-2332'
 import { parse, validate } from './sources.js?v=20261225-2255'
-import { queue, clock } from './queue.js?v=20261226-modal'
+import { queue, clock } from './queue.js?v=L016'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
-import { icon, button } from './icons.js?v=20261224-2055'
+import { icon, button } from './icons.js?v=L019'
 import { appearance } from './appearance.js?v=20261226-settings'
-import { movableDeck } from './window-position.js?v=20261226-anti-default3'
+import { movableDeck } from './window-position.js?v=L016'
 const $ = (id) => document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach((el) => {
   if (el.title) button(el, el.dataset.icon, el.title)
@@ -29,6 +29,8 @@ function waveform(id) {
   spectrum.style.setProperty('--wave-mask', 'url("data:image/svg+xml,' + encodeURIComponent(mask) + '")')
 }
 
+const lab = new URLSearchParams(location.search).get('lab') === '1'
+if (lab) document.title += ' · Simulación sin audio'
 let styles = {}
 let videoViews = {}
 let lists = [],
@@ -47,7 +49,8 @@ let player,
   videoExpanded = false,
   version = 0
 let resumePosition = 0, lastCheckpoint = 0
-const resumeKey = 'waveline.resume.v1'
+const storageKey = lab ? 'waveline.lab.v1' : 'waveline.v1'
+const resumeKey = lab ? 'waveline.lab.resume.v1' : 'waveline.resume.v1'
 const current = () => (favorites ? { name: 'Favoritos', tracks: likes } : lists[selected])
 const tracks = () => current()?.tracks ?? []
 const track = () => tracks()[index]
@@ -72,14 +75,10 @@ function checkpoint(force = false, readPlayer = true) {
     }))
   } catch {}
 }
-window.addEventListener('pagehide', () => checkpoint(true))
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) checkpoint(true)
-})
 function save() {
   try {
     localStorage.setItem(
-      'waveline.v1',
+      storageKey,
       JSON.stringify({
         lists,
         examplesChecked: true,
@@ -108,7 +107,7 @@ function artwork(id = '') {
   art.dataset.video = id
   waveform(id || 'empty')
   loadCover(art, id, 'hqdefault', (url) => {
-    $('player-info').style.setProperty('--cover', 'url("' + url + '")')
+    document.querySelector('main').style.setProperty('--cover', 'url("' + url + '")')
   })
 }
 let durationRequest, listRequest
@@ -271,7 +270,7 @@ $('favorites').onclick = () => select(selected, !favorites)
 $('skin').onchange = () => {
   appearance(styles, save)
   videoExpanded = videoViews[$('skin').value] === true
-  updateVideoPresentation()
+  showVideo(!!player)
   save()
 }
 $('delete').onclick = () => {
@@ -339,7 +338,7 @@ $('files').onclick = () => {
   $('library').showModal()
 }
 async function examples() {
-  return validate(await (await fetch('library.json')).json())
+  return validate(await (await fetch('library.json', { signal: AbortSignal.timeout(10000) })).json())
 }
 $('examples').onclick = async () => {
   $('examples').disabled = true
@@ -407,7 +406,7 @@ function progress() {
   const active = track()
   const seconds = Math.floor(total)
   if (
-    active && Number.isSafeInteger(seconds) && seconds > 0 && !active.duration &&
+    !lab && active && Number.isSafeInteger(seconds) && seconds > 0 && !active.duration &&
     player.getVideoData().video_id === active.id
   ) {
     rememberDurations(new Map([[active.id, seconds]]))
@@ -469,33 +468,26 @@ function status(label, on = false) {
   clearInterval(timer)
   if (on) timer = setInterval(progress, 500)
 }
-// Presentation is independent of transport; do not remount or seek the iframe.
-function showVideo(visible) {
-  const expanded = videoExpanded
+// Presentation never changes transport or replaces the mounted iframe.
+function showVideo(mounted) {
+  const visible = mounted && videoExpanded
+  document.documentElement.toggleAttribute('data-floating', visible && $('skin').value === 'pulse')
   $('embed').hidden = !visible
-  art.hidden = false
-  $('screen').classList.toggle('video-compact', visible && !expanded)
+  $('screen').classList.toggle('video-compact', mounted && !visible)
   toggle('video', videoExpanded)
   const label = videoExpanded ? 'Ocultar video' : 'Mostrar video'
   $('video').title = label
   $('video').setAttribute('aria-label', label)
 }
-function updateVideoPresentation() {
-  // Keep the existing player mounted; CSS controls its presentation.
-  const active = playing || ['Cargando', 'Conectando'].includes($('state').textContent)
-  showVideo(!!player && (active || videoExpanded))
-}
 function setVideoExpanded(expanded) {
-  if (videoExpanded === expanded) return
   videoExpanded = expanded
-  videoViews[$('skin').value] = videoExpanded
-  updateVideoPresentation()
+  videoViews[$('skin').value] = expanded
+  showVideo(!!player)
   save()
 }
 $('video').onclick = () => setVideoExpanded(!videoExpanded)
 $('video-close').onclick = () => setVideoExpanded(false)
-// Consume the touch activation before removing the overlay. Closing on
-// pointerup alone can retarget a synthesized click onto transport beneath it.
+// Do not pass a synthesized tap through to controls behind the window.
 $('video-close').addEventListener('touchend',event=>{
   event.preventDefault()
   event.stopPropagation()
@@ -530,6 +522,14 @@ function fail(message) {
   stop()
   status('No disponible')
   $('note').textContent = message
+  if (!lab && track()) {
+    const link = document.createElement('a')
+    link.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(track().id)
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = 'Abrir en YouTube'
+    $('note').append(' ', link)
+  }
 }
 let apiRequest
 function requestAPI() {
@@ -584,7 +584,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
   checkpoint(true, false)
   playlist.reveal()
   if (ready && !refresh && track()) {
-    showVideo(true)
+    showVideo(!!player)
     status('Cargando')
     playlist.updateTime('00:00', track().duration ? clock(track().duration) : '--:--')
     player.loadVideoById(track().id)
@@ -614,6 +614,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
         } else start(index)
         return
       }
+      if (lab) return fail('La simulación necesita una lista con temas guardados.')
       const request = new AbortController()
       listRequest = request
       const deadline = setTimeout(() => request.abort(), 18000)
@@ -650,13 +651,14 @@ async function start(i, refresh = false, allowSnapshot = true) {
         if (listRequest === request) listRequest = null
       }
     }
-    await requestAPI()
+    if (!lab) await requestAPI()
+    const provider = lab ? await import('./lab.js') : window.YT
     if (attempt !== version) return
     timeout = setTimeout(() => fail('El reproductor de YouTube no respondió. Reintentá.'), 25000)
     const mount = document.createElement('div')
     $('embed').append(mount)
     showVideo(true)
-    player = new YT.Player(mount, {
+    player = new provider.Player(mount, {
       width: '100%',
       height: '100%',
       // YouTube validates videoId when the key exists, even if undefined.
@@ -680,6 +682,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
         onReady() {
           if (attempt !== version) return
           ready = true
+          if (videoExpanded && $('skin').value !== 'pulse') $('embed').scrollIntoView({block:'nearest'})
           volume()
           if (!loadList) {
             clearTimeout(timeout)
@@ -692,7 +695,10 @@ async function start(i, refresh = false, allowSnapshot = true) {
           }
         },
         onAutoplayBlocked() {
-          if (attempt === version) status('Pulsá reproducir')
+          if (attempt !== version || !ready) return
+          if ($('drawer').open) $('drawer').close()
+          status('Pulsá reproducir')
+          $('note').textContent = 'Tocá Play de nuevo o iniciá el video directamente en YouTube.'
         },
         onError({ data }) {
           if (attempt !== version) return
@@ -713,12 +719,13 @@ async function start(i, refresh = false, allowSnapshot = true) {
           if (data === 2) {
             checkpoint(true)
             status('En pausa')
-            showVideo(videoExpanded)
           }
           if (data === 1) {
+            if (!lab && $('drawer').open) $('drawer').close()
             checkpoint(true)
             showVideo(true)
             clearTimeout(timeout)
+            $('note').textContent = ''
             status('Reproduciendo', true)
             const meta = player.getVideoData()
             if (track() && meta.video_id === track().id && meta.title && !track().title) {
@@ -759,11 +766,12 @@ function step(delta) {
   start((index + delta + n) % n)
 }
 $('play').onclick = () => {
+  if (!ready && $('state').textContent === 'Conectando') return
   if (!ready) return start(index)
   if (!track()) return
   if (playing) player.pauseVideo()
   else {
-    showVideo(true)
+    showVideo(!!player)
     player.playVideo()
   }
 }
@@ -785,7 +793,7 @@ async function init() {
   try {
     let saved
     try {
-      saved = JSON.parse(localStorage.getItem('waveline.v1'))
+      saved = JSON.parse(localStorage.getItem(storageKey))
     } catch {}
     if (saved) {
       lists = saved.lists
@@ -796,7 +804,6 @@ async function init() {
       // Preserve legacy preference for its current non-Pulse theme only.
       videoViews = saved.videoViews || (saved.videoExpanded && saved.skin !== 'pulse'
         ? { [saved.skin]: true } : {})
-      videoExpanded = videoViews[$('skin').value] === true
       styles = saved.styles || {}
       playlist.setPinned(saved.pinned === true)
       const demos = await examples().catch(() => [])
@@ -823,10 +830,20 @@ async function init() {
   }
 
   appearance(styles, save)
+  videoExpanded = videoViews[$('skin').value] === true
   volume()
   let restored
   try { restored = JSON.parse(localStorage.getItem(resumeKey)) } catch {}
   const restoreSelection = restored?.selected === selected
   select(selected, restoreSelection && restored.favorites === true, restoreSelection ? restored : null)
 }
+// A late select() would tear down a player started during library restoration.
 await init()
+const main = document.querySelector('main')
+main.inert = false
+main.removeAttribute('aria-busy')
+$('play').disabled = false
+window.addEventListener('pagehide', () => checkpoint(true))
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) checkpoint(true)
+})

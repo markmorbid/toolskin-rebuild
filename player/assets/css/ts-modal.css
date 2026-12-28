@@ -8,6 +8,7 @@ dialog.ts-modal {
   --ts-modal-header-btn-h: var(--ts-modal-header-h);
   --ts-modal-header-fs: calc(var(--ts-modal-header-h) * var(--ts-modal-header-fs-ratio, .29));
   --ts-modal-border-w: var(--ts-sp-px);
+  --ts-modal-backdrop-opacity: .55;
   --ts-modal-section-pad: var(--ts-sp-5);
   --ts-sb-size: 6px; --ts-sb-moz-width: thin;
   --ts-modal-max-w: 560px;
@@ -20,7 +21,7 @@ dialog.ts-modal {
   max-block-size: calc(100dvh - 2 * var(--ts-modal-inset));
   margin: auto;
   padding: 0;
-  border: var(--ts-modal-border-w) solid var(--ts-this-bg-border);
+  border: var(--ts-modal-border-w) solid var(--ts-this-bg-border-hover);
   border-radius: var(--ts-modal-radius);
   background: var(--ts-this-bg);
   color: var(--ts-text-primary);
@@ -28,7 +29,7 @@ dialog.ts-modal {
   overflow: hidden;
   min-inline-size: 0;
   &[open] { display:flex; flex-direction:column; }
-  &::backdrop { background:var(--ts-this-bg-dim-2); }
+  &::backdrop { background:var(--ts-bg-body); opacity:var(--ts-modal-backdrop-opacity); }
   & > :is(.ts-modal__header,.ts-modal__footer) {
     display:flex; align-items:center; flex-wrap:wrap; flex:0 0 auto;
     min-inline-size:0; gap:var(--ts-modal-gap);

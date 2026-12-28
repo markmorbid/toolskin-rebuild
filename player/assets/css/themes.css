@@ -25,6 +25,7 @@
   --ts-accent: #126ada;
   --ts-text-secondary: #505c69;
 }
+:root[data-skin='arctic'] main { --ts-this-bg-grad-dark-pct: 2%; }
 :root[data-skin='pulse'] {
   --ts-bg-body: #100e19;
   --ts-bg-1: #221d31;
@@ -44,7 +45,11 @@ main .controls {
   gap: var(--transport-gap);
   min-width: 0;
 }
-main .controls > * { flex: 1 1 0; min-width: 0; }
+main .controls > * { min-width: 0; }
+:root:not([data-controls='classic']) main .controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, var(--play-column, 1fr)) repeat(3, minmax(0, 1fr));
+}
 main .controls .volume { display: grid; align-items: stretch; }
 main .controls .ts-btn {
   --ts-btn-bg-rest: transparent;
@@ -65,11 +70,25 @@ main .controls .ts-btn > svg {
   inline-size: var(--ts-btn-icon-size);
   block-size: var(--ts-btn-icon-size);
 }
-main .controls #play { --transport-icon-ratio: .55; }
-/* Classic: a restrained circular play key, open surrounding controls. */
+main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
+/* The wide grid flattens .console, so main paints the same surface there. */
+:root[data-controls]:not([data-controls='minimal']) main :where(.console),
+:root[data-controls]:not([data-controls='minimal']) main {
+  background: var(--ts-this-bg-grad);
+}
+:root[data-controls='classic'] main .console {
+  gap: var(--ts-sp-6);
+}
+:root[data-controls='classic'] main .info { gap: var(--pad); }
+:root[data-controls='classic'] main .transport-dock {
+  --transport-pad: var(--pad);
+  padding-inline: var(--transport-pad);
+}
 :root[data-controls='classic'] main .controls {
   --transport-gap: var(--ts-sp-1);
   justify-content: space-between;
+  max-inline-size: calc(var(--transport-height) * 11);
+  margin-inline: auto;
 }
 :root[data-controls='classic'] main .controls > * {
   flex: 0 1 var(--transport-height);
@@ -78,29 +97,33 @@ main .controls #play { --transport-icon-ratio: .55; }
   inline-size: 100%;
   block-size: auto;
   aspect-ratio: 1;
-  --ts-btn-radius-ratio: 0;
+  --ts-btn-radius-ratio: calc(.15 * var(--ts-radius-scale));
+  --ts-btn-color-rest: var(--ts-text-primary-dim-2);
+  --ts-btn-color-hover: var(--ts-text-primary);
   align-self: center;
+  &:focus-visible:not(:disabled, :hover, :active, [aria-pressed=true], [aria-expanded=true], .playing) {
+    --ts-btn-color: var(--ts-on-surface);
+  }
 }
 :root[data-controls='classic'] main .controls #play {
+  --ts-btn-color-rest: var(--ts-text-primary);
   --ts-btn-bg-rest: var(--ts-this-bg-dim);
   --ts-btn-border-rest: var(--ts-this-bg-border);
-  --ts-btn-radius-ratio: .5;
-  border-radius: 50%;
   inline-size: min(100%, calc(var(--ts-input-h) * 1.2));
   flex: 0 1 calc(var(--ts-input-h) * 1.2);
 }
 /* Studio: individual flat, tactile-looking keys of a common proportion. */
 :root[data-controls='studio'] main .controls {
+  --play-column: 1.25fr;
   --transport-height: calc(var(--ts-input-h) * 1.15);
   --transport-gap: var(--ts-sp-2);
 }
 :root[data-controls='studio'] main .controls .ts-btn {
-  --ts-btn-radius-ratio: .18;
+  --ts-btn-radius-ratio: calc(.18 * var(--ts-radius-scale));
   --ts-btn-bg-rest: var(--ts-this-bg-dim);
   --ts-btn-border-rest: var(--ts-this-bg-border);
   --ts-btn-border-hover: var(--ts-this-bg-border-active);
 }
-:root[data-controls='studio'] main .controls #play { flex: 1.25 1 0; }
 /* Compact: a continuous segmented strip; density comes from grouping,
    not shrinking the click targets or stripping the visual structure. */
 :root[data-controls='compact'] main .controls {
@@ -122,16 +145,16 @@ main .controls #play { --transport-icon-ratio: .55; }
   border-start-end-radius: var(--ts-input-radius);
   border-end-end-radius: var(--ts-input-radius);
 }
-:root[data-controls='compact'] main .controls > :nth-child(2),
-:root[data-controls='compact'] main .controls > :nth-child(5),
-:root[data-controls='compact'] main .controls > :last-child {
+:root[data-controls='compact'] main .controls > #prev,
+:root[data-controls='compact'] main .controls > #stop,
+:root[data-controls='compact'] main .controls > .volume {
   border-inline-start: 1px solid var(--ts-this-bg-border);
 }
 /* Minimal: a single flush rail. Only the glyph takes the accent. */
 :root[data-controls='minimal'] main .controls {
-  --transport-gap: 0;
   --transport-height: calc(var(--ts-input-h) * 1.5);
-  --transport-icon-ratio: .48;
+  --transport-icon-ratio: .39;
+  --play-icon-ratio: .46;
   align-items: stretch;
   min-block-size: var(--transport-height);
 }
@@ -151,27 +174,51 @@ main .controls #play { --transport-icon-ratio: .55; }
   transform: none;
 }
 :root[data-controls='minimal'] main .controls > * + :is(.ts-btn, .volume) {
-  border-inline-start: 1px solid var(--ts-this-bg-border);
+  border-inline-start: var(--ts-sp-px) solid var(--ts-border-1);
 }
-:root[data-controls='minimal'][data-skin='pulse'] main .console {
-  padding-block-end: 0;
-}
-:root[data-controls='minimal'][data-skin='pulse'] main .info {
+:root[data-controls='minimal'] main .info { gap: 0; }
+:root[data-controls='minimal'] main :is(.transport-dock, .controls) {
+  margin: 0;
+  padding: 0;
   gap: 0;
+  background: transparent;
 }
-:root[data-controls='minimal'][data-skin='pulse'] main .transport-dock {
-  margin-inline: calc(-1 * var(--pad));
+:root[data-controls='minimal'] main .transport-dock {
+  align-items: stretch;
 }
+@media (max-width: 340px) {
+  :root[data-controls='minimal'] body { padding-inline: var(--ts-sp-base); }
+}
+/* Give the artwork its own inset so the rail spans the panel without negative margins. */
+:root[data-controls='minimal'][data-skin='pulse'] main .console { padding: 0; }
+:root[data-controls='minimal'][data-skin='pulse'] main #player-info {
+  padding: var(--ts-sp-5);
+  border: 0;
+  border-block-end: var(--ts-sp-px) solid var(--ts-border-1);
+  border-radius: 0;
+}
+:root[data-controls='minimal'] main #queue footer { border-color: var(--ts-border-1); }
 @container (max-width: 680px) {
-  :root[data-controls='minimal'] main .console { padding-block-end: 0; }
-  :root[data-controls='minimal'] main .info { gap: var(--ts-sp-2); }
-  :root[data-controls='minimal'] main .transport-dock { margin-inline: calc(-1 * var(--pad)); }
-  :root[data-controls='studio'] main .controls { --transport-gap: var(--ts-sp-1); }
-}
-@container (min-width: 681px) {
-  :root:not([data-skin='pulse'])[data-controls='minimal'] main .transport-dock {
-    align-items: stretch;
-    padding: 0;
+  :root[data-controls='minimal'] main .console { padding: 0; }
+  :root[data-controls='minimal']:not([data-skin='pulse']) main .media {
+    margin: var(--ts-nest-pad) var(--ts-nest-pad) 0;
+  }
+  :root[data-controls='minimal']:not([data-skin='pulse']) main #player-info {
+    padding: var(--ts-sp-2) var(--ts-sp-4) var(--ts-sp-3);
+    border: 0;
+    border-block: var(--ts-sp-px) solid var(--ts-border-1);
+    border-radius: 0;
+  }
+  :root[data-controls]:not([data-controls='minimal']) main .info { gap: var(--pad); }
+  :root[data-controls='classic'] main .console { gap: var(--pad); }
+  :root[data-controls='classic'] main .transport-dock { --transport-pad: 0; }
+  :root[data-controls='studio'] main .controls {
+    --transport-gap: var(--ts-sp-1);
+    --transport-height: var(--ts-input-h);
+    --play-column: 1.1fr;
+  }
+  :root[data-controls='compact'] main .controls > * + * {
+    border-inline-start: var(--ts-sp-px) solid var(--ts-this-bg-border);
   }
 }
 /* Pulse is cover-first, with an optional video surface outside the console flow. */
@@ -179,7 +226,7 @@ main .controls #play { --transport-icon-ratio: .55; }
 :root[data-skin='pulse'] .console {
   grid-template-columns: minmax(0, 1fr);
 }
-:root[data-skin='pulse'] .media {
+:root[data-skin='pulse'] .media:has(#embed[hidden]) {
   display: none;
 }
 :root[data-skin='pulse'] #player-info {
@@ -189,24 +236,25 @@ main .controls #play { --transport-icon-ratio: .55; }
   padding: var(--ts-sp-4);
   gap: var(--ts-sp-3);
   background:
-    linear-gradient(180deg, var(--ts-this-bg-dim-2), transparent 32%, var(--ts-this-bg-dim) 80%, var(--ts-this-bg)),
+    linear-gradient(180deg, var(--ts-this-bg-dim-2), var(--ts-this-bg-dim-2) 32%, var(--ts-this-bg-dim) 80%, var(--ts-this-bg)),
     var(--cover, none) center / cover, var(--ts-bg-0);
 }
 :root[data-skin='pulse'] #info-screen {
   align-self: end;
 }
-/* Pulse uses the same mounted iframe inside an independently movable
+/* Mini mode keeps the same mounted iframe inside an independently movable
    window. Native browser PiP is not impersonated. */
 .video-chrome, #video-grip { display: none; }
-:root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) {
+:root[data-floating] main .media {
   display: flex;
   position: fixed;
+  padding: 0; /* Remove native popover padding from the video viewport. */
   margin: 0;
   inset: auto var(--ts-sp-4) var(--ts-sp-4) auto;
   inline-size: min(302px, calc(100vw - var(--ts-sp-4) * 2));
   block-size: calc(200px + var(--ts-input-h) * .85 + 2px + var(--ts-sp-2));
   min-inline-size: min(202px, calc(100vw - 8px));
-  min-block-size: min(calc(120px + var(--ts-input-h) * .85), calc(100dvh - 8px));
+  min-block-size: min(calc(202px + var(--ts-input-h) * .85 + var(--ts-sp-2)), 100dvh);
   max-inline-size: calc(100vw - 8px);
   max-block-size: calc(100dvh - 8px);
   resize: both;
@@ -219,7 +267,7 @@ main .controls #play { --transport-icon-ratio: .55; }
   overflow: hidden;
   box-shadow: 0 var(--ts-sp-3) var(--ts-sp-6) var(--ts-this-bg-dark-2);
 }
-:root[data-skin='pulse'] .media .video-chrome {
+:root[data-floating] .media .video-chrome {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -246,7 +294,7 @@ main .controls #play { --transport-icon-ratio: .55; }
 }
 .video-chrome #video-resize { cursor: nwse-resize; touch-action: none; }
 .media[data-moving] .video-chrome { cursor: grabbing; }
-:root[data-skin='pulse'] .media #screen {
+:root[data-floating] .media #screen {
   min-height: 0;
   height: auto;
   aspect-ratio: auto;
@@ -256,21 +304,22 @@ main .controls #play { --transport-icon-ratio: .55; }
   outline: 0;
 }
 /* The native CSS resize grip stays outside the embedded document. */
-:root[data-skin='pulse'] .media #screen { margin-block-end: var(--ts-sp-2); }
+:root[data-floating] .media #screen { margin-block-end: var(--ts-sp-2); }
 
 /* Touch has its own generous resize strip, outside the iframe. Keep desktop's
    native grip. Scope pull-to-refresh containment to the open floating window;
    normal page/queue scrolling and navigation remain available elsewhere. */
 @media (pointer: coarse) {
-  :root[data-skin='pulse']:has(#video[aria-pressed=true]):has(#embed:not([hidden])) {
+  :root[data-floating] {
     overscroll-behavior: contain;
   }
-  :root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) {
+  :root[data-floating] main .media {
     --video-touch-target: max(44px, var(--ts-input-h));
+    inset: calc(var(--ts-input-h) * 1.25 + var(--ts-sp-6)) var(--ts-sp-3) auto auto;
     block-size: calc(200px + 2 * var(--video-touch-target) + 2px);
     resize: none;
   }
-  :root[data-skin='pulse'] .media .video-chrome {
+  :root[data-floating] .media .video-chrome {
     min-block-size: var(--video-touch-target);
     padding-inline: var(--ts-sp-3) var(--ts-sp-1);
   }
@@ -279,7 +328,7 @@ main .controls #play { --transport-icon-ratio: .55; }
     min-inline-size: var(--video-touch-target, 44px);
     min-block-size: var(--video-touch-target, 44px);
   }
-  :root[data-skin='pulse'] main:has(#video[aria-pressed=true]) .media:has(#embed:not([hidden])) #video-grip {
+  :root[data-floating] main .media #video-grip {
     display: flex;
     flex: none;
     align-items: center;
@@ -296,11 +345,37 @@ main .controls #play { --transport-icon-ratio: .55; }
     cursor: nwse-resize;
   }
   #video-grip i { display: inline-flex; }
-  #video-grip svg { inline-size: var(--ts-btn-icon-size); block-size: var(--ts-btn-icon-size); }
-  :root[data-skin='pulse'] .media #screen { margin-block-end: 0; }
+  :root[data-floating] .media #screen { margin-block-end: 0; }
   .media[data-moving] :is(.video-chrome, #video-grip) {
     background: var(--ts-this-bg);
     color: var(--ts-text-primary);
   }
 }
 .media[data-moving] #embed { pointer-events: none; }
+
+/* Keep the gesture target independent of the grip glyph. */
+:root {
+  --ts-resize-enabled: 1;
+  --ts-resizer-size: var(--ts-sp-4);
+  --ts-resizer-radius: max(0px, var(--ts-radius-sm) - 2px);
+  --ts-resizer-color: var(--ts-text-primary);
+  --ts-resizer-accent: var(--ts-accent);
+  --ts-resizer-opacity: .6;
+  --ts-resizer-opacity-hover: 1;
+}
+:is(#video-resize, #video-grip) svg {
+  inline-size: var(--ts-resizer-size);
+  block-size: var(--ts-resizer-size);
+  border-radius: var(--ts-resizer-radius);
+  color: var(--ts-resizer-color);
+  opacity: var(--ts-resizer-opacity);
+}
+:is(#video-resize, #video-grip):is(:hover, :focus-visible) svg {
+  color: var(--ts-resizer-accent);
+  opacity: var(--ts-resizer-opacity-hover);
+}
+#video-resize:active svg { color: inherit; opacity: 1; }
+@container style(--ts-resize-enabled: 0) {
+  :root[data-floating] main .media { resize: none; }
+  :root[data-floating] main .media :is(#video-resize, #video-grip) { display: none; }
+}

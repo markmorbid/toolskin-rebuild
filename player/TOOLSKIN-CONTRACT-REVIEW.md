@@ -1,4 +1,6 @@
-# Waveline / revisión del contrato de Toolskin (candidata local)
+# Waveline / revisión del contrato de Toolskin (historial)
+
+**Estado del 27/12/2026.** Mark aprobó L013 y L014 para el Showcase. El checkpoint 6c79d01 separa el laboratorio silencioso de YouTube visible. El bloqueo histórico descrito abajo corresponde al código anterior. [L015](TOOLSKIN-L015.md) queda en revisión visual, sin autorización de producción. La cronología conserva las decisiones de cada corte.
 
 Base publicada: 8f14299. Candidato rechazado preservado: 9e5bbfe y su enlace documental f8d6cc9.
 
@@ -35,3 +37,36 @@ Se adapta el API original de Toolskin v4 (fuente y SHA inventariados en contrato
 Los botones del header del player, modal y video flotante comparten una variante de componente con fondo idle transparente, separador de un solo lado y foco de teclado visible sin relleno idle. Los estados hover/activo siguen usando mappings ts-btn existentes. El modal Personalizar usa details/summary nativos con name compartido, secciones a ras, sin paneles redundantes ni chequeo visual por IDs aislados. Ajustes comunes (escala de control, tipo, espaciado, radio, ancho, alto de fila, menu, preset y onda) se guardan una vez en styles.global y se aplican a todos los temas; el acento sigue siendo por tema. Los valores previos del tema activo se migran una sola vez y el resto de las preferencias originales se conserva. Ambos resets son independientes. Las escalas consumen ts-btn-base, ts-font-scale, ts-sp-density y ts-radius-scale; ts-ui-scale ajusta el base responsive sin pisar las proporciones. Ver settings.test.py.
 
 Aprobacion visual de Mark: 26/12/2026 22:53 ART, autorizada la integracion de este candidato y sus pruebas. No implica aprobar Core general ni los hallazgos de contraste previamente pendientes. Las reglas portables y reutilizables se publican en docs/TOOLSKIN-LEARNING-RULES.md.
+
+## Revisión L013 y L014
+
+La [producción](https://toolskin-rebuild.vercel.app/player/) ya incorpora PR #3 (ec4ea707, L012). El [candidato d13dc0e](https://toolskin-rebuild-iq6quqw2n-riberomarcos2-3200s-projects.vercel.app/player/) requiere acceso a Vercel. [Diferencias](https://github.com/markmorbid/toolskin-rebuild/compare/ec4ea707...gerald/waveline-density-20261227). No reaplicar el layout anterior que devolvía el video de Pulse al flujo. La ventana flotante y el estado de reproducción son independientes.
+
+- [L013](TOOLSKIN-L013-DENSITY.md), e94affb. Reproducido el range de 20 px. Candidato con área de 52.625 px en móvil y 48.9375 px en escritorio a escala 110%, picker opaco, scroll y pie visible. Pasaron 18 combinaciones.
+- [L014](TOOLSKIN-L014-FAVORITES.md), d13dc0e. Reproducidos seis corazones del mismo color que su fondo. Pasaron 12 combinaciones con filtro y filas visibles, persistencia y botón primario intacto.
+
+Para repetir desde la raíz con Playwright de Node, definir CHROME_PATH y BRAVE_PATH si los ejecutables están fuera de las rutas Windows predeterminadas. Usar un directorio temporal nuevo para el control. Sólo los scripts de prueba se copian al control.
+
+```sh
+out=$(mktemp -d)
+git archive ec4ea707 player | tar -x -C "$out"
+cp player/density.test.cjs player/favorites.test.cjs "$out/player/"
+node "$out/player/density.test.cjs" "$out/before"
+node "$out/player/favorites.test.cjs" "$out/before" --baseline
+node player/density.test.cjs "$out/density" --check
+node player/favorites.test.cjs "$out/favorites"
+node --test player/sources.test.mjs
+python -B player/settings.test.py "$out/settings"
+```
+
+Las comprobaciones usan datos de prueba e iframe silencioso. No acreditan audio real, reproducción en segundo plano ni aprobación visual. Mark aprobó L013 y L014 el 27/12/2026.
+
+### Regresión L010 en Firefox
+
+En ec4ea707 y d13dc0e, Firefox de Playwright reconoce el selector ::-webkit-scrollbar sin pintar sus partes. El veto por selector desactivaba ts-moz-env y perdía los colores locales de los tres temas. La corrección posterior al preview usa la capacidad -moz-appearance por sí sola. Repetir `python -B player/scrollbar.test.py` en ambos árboles y en la corrección para verificar el fallback, los colores locales y los canales de 6 y 12 px de Chromium y WebKit.
+
+### Revisión integrada sobre 893c8dd · bloqueo histórico
+
+La prueba de la variante mini descartada dio una columna de 200 px y controles de 140 px en Arctic a 390 px de viewport. La barra original tenía 348 px. El montaje del iframe activaba la división por presencia del nodo. El candidato conserva el ancho y la identidad del iframe al alternar la presentación. Repetir `python -B player/ui.test.py <directorio>` y `python -B player/window.test.py`. Comparar las capturas de cada preset en pausa y reproducción, con Video apagado. Comprobar el centro de Play, la fila única y el ancho antes y después de iniciar. No reincorporar el árbol de la variante mini.
+
+**Bloqueo histórico anterior a 6c79d01.** Con Video apagado, el candidato permite iniciar reproducción con el iframe oculto. Las [políticas de YouTube](https://developers.google.com/youtube/terms/developer-policies) excluyen un reproductor que reproduce estando oculto. La [referencia IFrame](https://developers.google.com/youtube/iframe_api_reference#Requirements) exige al menos 200 × 200 px visibles. Para una versión publicable, reservar la portada sola para reposo o pausa y mantener visible el reproductor durante playback de YouTube. Volver a validar con el proveedor y el propietario antes de integrar. El doble silencioso sólo acredita comportamiento local de UI.
