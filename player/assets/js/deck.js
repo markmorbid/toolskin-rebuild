@@ -1,6 +1,6 @@
 import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=L020'
-import { mergeRemote, validate } from './sources.js?v=L020'
-import { bindEditor } from './editor.js?v=L020'
+import { mergeRemote, restoreBackup, validate } from './sources.js?v=L020b'
+import { bindEditor } from './editor.js?v=L020b'
 import { queue, clock } from './queue.js?v=L020'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
@@ -282,21 +282,22 @@ async function readRemote(listId, key, signal) {
   if (!source?.tracks?.length) throw Error('No hay una copia disponible.')
   return validate([{...source,listId}])[0]
 }
+// Both the editor and JSON restore can move the active row without changing its ID.
+function reconcileSelection(active) {
+  const next = tracks().findIndex(t => t.id === active?.id)
+  if (next < 0) return select(selected)
+  index = next
+  updatePickers()
+  render()
+  save()
+  checkpoint(true)
+  prefetch()
+}
 bindEditor({current, parts, readRemote, commit(list, original) {
   if (original) {
     const active = track()
-    // Keep the running iframe and its clock when an earlier row is removed.
-    const next = list.tracks.findIndex(t => t.id === active?.id)
     lists[selected] = list
-    if (next < 0) select(selected)
-    else {
-      index = next
-      updatePickers()
-      render()
-      save()
-      checkpoint(true)
-      prefetch()
-    }
+    reconcileSelection(active)
   } else {
     const same = list.listId ? lists.findIndex(l=>l.listId===list.listId) : -1
     if (same >= 0) {
@@ -378,12 +379,14 @@ $('upload').onchange = async (e) => {
     const added = validate(JSON.parse(await file.text()))
     if (!added.length) throw Error("Sin listas")
     const first = lists.length
+    const active = track()
     for (const list of added) {
-      const old = list.listId && lists.find(l => l.listId === list.listId)
-      if (old) mergeRemote(old,list.tracks)
-      else lists.push(list)
+      const match = list.listId ? lists.findIndex(l => l.listId === list.listId) : -1
+      if (match < 0) lists.push(list)
+      else lists[match] = restoreBackup(lists[match],list)
     }
-    if (lists.length > first && !player) select(first)
+    if (lists.length > first && !player && !resumePosition) select(first)
+    else if (active && active !== track()) reconcileSelection(active)
     else { updatePickers(); render(); save() }
     $('library').close()
   } catch {

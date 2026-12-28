@@ -1,4 +1,4 @@
-import { parse, mergeRemote } from './sources.js?v=L020'
+import { parse, mergeRemote } from './sources.js?v=L020b'
 import { fetchTrackTitles, fetchDurations } from './metadata.js?v=L020'
 import { clock } from './queue.js?v=L020'
 import { icon } from './icons.js?v=L019'

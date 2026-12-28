@@ -90,3 +90,13 @@ export function mergeRemote(list, incoming) {
     }
   }
 }
+
+// A JSON backup owns its edited rows. Keep local additions and respect both
+// sets of deletions, even when one copy predates the other.
+export function restoreBackup(local, backup) {
+  const removed = new Set([...(local.removed || []), ...(backup.removed || [])])
+  const tracks = backup.tracks.filter(t => !removed.has(t.id))
+  const restored = { ...backup, tracks, removed: [...removed] }
+  mergeRemote(restored, local.tracks)
+  return restored
+}
