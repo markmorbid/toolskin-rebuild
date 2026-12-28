@@ -46,7 +46,7 @@ try:
      }""")
      assert abs(badge[0]-.65)<.01 and abs(badge[1]-.6)<.01,badge
      show('globalControls');setval('preset','minimal')
-     show('themeAppearance');setval('accent','#e26b32')
+     setval('accent','#e26b32');show('themeAppearance');setval('panelColor','#414159')
      if width==390 and engine=='chromium':
       pg.mouse.move(0,0);pg.wait_for_timeout(400);pg.screenshot(path=str(dest/f'{theme}-theme.png'))
      for action in ('resetTheme','reset'):
@@ -66,8 +66,8 @@ try:
      assert pg.locator('#uiScale').input_value()=='110'
      assert pg.locator('#preset').input_value()=='minimal'
      pg.locator('#skin').select_option(theme);assert pg.locator('#accent').input_value()=='#e26b32'
-     pg.locator('#settings').click();pg.locator('#reset').click();assert pg.locator('#accent').input_value()=='#e26b32' and pg.locator('#uiScale').input_value()=='100'
-     show('themeAppearance');pg.locator('#resetTheme').click();assert pg.locator('#accent').input_value()!='#e26b32'
+     pg.locator('#settings').click();pg.locator('#reset').click();assert pg.locator('#accent').input_value()!='#e26b32' and pg.locator('#uiScale').input_value()=='100' and pg.locator('#panelColor').input_value()=='#414159'
+     show('themeAppearance');pg.locator('#resetTheme').click();assert pg.locator('#panelColor').input_value()!='#414159'
      pg.locator('#done').click()
      pg.locator('#openQueue').click();idle(pg.locator('#dismiss'));idle(pg.locator('#dock'));pg.locator('#dismiss').click()
      print(engine,width,theme,'PASS',flush=True)

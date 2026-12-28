@@ -152,7 +152,7 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
       return
     }
     items.forEach((t, i) => {
-      if (query && !normalize(t.title || t.id).includes(query)) return
+      if (query && !normalize([t.title || t.id,t.artist].join(' ')).includes(query)) return
       const row = document.createElement('div')
       row.className = 'row'
       row.setAttribute('aria-current', i === index)

@@ -38,23 +38,34 @@
 }
 .ts-btn > svg, .ts-btn > i > svg { color: inherit; inline-size: var(--ts-btn-icon-size); block-size: var(--ts-btn-icon-size); }
 :where(.choice, .search) i svg { inline-size: var(--ts-input-icon-size); block-size: var(--ts-input-icon-size); }
-:where(.choice, .search) {
-  --ts-this-bg: var(--ts-bg-0);
-  padding: 0;
-  --ts-input-color-rest: var(--ts-text-primary);
+/* Core already paints .choice and .search as fields. Keep the popup independent. */
+:where(.choice, .search) { padding: 0; }
+:is(.choice, .search) > :is(select, input) {
+  --ts-this-bg: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  height: 100%;
+  min-block-size: 0;
 }
-:where(.choice > select, .search > input) {
-  --ts-this-bg: var(--ts-bg-0);
-  --ts-input-bg-rest: transparent;
-  --ts-input-bg-hover: transparent;
-  --ts-input-border-rest: transparent;
-  --ts-input-border-hover: transparent;
-  --ts-input-border-active: transparent;
-  --ts-input-radius: 0px;
-  --ts-input-color-rest: var(--ts-text-primary);
-  height: 100%; min-block-size: 0;
-  border-width: 0;
+:is(.choice, .search):has(> :is(select, input):focus-visible) {
+  outline: var(--ts-sp-px) solid var(--ts-input-border-active);
+  outline-offset: calc(-1 * var(--ts-sp-px));
 }
+:is(.choice, .search) > :is(input,select):focus-visible { outline: none; }
+.choice:has(> select:open) {
+  --ts-input-bg: var(--ts-input-bg-hover);
+  --ts-input-border: var(--ts-input-border-active);
+  --ts-input-color: var(--ts-input-color-focus);
+}
+:is(.choice, .search):has(> :disabled), :is(.ts-input, .ts-ui-select_css):disabled:not(.choice > *, .search > *) {
+  --ts-input-bg: var(--ts-input-bg-rest, var(--ts-this-bg-dim-2));
+  --ts-input-border: var(--ts-input-border-rest, var(--ts-this-bg-border));
+  opacity: var(--ts-disabled-alpha);
+  cursor: not-allowed;
+}
+:is(.choice, .search) > :disabled { cursor: inherit; }
 .choice:has(> select) { overflow: hidden; }
 .search > input { padding: 0; flex: 1; }
 .choice i { z-index: 1; }
@@ -72,7 +83,7 @@
   }
   #skin::picker(select) { min-inline-size: 14ch; }
   #quickList::picker(select), #lists::picker(select) {
-    max-block-size: min(calc(var(--ts-select-option-h) * var(--ts-playlist-rows, 4) + 2px),45dvh);
+    max-block-size: var(--ts-playlist-max, revert);
     position-try-fallbacks: flip-block;
   }
 }

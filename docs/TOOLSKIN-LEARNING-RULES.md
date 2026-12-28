@@ -56,3 +56,13 @@ El margen exterior móvil usa la base de espaciado sin multiplicarla por la dens
 Elegir la referencia de tamaño según el componente. Para el valor apilado de Waveline, el padding horizontal es el tamaño tipográfico local multiplicado por --ts-range-value-pad-x-ratio (.65). El vertical parte del horizontal y usa --ts-range-value-pad-y-ratio (.6), equivalente a .39em. La flecha se alinea con el mismo padding horizontal. Conservar los ratios basados en altura para botones e inputs. Comprobar los valores calculados con escala tipográfica modificada y el área táctil del range.
 
 En Minimal, asignar cada línea a una única superficie. En móvil la información aporta la separación respecto a la portada y el transporte. En Pulse la cabecera ya delimita el borde superior. En escritorio con dos columnas, el transporte separa la fila completa de la información. Evitar una segunda línea con sombra interior. Los dos botones de restablecimiento son primarios con el icono reset del registro. Preservar la independencia entre preferencias del tema y globales. Reproducir en Rebuild con settings.test.py, geometry.test.py y ui.test.py.
+
+### L020 · Campos agrupados, edición y personalización
+
+El contenedor de un campo compuesto consume el contrato de pintura del campo autónomo. El control nativo conserva foco, nombre y teclado. Su caja interior es transparente, sin borde ni radio, con texto heredado. Cambiar los tokens de estado en el grupo y mantener el picker independiente. Comparar colores, radio, borde y opacidad reales en reposo, hover, foco y deshabilitado. Probar apertura y teclado.
+
+Editar en un borrador separado de la reproducción. Mantener el origen, identidad de pista, tiempo y datos locales. En Waveline, combinar novedades por ID y registrar las exclusiones voluntarias. El formato por líneas queda en el modo avanzado. Una respuesta tardía de metadatos no debe sobrescribir el texto del usuario.
+
+El acento elegido y la onda son globales. Los ajustes avanzados de paleta, contraste y proporciones tienen ámbito de tema. El menú se adapta al espacio salvo elección explícita. El resumen abierto se fija al área desplazable. En filas de rango, usar una columna común de etiquetas y otra para el badge y la pista. Asociar la etiqueta explícitamente al input cuando hay un output. Derivar el thumb de la pista y conservar un área táctil mínima de 44 px. Probar desplazamiento vertical y arrastre horizontal.
+
+En Rebuild ejecutar groups.test.py, editor.test.py, geometry.test.py, settings.test.py y sources.test.mjs junto a las regresiones de L019. El 37 % de columna, el 24 % de altura relativa de pista y el 120 % de thumb son propuestas de Waveline sujetas a revisión visual.
