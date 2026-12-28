@@ -103,6 +103,13 @@ def rail(page,width,theme):
     assert data['flush'] and len(data['w'])==7 and max(data['w'])-min(data['w'])<1 and max(data['h'])-min(data['h'])<1,data
     assert data['icon']<data['play']<min(data['w']) and min(data['w'])>=44,data
     if width<680 or theme=='pulse':
+        lines=page.evaluate("""()=>{
+          const style=s=>getComputedStyle(document.querySelector(s))
+          const info=style('#player-info'), rail=style('.controls')
+          return [info.borderTopWidth,info.borderBottomWidth,style('.transport-dock').borderTopWidth,
+                  rail.borderTopWidth,rail.boxShadow,parseFloat(info.paddingInlineStart)]
+        }""")
+        assert lines==['0px' if theme=='pulse' else '1px','1px','0px','0px','none',20 if theme=='pulse' else 16],lines
         assert all(abs(data[k])<1 for k in ('info','foot','spare')),data
     if ui['CAPTURES']:
         page.mouse.move(0,0)

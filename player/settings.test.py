@@ -40,10 +40,20 @@ try:
      before=pg.locator('#settings').evaluate("e=>e.offsetHeight")
      setval('uiScale','110');setval('fontScale','110');setval('spacing','110');setval('radius','75');setval('width','840')
      assert pg.locator('#settings').evaluate("e=>e.offsetHeight")>before or theme!='carbon'
+     badge=pg.locator('#uiScaleValue').evaluate("""e=>{
+       const s=getComputedStyle(e), x=parseFloat(s.paddingInlineStart)
+       return [x/parseFloat(s.fontSize),parseFloat(s.paddingBlockStart)/x]
+     }""")
+     assert abs(badge[0]-.65)<.01 and abs(badge[1]-.6)<.01,badge
      show('globalControls');setval('preset','minimal')
      show('themeAppearance');setval('accent','#e26b32')
      if width==390 and engine=='chromium':
       pg.mouse.move(0,0);pg.wait_for_timeout(400);pg.screenshot(path=str(dest/f'{theme}-theme.png'))
+     for action in ('resetTheme','reset'):
+      reset=pg.locator('#'+action)
+      assert reset.locator('svg.icon-reset[aria-hidden=true]').count()==1
+      assert reset.evaluate("""e=>e.matches('.ts-btn.ts-btn--primary.primary') &&
+        getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)' && e.scrollWidth<=e.clientWidth+1"""),action
      show('metadata');assert pg.locator('#apiKey').is_visible()
      show('globalAppearance')
      assert pg.locator('#appearance .ts-modal__body').evaluate("e=>e.scrollWidth<=e.clientWidth+1")

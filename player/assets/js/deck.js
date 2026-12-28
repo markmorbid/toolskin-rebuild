@@ -3,7 +3,7 @@ import { parse, validate } from './sources.js?v=20261225-2255'
 import { queue, clock } from './queue.js?v=L016'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
-import { icon, button } from './icons.js?v=20261224-2055'
+import { icon, button } from './icons.js?v=L019'
 import { appearance } from './appearance.js?v=20261226-settings'
 import { movableDeck } from './window-position.js?v=L016'
 const $ = (id) => document.getElementById(id)

@@ -506,7 +506,11 @@ textarea,
   --ts-range-value-bg: var(--ts-border-1);
   position: relative;
   flex: none;
-  padding: .22em .55em;
+  --ts-range-value-pad-x-ratio: .65;
+  --ts-range-value-pad-y-ratio: .6;
+  --ts-range-value-pad-x: calc(1em * var(--ts-range-value-pad-x-ratio));
+  padding-inline: var(--ts-range-value-pad-x);
+  padding-block: calc(var(--ts-range-value-pad-x) * var(--ts-range-value-pad-y-ratio));
   border-radius: var(--ts-radius-sm);
   color: var(--ts-text-primary);
   background: var(--ts-range-value-bg);
@@ -518,7 +522,7 @@ textarea,
   content: "";
   position: absolute;
   inset-block-start: 100%;
-  inset-inline-end: .65em;
+  inset-inline-end: var(--ts-range-value-pad-x);
   border: .4em solid transparent;
   border-block-start-color: var(--ts-range-value-bg);
 }
@@ -968,6 +972,7 @@ body:has(#drawer[open]) {
     min-width: 0;
     display: grid;
     border-inline-end: var(--ts-sp-px) solid var(--ts-border-1);
+    border-block-start: var(--ts-sp-px) solid var(--ts-border-1);
   }
   :root:not([data-skin='pulse'], [data-controls='minimal']) main .transport-dock {
     align-items: center;
@@ -1101,5 +1106,6 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
 #appearance .ts-settings-fields > label:last-child { border-block-end: 0; }
 #appearance .ts-settings-fields > label > span:first-child { min-inline-size: 0; }
 #appearance .ts-settings-reset { padding: var(--ts-sp-2) var(--ts-modal-pad); }
+#appearance .primary { --ts-btn-gap: var(--ts-sp-2); }
 #appearance .ts-settings-reset > button { inline-size: 100%; }
-#appearance > .ts-modal__footer > .ts-btn { flex: 1 1 auto; }
+#appearance > .ts-modal__footer > .ts-btn { flex: 1 1 auto; white-space: normal; }
