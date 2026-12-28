@@ -7,10 +7,10 @@
     <title>Waveline · Toolskin</title>
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=L019" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=L019" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L019" />
-    <script type="module" src="assets/js/deck.js?v=L019"></script>
+    <link rel="stylesheet" href="assets/css/themes.css?v=L020" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=L020" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L020" />
+    <script type="module" src="assets/js/deck.js?v=L020b"></script>
   </head>
   <body>
     <main class="ts-ui-panel" inert aria-busy="true">
@@ -184,19 +184,23 @@
                 <i data-icon="list"></i>
                 <select class="ts-select ts-ui-select_css" id="lists" aria-label="Playlist"></select>
               </label>
-              <span id="count"></span>
+
             </div>
             <button class="ts-btn ts-btn--ghost" id="browse" aria-controls="browser" aria-label="Explorar playlists" title="Explorar playlists">
-              <i data-icon="list"></i><span class="ts-btn-label">Explorar</span>
+              <i data-icon="search"></i><span class="ts-btn-label">Explorar</span>
             </button>
           </div>
           <nav aria-label="Gestionar playlist">
-            <button class="ts-btn ts-btn--outline" id="add" title="Agregar playlist" aria-label="Agregar playlist"><i data-icon="plus"></i><span class="ts-btn-label">Agregar</span></button>
+            <button class="ts-btn ts-btn--outline" id="add" title="Agregar playlist" aria-label="Agregar playlist"><i data-icon="plus"></i><span class="ts-btn-label">Lista</span></button>
             <button class="ts-btn ts-btn--ghost" id="edit" title="Editar lista" data-icon="edit"></button>
             <button class="ts-btn ts-btn--ghost" id="sync" title="Actualizar desde YouTube" data-icon="sync"></button>
             <button class="ts-btn ts-btn--ghost" id="files" title="Importar o exportar JSON" data-icon="files"></button>
             <button class="ts-btn ts-btn--ghost" id="delete" title="Eliminar playlist" data-icon="trash"></button>
           </nav>
+          <div class="list-actions">
+            <span id="count"></span>
+            <button type="button" class="ts-btn ts-btn--ghost" id="newTrack"><i data-icon="plus"></i>Agregar tema</button>
+          </div>
           <div class="filter-line">
             <label class="search">
               <i data-icon="search"></i>
@@ -238,30 +242,30 @@
       </header>
       <form id="playlist-form" class="ts-modal__body">
         <div class="ts-modal__section">
-        <label
-          >Playlist de YouTube, enlace con IDs o videos, uno por línea (ID | título)<textarea
-            class="ts-textarea ts-input"
-            required
-            rows="4"
-            placeholder="https://www.youtube.com/watch?v=…"
-          ></textarea>
-        </label>
-        <label
-          >Nombre de la lista<input
-            class="ts-input"
-            id="name"
-            maxlength="100"
-            placeholder="Opcional"
-        /></label>
-        <label
-          ><input class="ts-checkbox" type="checkbox" id="append" /> Sumar videos a la lista
-          actual</label
-        >
-        <div id="error" role="alert"></div>
+          <label>Nombre de la lista<input class="ts-input" id="name" maxlength="100" placeholder="Mis videos" /></label>
+          <div class="entry-line">
+            <input class="ts-input" id="entry" aria-label="URL o ID de YouTube" autocomplete="off" />
+            <button class="ts-btn ts-btn--outline" type="button" id="addTrack" aria-label="Agregar a la lista"><i data-icon="plus"></i>Agregar</button>
+          </div>
+          <div id="error" role="status"></div>
+          <div class="track-heading"><strong id="trackCount" aria-live="polite"></strong>
+            <a id="origin" target="_blank" rel="noopener noreferrer" hidden>Ver en YouTube</a>
+          </div>
+          <div id="tracksEdit"></div>
+          <template id="trackTemplate"><div class="edit-row">
+            <small></small>
+            <input class="ts-input" maxlength="300" />
+            <input class="ts-input" maxlength="150" placeholder="Artista o canal" />
+            <time></time>
+            <button type="button" class="ts-btn ts-btn--ghost"></button>
+          </div></template>
+          <details id="advanced" class="ts-disclosure"><summary>Modo avanzado<i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+            <label>Una línea por tema (ID | título)<textarea id="bulk" class="ts-textarea ts-input" rows="5"></textarea></label>
+          </details>
         </div>
       </form>
       <footer class="ts-modal__footer">
-        <button type="submit" form="playlist-form" class="ts-btn ts-btn--primary primary">Guardar y cargar</button>
+        <button type="submit" form="playlist-form" class="ts-btn ts-btn--primary primary">Guardar lista</button>
       </footer>
     </dialog>
     <dialog id="library" class="ts-modal" aria-labelledby="libraryTitle" closedby="any">
@@ -294,12 +298,11 @@
       <details id="globalAppearance" name="appearance-settings" class="ts-disclosure ts-settings-group">
         <summary><i class="fa-solid fa-sliders ts-icon" aria-hidden="true"></i><span>Interfaz global</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
-          <label><span>Tamaño de controles<output class="ts-range-value" for="uiScale" id="uiScaleValue"></output></span><input class="ts-range" id="uiScale" type="range" min="90" max="115" step="5" value="100" /></label>
-          <label><span>Escala tipográfica<output class="ts-range-value" for="fontScale" id="fontScaleValue"></output></span><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></label>
-          <label><span>Espaciado<output class="ts-range-value" for="spacing" id="spacingValue"></output></span><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></label>
-          <label><span>Redondeo<output class="ts-range-value" for="radius" id="radiusValue"></output></span><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></label>
-      <label
-        ><span>Ancho máximo<output class="ts-range-value" for="width" id="widthValue"></output></span><input
+          <label for="uiScale"><span>Tamaño de controles</span><output class="ts-range-value" for="uiScale" id="uiScaleValue"></output><input class="ts-range" id="uiScale" type="range" min="90" max="115" step="5" value="100" /></label>
+          <label for="fontScale"><span>Escala tipográfica</span><output class="ts-range-value" for="fontScale" id="fontScaleValue"></output><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></label>
+          <label for="spacing"><span>Espaciado</span><output class="ts-range-value" for="spacing" id="spacingValue"></output><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></label>
+          <label for="radius"><span>Redondeo</span><output class="ts-range-value" for="radius" id="radiusValue"></output><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></label>
+      <label for="width"><span>Ancho máximo</span><output class="ts-range-value" for="width" id="widthValue"></output><input
           class="ts-range"
           id="width"
           type="range"
@@ -308,25 +311,25 @@
           step="20"
           value="940"
       /></label>
-      <label
-        ><span>Alto de las filas<output class="ts-range-value" for="density" id="densityValue"></output></span><input
+      <label for="density"><span>Alto de fila</span><output class="ts-range-value" for="density" id="densityValue"></output><input
           class="ts-range"
           id="density"
           type="range"
           min="44"
-          max="72"
+          max="96"
           step="2"
           value="50"
       /></label>
-      <label>
-        <span>Alto del menú de playlists<output class="ts-range-value" for="menuRows" id="menuSize"></output></span>
-        <input class="ts-range" id="menuRows" type="range" min="2" max="10" value="4" />
+      <label for="menuRows">
+        <span>Límite del menú</span><output class="ts-range-value" for="menuRows" id="menuSize"></output>
+        <input class="ts-range" id="menuRows" type="range" min="0" max="12" value="0" />
       </label>
         </div>
       </details>
       <details id="globalControls" name="appearance-settings" class="ts-disclosure ts-settings-group">
         <summary><i class="fa-solid fa-list ts-icon" aria-hidden="true"></i><span>Controles y listas</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
+      <label>Color de acento<input id="accent" type="color" class="ts-input" /></label>
       <label>Controles
         <span class="choice"><select class="ts-select ts-ui-select_css" id="preset">
           <option value="classic">Clásicos</option>
@@ -341,9 +344,15 @@
         </div>
       </details>
       <details id="themeAppearance" name="appearance-settings" class="ts-disclosure ts-settings-group">
-        <summary><i class="fa-solid fa-palette ts-icon" aria-hidden="true"></i><span>Tema actual</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <summary><i class="fa-solid fa-palette ts-icon" aria-hidden="true"></i><span>Tema avanzado</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
-      <label>Color de acento<input id="accent" type="color" class="ts-input" /></label>
+      <label>Fondo del panel<input id="panelColor" type="color" class="ts-input" /></label>
+          <label>Fondo interior<input id="surfaceColor" type="color" class="ts-input" /></label>
+          <label>Texto principal<input id="inkColor" type="color" class="ts-input" /></label>
+          <label>Texto secundario<input id="mutedColor" type="color" class="ts-input" /></label>
+          <label for="contrast"><span>Contraste de bordes</span><output class="ts-range-value" for="contrast" id="contrastValue"></output><input class="ts-range" id="contrast" type="range" min="6" max="30" /></label>
+          <label for="thumbnail"><span>Miniaturas</span><output class="ts-range-value" for="thumbnail" id="thumbnailValue"></output><input class="ts-range" id="thumbnail" type="range" min="45" max="95" step="1" /></label>
+          <label for="optionScale"><span>Alto de opciones</span><output class="ts-range-value" for="optionScale" id="optionScaleValue"></output><input class="ts-range" id="optionScale" type="range" min="75" max="140" step="5" /></label>
           <div class="ts-settings-reset"><button class="ts-btn ts-btn--primary primary" id="resetTheme" type="button"><i data-icon="reset"></i>Restablecer tema</button></div>
         </div>
       </details>

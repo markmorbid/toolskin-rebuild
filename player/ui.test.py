@@ -173,7 +173,7 @@ def run(browser, url, width, height):
         picker = get('quickList').evaluate("e=>({h:parseFloat(getComputedStyle(e,'::picker(select)').maxBlockSize), option:parseFloat(getComputedStyle(e.querySelector('option')).minHeight)})")
         picker['field'] = token_length(get('quickList'), '--ts-input-h')
         assert picker['field'] >= 40 and abs(picker['option'] - .8 * picker['field']) < .01, picker
-        assert picker['h'] <= picker['option'] * 4 + 2, picker
+        assert get('quickList').evaluate("e=>!getComputedStyle(e).getPropertyValue('--ts-playlist-max')"),picker
         assert get('quickList').evaluate("e=>{const o=e.selectedOptions[0]; const s=getComputedStyle(o);return s.backgroundColor!=='rgba(0, 0, 0, 0)' && Number(s.fontWeight)>=600}")
         assert get('quickList').evaluate("e=>getComputedStyle(e.selectedOptions[0],'::checkmark').order")== '2'
         shot(page, width, 'picker')
@@ -339,7 +339,7 @@ def run(browser, url, width, height):
     get('play').click()
     get('skin').select_option('arctic')
     get('settings').click()
-    if get('themeAppearance').get_attribute('open') is None: get('themeAppearance').locator('summary').click()
+    if get('globalControls').get_attribute('open') is None: get('globalControls').locator('summary').click()
     get('accent').fill('#ff6600')
     get('done').click()
     assert page.locator('#spectrum').evaluate("el=>getComputedStyle(el).backgroundImage.includes('255, 102, 0')")

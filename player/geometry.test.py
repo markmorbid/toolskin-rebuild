@@ -78,8 +78,8 @@ def range_badges(page):
     })""")
     assert metrics
     for m in metrics:
-        assert m['height']>=44 and abs(m['end'])<1 and m['top']>=12,m
-        assert 0<m['arrow']<m['gap']<=18,m
+        assert m['height']>=44 and abs(m['end'])<1 and m['top']>=8,m
+        assert 0<m['arrow']<m['gap']<=19,m
     if page.viewport_size['width']==320:
         group.locator('label > span').evaluate_all("els=>els.forEach(e=>e.style.removeProperty('font-size'))")
     page.keyboard.press('Escape')

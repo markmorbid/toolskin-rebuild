@@ -72,6 +72,7 @@ def run(browser, url):
     page.locator('#openQueue').click()
     page.locator('#add').click()
     page.locator('#name').fill('Inline')
+    page.locator('#advanced summary').click()
     page.locator('#editor textarea').fill('https://www.youtube.com/watch_videos?video_ids=abcdefghijk,01234567890')
     page.locator('#editor form').evaluate('form=>form.requestSubmit()')
     page.wait_for_function("document.querySelector('#quickList').selectedOptions[0]?.text==='Inline'")
@@ -80,12 +81,14 @@ def run(browser, url):
     # A new arbitrary playlist gets its own title and track names through
     # public metadata, rather than waiting until every track is played.
     page.locator('#add').click()
+    page.locator('#advanced summary').click()
     page.locator('#editor textarea').fill('https://www.youtube.com/playlist?list=PLtestSecond')
     page.locator('#editor form').evaluate('form=>form.requestSubmit()')
     page.wait_for_function("JSON.parse(localStorage.getItem('waveline.v1')).lists.some(x=>x.name==='Remote named' && x.tracks.length===2 && x.tracks.every(t=>t.title.startsWith('Track ')))")
     # Mark's provided playlist is available immediately from the checked
     # local metadata cache, without a key, iframe or manual file import.
     page.locator('#add').click()
+    page.locator('#advanced summary').click()
     page.locator('#editor textarea').fill('https://www.youtube.com/playlist?list=PL9QxBkqgiDK8L2OSTjnA_Dv6j870oiqvf')
     page.locator('#editor form').evaluate('form=>form.requestSubmit()')
     page.wait_for_function("JSON.parse(localStorage.getItem('waveline.v1')).lists.some(x=>x.name==='VJ Sets' && x.tracks.length===29 && x.tracks.every(t=>t.title && t.duration))")

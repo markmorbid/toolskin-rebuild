@@ -2,7 +2,16 @@ const $ = (id) => document.getElementById(id)
 const root = document.documentElement
 const globalDefaults = {
   uiScale: 100, fontScale: 100, spacing: 100, radius: 100,
-  width: 940, density: 50, menuRows: 4, preset: 'classic', wave: true,
+  width: 940, density: 50, menuRows: 0, preset: 'classic', wave: true,
+}
+const palette = {
+  panelColor: '--ts-bg-1', surfaceColor: '--ts-bg-0',
+  inkColor: '--ts-text-primary', mutedColor: '--ts-text-secondary',
+}
+const ratios = {
+  contrast: ['--ts-mix-perc', 12],
+  thumbnail: ['--deck-thumb', null],
+  optionScale: ['--ts-select-option-h-ratio',80],
 }
 const percentTokens = {
   uiScale: '--ts-ui-scale',
@@ -23,14 +32,25 @@ export function appearance(styles, save) {
     if ($(key).type === 'checkbox') $(key).checked = global[key] ?? fallback
     else $(key).value = global[key] ?? fallback
   }
-  root.style.removeProperty('--ts-accent')
-  $('accent').value =
-    settings.accent || getComputedStyle(root).getPropertyValue('--ts-accent').trim()
+  if (!Object.hasOwn(global,'accent')) global.accent = settings.accent || null
+  for (const [id,token] of Object.entries({...palette,accent:'--ts-accent'})) {
+    root.style.removeProperty(token)
+    $(id).value = (id==='accent' ? global.accent : settings[id]) || getComputedStyle(root).getPropertyValue(token).trim()
+  }
+  for (const [id,[,fallback]] of Object.entries(ratios)) {
+    $(id).value = settings[id] ?? fallback ?? (matchMedia('(max-width: 400px)').matches ? 60 : 68)
+  }
   $('themeAppearance').querySelector('summary span').textContent =
-    'Tema: ' + $('skin').selectedOptions[0].textContent
+    'Avanzado · ' + $('skin').selectedOptions[0].textContent
   function apply() {
-    if (settings.accent) root.style.setProperty('--ts-accent', settings.accent)
-    else root.style.removeProperty('--ts-accent')
+    root.style.setProperty('--ts-accent',global.accent || '')
+    for (const [id,token] of Object.entries(palette)) root.style.setProperty(token,settings[id] || '')
+    for (const [id,[token]] of Object.entries(ratios)) {
+      const value = $(id).value
+      root.style.setProperty(token,settings[id]==null ? '' : id==='contrast' ? value+'%' : value/100)
+      $(id+'Value').textContent = value+'%'
+      $(id).setAttribute('aria-valuetext',value+'%')
+    }
     for (const [id, token] of Object.entries(percentTokens)) {
       root.style.setProperty(token, Number($(id).value) / 100)
       $(id + 'Value').textContent = $(id).value + '%'
@@ -42,8 +62,9 @@ export function appearance(styles, save) {
       root.style.setProperty(token, $(id).value + 'px')
     }
     const rows = $('menuRows').value
-    root.style.setProperty('--ts-playlist-rows', rows)
-    $('menuSize').textContent = 'Hasta ' + rows + ' filas'
+    root.style.setProperty('--ts-playlist-max', +rows
+      ? 'calc(var(--ts-select-option-h) * '+rows+' + 2 * var(--ts-sp-px))' : '')
+    $('menuSize').textContent = +rows ? rows + ' filas' : 'Auto'
     $('menuRows').setAttribute('aria-valuetext', $('menuSize').textContent)
     root.dataset.controls = $('preset').value
     for (const range of $('appearance').querySelectorAll('[type=range]')) {
@@ -57,7 +78,9 @@ export function appearance(styles, save) {
   $('done').onclick = () => $('appearance').close()
   $('appearance').oninput = ({ target }) => {
     if (target.id === 'accent') {
-      settings.accent = target.value
+      global.accent = target.value
+    } else if (Object.hasOwn(palette,target.id) || Object.hasOwn(ratios,target.id)) {
+      settings[target.id] = target.value
       styles[skin] = settings
     } else if (Object.hasOwn(globalDefaults, target.id)) {
       global[target.id] = target.type === 'checkbox' ? target.checked : target.value
@@ -69,12 +92,12 @@ export function appearance(styles, save) {
     if (target.id === 'accent' || Object.hasOwn(globalDefaults, target.id)) save()
   }
   $('reset').onclick = () => {
-    styles.global = { ...globalDefaults }
+    styles.global = { ...globalDefaults, accent:null }
     appearance(styles, save)
     save()
   }
   $('resetTheme').onclick = () => {
-    delete settings.accent
+    for (const key of [...Object.keys(palette),...Object.keys(ratios)]) delete settings[key]
     appearance(styles, save)
     save()
   }

@@ -141,3 +141,28 @@ test('Data API: título, paginación, orden y duraciones', async t => {
   assert.deepEqual(await fetchPlaylistDetails('PLtest','test-key'),{name:'Mi lista',tracks:[{id:'abcdefghijk',title:'A',duration:300},{id:'01234567890',title:'B',duration:120}]})
   assert.equal(calls.length,4)
 })
+
+test('remote refresh preserves local order, edits and omissions through JSON', async () => {
+  const {mergeRemote} = await import('./assets/js/sources.js')
+  const list = {name:'Local',listId:'PLfixture',removed:['testclip001'],tracks:[
+    {id:'testclip002',title:'Editado',artist:'Estudio'}, {id:'testclip000',title:'Extra'},
+  ]}
+  const remote = [1,2,3].map(i=>({id:'testclip00'+i,title:'Fuente',duration:90}))
+  mergeRemote(list,remote)
+  mergeRemote(list,remote)
+  assert.deepEqual(list.tracks.map(t=>t.id),['testclip002','testclip000','testclip003'])
+  assert.equal(list.tracks[0].duration,90)
+  assert.equal(list.tracks[0].title,'Editado')
+  assert.deepEqual(validate(JSON.parse(JSON.stringify([list]))),[list])
+})
+
+test('restoring JSON preserves both sets of omissions, local extras and known durations', async () => {
+  const {restoreBackup} = await import('./assets/js/sources.js')
+  const [a,b,c,d] = [1,2,3,4].map(i=>({id:'testclip00'+i,title:'Fuente',duration:90}))
+  const local = {name:'Local',listId:'PLfixture',tracks:[a,b,d],removed:[c.id]}
+  const backup = {name:'Copia',listId:'PLfixture',tracks:[{id:b.id,title:'Cambio',artist:'Canal'},c],removed:[a.id]}
+  const restored = restoreBackup(local,backup)
+  assert.deepEqual(restored,{name:'Copia',listId:'PLfixture',removed:[c.id,a.id],
+    tracks:[{...b,title:'Cambio',artist:'Canal'},d]})
+  assert.deepEqual(restoreBackup(restored,backup),restored)
+})

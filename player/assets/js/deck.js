@@ -1,10 +1,11 @@
-import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=20261225-2332'
-import { parse, validate } from './sources.js?v=20261225-2255'
-import { queue, clock } from './queue.js?v=L016'
+import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=L020'
+import { mergeRemote, restoreBackup, validate } from './sources.js?v=L020b'
+import { bindEditor } from './editor.js?v=L020b'
+import { queue, clock } from './queue.js?v=L020'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
 import { icon, button } from './icons.js?v=L019'
-import { appearance } from './appearance.js?v=20261226-settings'
+import { appearance } from './appearance.js?v=L020'
 import { movableDeck } from './window-position.js?v=L016'
 const $ = (id) => document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach((el) => {
@@ -96,6 +97,7 @@ function save() {
   }
 }
 function parts(t) {
+  if (t?.artist !== undefined) return [t.title || t.id, t.artist || 'YouTube']
   const [first, ...rest] = (t?.title || '').split(/ [–—-] /)
   return rest.length
     ? [rest.join(' - ').replace(/ \[.*\]$/, ''), first]
@@ -126,23 +128,19 @@ function applyRemoteName(list, name) {
     list.name = name.slice(0,100)
   }
 }
-function updateRemoteTracks(list, items) {
-  const previous = new Map(list.tracks.map(t => [t.id, t]))
-  list.tracks = items.map(t => {
-    const old = previous.get(t.id)
-    return {id:t.id,title:old?.title || t.title || '',
-      ...(old?.duration || t.duration ? {duration:old?.duration || t.duration} : {})}
-  })
-}
 async function enrichTitles(list) {
   if (!list || titleRequests.has(list) || !list.tracks.some(t => !t.title)) return
   const request = new AbortController()
   titleRequests.set(list, request)
   const deadline = setTimeout(() => request.abort(), 30000)
   try {
-    const titles = await fetchTrackTitles(list.tracks, request.signal)
+    const channels = new Map()
+    const titles = await fetchTrackTitles(list.tracks, request.signal, channels)
     if (!lists.includes(list)) return
-    for (const t of list.tracks) if (!t.title && titles.has(t.id)) t.title = titles.get(t.id)
+    for (const t of list.tracks) if (!t.title && titles.has(t.id)) {
+      t.title = titles.get(t.id)
+      if (!t.artist && parts(t)[1]==='YouTube' && channels.has(t.id)) t.artist=channels.get(t.id)
+    }
     save()
     if (current() === list) render()
   } finally {
@@ -196,7 +194,7 @@ function render() {
   document.querySelector('h1').title = title
   $('artist').textContent = artist
   $('sync').hidden = !current()?.listId
-  $('edit').hidden = $('delete').hidden = favorites || !current()
+  $('newTrack').hidden = $('edit').hidden = $('delete').hidden = favorites || !current()
   $('video').disabled = !track() && !current()?.listId
   toggle('favorites', favorites)
   playlist.render()
@@ -279,58 +277,63 @@ $('delete').onclick = () => {
     select(0)
   }
 }
-const form = $('playlist-form')
-function openEditor(editing) {
-  form.reset()
-  form.dataset.mode = editing ? 'edit' : 'add'
-  $('editorTitle').textContent = editing ? 'Editar lista' : 'Agregar a Waveline'
-  $('append').parentElement.hidden = editing || !tracks().length || favorites
-  if (editing) {
-    $('name').value = current().name
-    form.querySelector('textarea').value = current().listId
-      ? 'https://www.youtube.com/playlist?list=' + current().listId
-      : tracks()
-          .map((t) => t.id + (t.title ? ' | ' + t.title : ''))
-          .join('\n')
-  }
-  $('error').textContent = ''
-  $('editor').showModal()
+async function readRemote(listId, key, signal) {
+  const source = key ? await fetchPlaylistDetails(listId,key,signal) : await snapshot(listId)
+  if (!source?.tracks?.length) throw Error('No hay una copia disponible.')
+  return validate([{...source,listId}])[0]
 }
-$('edit').onclick = () => openEditor(true)
-$('add').onclick = () => openEditor(false)
-$('close').onclick = () => $('editor').close()
-form.onsubmit = (e) => {
-  e.preventDefault()
-  try {
-    const list = parse(form.querySelector('textarea').value, $('name').value)
-    if (form.dataset.mode === 'edit') {
-      if (list.listId && list.listId === current().listId) list.tracks = tracks()
-      if (!list.listId) {
-        const durations = new Map(tracks().map((t) => [t.id, t.duration]))
-        for (const t of list.tracks) if (durations.get(t.id)) t.duration = durations.get(t.id)
-      }
-      lists[selected] = list
-      select(selected)
-    } else if ($('append').checked) {
-      if (list.listId) throw Error('Guardá la playlist de YouTube como lista independiente.')
-      if (current().listId) {
-        lists.push({ name: current().name + ' +', tracks: [...tracks(), ...list.tracks] })
-        select(lists.length - 1)
-      } else {
-        current().tracks.push(...list.tracks)
-        prefetch()
-        save()
-        render()
-      }
-    } else {
-      lists.push(list)
-      select(lists.length - 1)
+// Both the editor and JSON restore can move the active row without changing its ID.
+function reconcileSelection(active) {
+  const next = tracks().findIndex(t => t.id === active?.id)
+  if (next < 0) return select(selected)
+  index = next
+  updatePickers()
+  render()
+  save()
+  checkpoint(true)
+  prefetch()
+}
+bindEditor({current, parts, readRemote, commit(list, original) {
+  if (original) {
+    const active = track()
+    lists[selected] = list
+    reconcileSelection(active)
+  } else {
+    const same = list.listId ? lists.findIndex(l=>l.listId===list.listId) : -1
+    if (same >= 0) {
+      const target = lists[same]
+      const restored = new Set(list.tracks.map(t=>t.id))
+      target.removed = (target.removed || []).filter(id=>!restored.has(id))
+      mergeRemote(target,list.tracks)
+      enrichTitles(target)
+      if (favorites || same !== selected) select(same)
+      else { save(); render() }
+      syncList(true)
+      return
     }
-    $('editor').close()
-    if (list.listId && !tracks().length) start(0, true)
-    else enrichTitles(current())
-  } catch (err) {
-    $('error').textContent = err.message
+    lists.push(list)
+    select(lists.length-1)
+    if (list.listId) syncList(true)
+  }
+  enrichTitles(list)
+}})
+async function syncList(useSnapshot=false) {
+  const list = current()
+  if (!list?.listId) return
+  if (!ready && !player) return start(index,true,useSnapshot)
+  // Never replace the live player to resolve a playlist.
+  const key = $('apiKey').value.trim()
+  try {
+    const source = await readRemote(list.listId,key,AbortSignal.timeout(18000))
+    if (current()!==list) return
+    mergeRemote(list,source.tracks)
+    save()
+    render()
+    $('note').textContent = key ? 'Lista actualizada.' : 'Se combinaron los datos de la copia local.'
+  } catch {
+    if (current()===list) $('note').textContent = key
+      ? 'No se pudo sincronizar. Revisá la conexión y la clave.'
+      : 'Para sincronizar sin interrumpir la reproducción, configurá una clave de YouTube.'
   }
 }
 $('files').onclick = () => {
@@ -376,8 +379,15 @@ $('upload').onchange = async (e) => {
     const added = validate(JSON.parse(await file.text()))
     if (!added.length) throw Error("Sin listas")
     const first = lists.length
-    lists.push(...added)
-    select(first)
+    const active = track()
+    for (const list of added) {
+      const match = list.listId ? lists.findIndex(l => l.listId === list.listId) : -1
+      if (match < 0) lists.push(list)
+      else lists[match] = restoreBackup(lists[match],list)
+    }
+    if (lists.length > first && !player && !resumePosition) select(first)
+    else if (active && active !== track()) reconcileSelection(active)
+    else { updatePickers(); render(); save() }
     $('library').close()
   } catch {
     $('feedback').textContent = 'JSON inválido. Usá el formato de library.json.'
@@ -578,7 +588,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
     if (!$('drawer').open) $('openQueue').click()
     return
   }
-  if (i !== index || ready || refresh) resumePosition = 0
+  if (i !== index || ready) resumePosition = 0
   index = i
   render()
   checkpoint(true, false)
@@ -603,7 +613,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
       if (cached?.tracks?.length) {
         const [clean] = validate([cached])
         applyRemoteName(list, clean.name)
-        updateRemoteTracks(list, clean.tracks)
+        mergeRemote(list, clean.tracks)
         save()
         checkpoint(true, false)
         updatePickers()
@@ -626,7 +636,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
             if (attempt !== version) return
             const [clean] = validate([{...details,listId:list.listId}])
             applyRemoteName(list, clean.name)
-            updateRemoteTracks(list, clean.tracks)
+            mergeRemote(list, clean.tracks)
             save()
             checkpoint(true, false)
             updatePickers()
@@ -749,7 +759,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
     received = true
     clearTimeout(timeout)
     const list = current()
-    updateRemoteTracks(list, ids.map(id => ({id,title:''})))
+    mergeRemote(list, ids.map(id => ({id,title:''})))
     save()
     checkpoint(true, false)
     render()
@@ -778,7 +788,7 @@ $('play').onclick = () => {
 $('next').onclick = () => step(1)
 $('prev').onclick = () => step(-1)
 $('stop').onclick = () => stop('Detenido', true)
-$('sync').onclick = () => start(0, true, false)
+$('sync').onclick = () => syncList()
 $('shuffle').onclick = () => toggle('shuffle', (shuffle = !shuffle))
 $('repeat').onclick = () => toggle('repeat', (repeat = !repeat))
 document.addEventListener('keydown', (e) => {

@@ -48,17 +48,18 @@ export async function fetchDurations(tracks, key, signal) {
 
 // Public metadata only. oEmbed returns the title of a playlist or video,
 // independently of whether playback is enabled in an embedded player.
-async function embedTitle(source, signal) {
+async function embedTitle(source, signal, channel) {
   const query = new URLSearchParams({ url: source, format: 'json' })
   const r = await fetch('https://www.youtube.com/oembed?' + query, { signal })
   if (!r.ok) throw Error('No se pudo consultar el título.')
   const data = await r.json()
+  if (typeof data.author_name === 'string') channel?.(data.author_name.trim().slice(0,150))
   return typeof data.title === 'string' ? data.title.trim().slice(0, 300) : ''
 }
 export function fetchPlaylistTitle(id, signal) {
   return embedTitle('https://www.youtube.com/playlist?list=' + encodeURIComponent(id), signal)
 }
-export async function fetchTrackTitles(tracks, signal) {
+export async function fetchTrackTitles(tracks, signal, channels) {
   const missing = [...new Set(tracks.filter(t => !t.title).map(t => t.id))]
   const titles = new Map()
   let cursor = 0
@@ -66,7 +67,7 @@ export async function fetchTrackTitles(tracks, signal) {
     while (cursor < missing.length && !signal?.aborted) {
       const id = missing[cursor++]
       try {
-        const title = await embedTitle('https://www.youtube.com/watch?v=' + encodeURIComponent(id), signal)
+        const title = await embedTitle('https://www.youtube.com/watch?v=' + encodeURIComponent(id), signal, name=>channels?.set(id,name))
         if (title) titles.set(id, title)
       } catch {}
     }
