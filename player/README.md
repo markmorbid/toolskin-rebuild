@@ -18,7 +18,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 - **Video** muestra u oculta el iframe sin interrumpir la pista desde Waveline. La portada es la vista inicial y la preferencia se guarda por tema. En [el laboratorio](./?lab=1) podés alternar portada y simulación visual con un reloj silencioso y preferencias separadas. **Pausa** conserva la posición; **Stop** detiene el iframe, reinicia el contador a 00:00 y conserva la pista elegida para el siguiente Play. Las imágenes se solicitan por ID. Si falla la primera solicitud, se prueba la ruta opcional de Vercel `player/art/:id` y otro dominio de miniaturas de YouTube antes de recurrir a la ilustración local. YouTube puede mostrar su marca, avisos o enlaces propios.
 - **Detalles** oculta o muestra el título y artista sin detener la reproducción. El estado, los tiempos y la barra de posición siguen visibles.
 - **Volumen** abre un control vertical sobre el botón. Bajalo a cero para silenciar. Se cierra con Escape, al pulsar de nuevo o al interactuar fuera.
-- **Personalizar** comparte escala, espaciado, redondeo, ancho, altura de fila, límite de menú, acento, preset y onda entre temas. El menú usa altura automática de forma predeterminada en instalaciones nuevas. Avanzado permite ajustar los colores, contraste de bordes, tamaño de miniaturas y proporción de opciones de cada tema por separado. El reset global respeta esos ajustes.
+- **Personalizar** comparte escala, espaciado, redondeo, ancho, alto de opciones, altura de fila, límite de menú, acento, preset y onda entre temas. El menú usa altura automática de forma predeterminada en instalaciones nuevas. Avanzado permite ajustar los colores, contraste de bordes, tamaño de miniaturas y vista de portada de cada tema por separado. El reset global respeta esos ajustes.
 - La barra espaciadora alterna reproducción y pausa fuera de los controles. Detener destruye el iframe.
 
 `library.json` se lee al inicio si todavía no hay una biblioteca guardada. Podés distribuirlo vacío con `[]`. Las siete listas de ejemplo contienen títulos e IDs del catálogo de WebDeck. Si solo está guardada la lista de ejemplo original intacta, se agregan las otras seis una vez. En bibliotecas personalizadas, usá **Biblioteca JSON → Sumar listas de ejemplo** para agregar las que falten por nombre. No se incluye audio.
@@ -30,7 +30,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 ]
 ```
 
-**Pulse** usa un panel alto con la portada de fondo, sin duplicar la imagen. Al activar Video, la ventana flota sobre el player incluso con la playlist fijada. Arrastrá la cabecera; el botón diagonal cambia el tamaño con clic, arrastre o flechas, y el borde inferior derecho admite el resize CSS nativo donde el navegador lo soporta. La X vuelve a la portada y conserva el mismo iframe. No es el Picture-in-Picture nativo del sistema operativo.
+Cada tema permite activar **Portada y video flotante** en Personalizar → Avanzado. Pulse la trae activa por defecto. Al contraer el panel se conserva la línea de tiempo y se libera el espacio del título. La vista expandida usa un panel alto con la portada de fondo, sin duplicar la imagen. Al activar Video, la ventana flota sobre el player incluso con la playlist fijada. Arrastrá la cabecera; el botón diagonal cambia el tamaño con clic, arrastre o flechas, y el borde inferior derecho admite el resize CSS nativo donde el navegador lo soporta. La X vuelve a la portada y conserva el mismo iframe. No es el Picture-in-Picture nativo del sistema operativo.
 
 ## Integración
 
@@ -53,7 +53,7 @@ La [IFrame Player API](https://developers.google.com/youtube/iframe_api_referenc
 - La sesión conserva playlist, favoritos, pista y tiempo localmente. Se toma un checkpoint cada cinco segundos durante playback y al buscar/pausar/ocultar o salir de la página. Al volver, Play recupera la posición sin autoplay; Stop reinicia a cero. La reproducción con la pantalla bloqueada depende de YouTube y del sistema.
 - `python resume.test.py`: verifica la recuperación de sesión, el segundo de inicio y Stop sin reproducir contenido externo.
 
-- En pantallas táctiles, la ventana de Pulse tiene objetivos de al menos 44 px, barra inferior para ajustar tamaño y margen de seguridad en los bordes. Los gestos capturan el puntero y bloquean el clic residual; el scroll normal se mantiene, y se contiene la recarga por overscroll mientras el video flota.
+- En pantallas táctiles, la ventana flotante tiene objetivos de al menos 44 px, barra inferior para ajustar tamaño y margen de seguridad en los bordes. Los gestos capturan el puntero y bloquean el clic residual; el scroll normal se mantiene, y se contiene la recarga por overscroll mientras el video flota.
 
 - La importación de una playlist remota crea el iframe sin declarar un videoId vacío: la API real rechaza esa propiedad incluso si su valor es undefined. Si YouTube no expone los IDs de la lista, se conserva el enlace y se puede importar un JSON o IDs explícitos.
 
@@ -67,9 +67,11 @@ En 972e16f, importar la copia sobre A/B/C devolvía A y perdía las ediciones de
 
 ### Interacción y color · L021
 
-- En **Personalizar → Controles y listas**, Botones y campos ajusta el fondo en reposo de los campos, grupos y acciones auxiliares. Auto usa la mezcla de superficie de Toolskin. Oscuro, Claro y Atenuado permiten graduar la intensidad. Contorno deja solo el borde en reposo. Las acciones primarias, las filas y los controles de transporte conservan su función visual. Superficie ofrece el acabado original, el segundo degradado de Toolskin y el fondo plano. Minimal permanece plano.
+- En **Personalizar → Controles y listas**, Botones y campos ajusta el fondo en reposo de los campos, grupos y acciones auxiliares. Atenuado es el valor inicial y reemplaza Auto en las preferencias guardadas. Oscuro, Claro y Atenuado permiten graduar la intensidad. Contorno deja solo el borde en reposo. El alto de opciones es global y toma el último valor del tema activo al migrar. Minimal permanece plano.
 - El botón de paleta junto a cada color abre las muestras del tema, variantes, superficies y los últimos ocho colores aplicados en este navegador. Se guarda el valor elegido, independiente de futuros cambios del token de origen. Se admite #RRGGBB o #RRGGBBAA. Opacidad ajusta el último canal. Los colores personalizados con poca opacidad pueden reducir el contraste. Restablecé el tema para recuperar el panel y el texto, o los ajustes globales para el acento.
 - El candado mantiene abierto el panel completo de playlists al lado del player en pantallas amplias y debajo en pantallas angostas. Volvé a pulsarlo para recuperar el panel flotante. **Fijar** mantiene la opción anterior de insertar solo los temas en el player. Reproducir ya no cierra el panel.
 - El texto de interfaz evita selección accidental. Se puede seleccionar en los campos de escritura y mensajes copiables. El teclado mantiene la navegación con señales de texto, iconos y superficie. El área de arrastre del rango y la marca visible tienen dimensiones independientes.
 
 Desde la raíz, ejecutá `python -B player/interaction.test.py /tmp/waveline-interaccion` para comprobar arrastre antes de soltar, paleta, preferencias y anclaje con una biblioteca sintética. Completá con groups, geometry, settings, surfaces, editor, window y ui. El SDK simulado no reproduce audio.
+
+Para verificar la migración de preferencias, la distribución del editor y el cambio de vista sin recrear el iframe, ejecutá `python player/layout.test.py` desde la raíz con Playwright y Chromium instalados. La prueba simula la reproducción.

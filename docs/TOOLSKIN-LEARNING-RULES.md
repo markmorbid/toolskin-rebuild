@@ -74,3 +74,9 @@ En la interfaz de Waveline, evitar el resaltado táctil y la selección accident
 Separar el área nativa de interacción de la marca del range. Probar arrastre desde el borde antes de soltar y desplazamiento vertical. El valor nunca intercepta el puntero. El separador ocupa toda la celda de etiqueta. Con poco espacio, apilar la etiqueta y mover valor y flecha al costado de la pista. Comprobar el tamaño de lectura del diálogo por separado en escritorio.
 
 Aplicar las variantes de reposo en el nodo que pinta el grupo mediante las derivaciones de superficie existentes. Preservar los estados semánticos. Resolver muestras de la instancia activa, comprobar alfa y persistencia. El transporte no decide si cerrar una lista. Al anclar, retirar offsets flotantes y verificar recarga, ausencia de superposición y continuidad del iframe. Ver interaction.test.py y regresiones L020. Alcance experimental de Waveline, pendiente de aprobación.
+
+### L022 · Editor adaptable y preferencias de vista de Waveline
+
+Usar la misma división en todas las filas de ajuste. El label enlazado al control contiene un span con data-icon y otro span de texto. Inyectar una sola vez el icono decorativo con alternativa por defecto. Tamaño 1.4em y separación .5em. Cada celda aporta su padding y el borde ocupa la altura completa. Si el contenedor obliga a apilar, pasar el valor al costado del range. En el summary activo derivar el separador del color de lectura mediante --ts-this-color-border.
+
+En Waveline, Atenuado sustituye al antiguo Auto de L021. Retirar acabados sin efecto verificable. Compartir el alto de opciones y guardar la portada con ventana flotante por tema. Contraer debe recuperar espacio. Verificar migración, persistencia, ambos resets, geometría y continuidad del iframe con layout.test.py. Esta validación simulada no acredita audio real. Pendiente de aprobación.

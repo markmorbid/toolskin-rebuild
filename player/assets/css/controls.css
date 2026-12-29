@@ -108,7 +108,7 @@ dialog.ts-modal { border-color: var(--ts-modal-border, var(--ts-border-2)); }
 
 /* Rest tokens only. Core still owns hover, focus, open and pressed swaps. */
 :root[data-fields] :is(.ts-input, .ts-textarea, .choice, .search, .ts-file, .ts-ui-select_css, .ts-btn) {
-  --field-paint: var(--ts-this-bg-border);
+  --field-paint: rgb(from var(--ts-text-primary-dim) r g b / calc(alpha * var(--field-factor)));
   --field-edge: var(--ts-border-3);
 }
 :root[data-fields=dark] :is(.ts-input, .ts-textarea, .choice, .search, .ts-file, .ts-ui-select_css, .ts-btn) {
@@ -118,9 +118,6 @@ dialog.ts-modal { border-color: var(--ts-modal-border, var(--ts-border-2)); }
 :root[data-fields=bright] :is(.ts-input, .ts-textarea, .choice, .search, .ts-file, .ts-ui-select_css, .ts-btn) {
   --ts-this-bg-grad-bright-pct: var(--field-strength);
   --field-paint: var(--ts-this-bg-bright);
-}
-:root[data-fields=dim] :is(.ts-input, .ts-textarea, .choice, .search, .ts-file, .ts-ui-select_css, .ts-btn) {
-  --field-paint: rgb(from var(--ts-text-primary-dim) r g b / calc(alpha * var(--field-factor)));
 }
 :root[data-fields=outline] :is(.ts-input, .ts-textarea, .choice, .search, .ts-file, .ts-ui-select_css, .ts-btn) {
   --field-paint: transparent;
@@ -144,5 +141,35 @@ dialog.ts-modal { border-color: var(--ts-modal-border, var(--ts-border-2)); }
 :root:is([data-fields=bright],[data-fields=dark]) :is(.ts-btn--outline:not(header *), #playlistTools nav .ts-btn, #newTrack, #browse, #back, #undock, #add) {
   --ts-btn-color-rest: var(--ts-on-surface);
 }
-:root[data-gradient=flat] main { --ts-this-bg-grad: var(--ts-this-bg); }
-:root[data-gradient=soft] main { --ts-this-bg-grad: var(--ts-this-bg-grad-1); }
+
+/* ToolskinIcons · local Font Awesome Solid subset. Unmapped names use sliders. */
+.setting-title .ts-icon {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: calc(1em * var(--ts-label-icon-size-ratio, 1.4));
+  line-height: 1;
+  text-align: center;
+  flex: 0 0 1.15em;
+}
+.setting-title .ts-icon::before { content: var(--glyph, "\f1de"); }
+.setting-title .fa-expand { --glyph: "\f065"; }
+.setting-title .fa-font { --glyph: "\f031"; }
+.setting-title .fa-arrows-left-right { --glyph: "\f07e"; }
+.setting-title .fa-square { --glyph: "\f0c8"; }
+.setting-title .fa-ruler-horizontal { --glyph: "\f547"; }
+.setting-title .fa-arrows-up-down { --glyph: "\f07d"; }
+.setting-title .fa-list { --glyph: "\f03a"; }
+.setting-title .fa-list-ul { --glyph: "\f0ca"; }
+.setting-title .fa-palette { --glyph: "\f53f"; }
+.setting-title .fa-brush { --glyph: "\f55d"; }
+.setting-title .fa-sliders { --glyph: "\f1de"; }
+.setting-title .fa-gamepad { --glyph: "\f11b"; }
+.setting-title .fa-wave-square { --glyph: "\f83e"; }
+.setting-title .fa-image { --glyph: "\f03e"; }
+.setting-title .fa-fill-drip { --glyph: "\f576"; }
+.setting-title .fa-layer-group { --glyph: "\f5fd"; }
+.setting-title .fa-heading { --glyph: "\f1dc"; }
+.setting-title .fa-align-left { --glyph: "\f036"; }
+.setting-title .fa-circle-half-stroke { --glyph: "\f042"; }
+.setting-title .fa-images { --glyph: "\f302"; }
+.setting-title .fa-key { --glyph: "\f084"; }

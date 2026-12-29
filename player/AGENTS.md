@@ -8,7 +8,7 @@
 
 - Para la rama candidata, la distribucion de pruebas se genera desde el HTML del propietario (documentado en el contrato central ../docs/TOOLSKIN-LEARNING-RULES.md (portable; contrato de evidencia privado de Core)). No cargar junto con otro motor, no publicar sin autorizacion.
 
-- Leer [reglas L001–L021](../docs/TOOLSKIN-LEARNING-RULES.md) antes de tocar UI; el aprendizaje es aplicable a futuras sesiones. Las pruebas de settings, scrollbar, modal, select-brand y anti-default son gates adicionales cuando corresponda.
+- Leer [reglas L001–L022](../docs/TOOLSKIN-LEARNING-RULES.md) antes de tocar UI; el aprendizaje es aplicable a futuras sesiones. Las pruebas de settings, scrollbar, modal, select-brand y anti-default son gates adicionales cuando corresponda.
 - Para ajustes y corazones, reproducir [L013 y L014](TOOLSKIN-CONTRACT-REVIEW.md#revisión-l013-y-l014) con Chrome y Brave. Ejecutar density con --check. Conservar el control de botones primarios. Mark aprobó L013/L014 para el Showcase el 27/12/2026.
 - Revisar Firefox y video con scrollbar.test.py y playback-modes.test.py. El laboratorio silencioso usa ?lab=1. Verificar las condiciones del proveedor antes de publicar. En la candidata, cambiar la presentación no debe enviar órdenes de transporte.
 - Para L015 leer TOOLSKIN-L015.md y ejecutar surfaces.test.py con un directorio de capturas. L015 requiere aprobación visual propia.
@@ -18,3 +18,4 @@
 - L018 exige comprobar Minimal y Arctic en surfaces.test.py y los valores de rango apilados en geometry.test.py, incluso con títulos largos.
 - Para L020 ejecutar también groups.test.py y editor.test.py. Usar fixtures sin audio para comprobar la continuidad y el merge remoto.
 - En L021 ejecutar interaction.test.py además de los controles de L020. Comprobar el foco de teclado sin anillo y el área de arrastre nativa.
+- En L022 ejecutar layout.test.py para validar el editor, la migración y el cambio de vista por tema sin recrear el iframe.

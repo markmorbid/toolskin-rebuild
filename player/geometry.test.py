@@ -69,7 +69,7 @@ def range_badges(page):
         # Stress the longest label without persisting settings in the next scenario.
         group.locator('label > span').evaluate_all("els=>els.forEach(e=>e.style.fontSize='1.5em')")
     metrics=group.locator('input[type=range]').evaluate_all("""inputs=>inputs.map(input=>{
-      const row=input.closest('label')
+      const row=input.closest('.setting')
       const badge=row.querySelector('output')
       const slider=input.getBoundingClientRect(), value=badge.getBoundingClientRect()
       return {id:input.id, height:slider.height, end:slider.right-value.right,

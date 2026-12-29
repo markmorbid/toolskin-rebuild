@@ -223,7 +223,7 @@ export function movableDeck(main) {
   const layout=new MutationObserver(measure)
   layout.observe(main.querySelector('#video'),{attributes:true,attributeFilter:['aria-pressed']})
   layout.observe(main.querySelector('#embed'),{attributes:true,attributeFilter:['hidden']})
-  layout.observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-floating']})
+  layout.observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-cover','data-floating']})
   layout.observe(drawer,{attributes:true,attributeFilter:['open','data-locked']})
   measure()
 }

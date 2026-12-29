@@ -1,9 +1,9 @@
-import './colors.js?v=L021'
+import './colors.js?v=L022'
 const $ = (id) => document.getElementById(id)
 const root = document.documentElement
 const globalDefaults = {
   uiScale: 100, fontScale: 100, spacing: 100, radius: 100,
-  fieldStyle: 'auto', strength: 12, gradient: 'auto',
+  fieldStyle: 'dim', strength: 12, optionScale: 80,
   width: 940, density: 50, menuRows: 0, preset: 'classic', wave: true,
 }
 const palette = {
@@ -13,7 +13,6 @@ const palette = {
 const ratios = {
   contrast: ['--ts-mix-perc', 12],
   thumbnail: ['--deck-thumb', null],
-  optionScale: ['--ts-select-option-h-ratio',80],
 }
 const percentTokens = {
   uiScale: '--ts-ui-scale',
@@ -21,7 +20,7 @@ const percentTokens = {
   spacing: '--ts-sp-density',
   radius: '--ts-radius-scale',
 }
-export function appearance(styles, save) {
+export function appearance(styles, save, refreshView) {
   const skin = $('skin').value
   root.dataset.skin = skin
   const settings = styles[skin] ?? {}
@@ -30,6 +29,10 @@ export function appearance(styles, save) {
   const global = styles.global ??= Object.fromEntries(
     Object.entries(globalDefaults).map(([key, fallback]) => [key, settings[key] ?? fallback])
   )
+  global.optionScale ??= settings.optionScale ?? globalDefaults.optionScale
+  if (global.fieldStyle === 'auto') global.fieldStyle = 'dim'
+  delete global.gradient
+  $('coverView').checked = settings.coverView ?? (skin === 'pulse')
   for (const [key, fallback] of Object.entries(globalDefaults)) {
     if ($(key).type === 'checkbox') $(key).checked = global[key] ?? fallback
     else $(key).value = global[key] ?? fallback
@@ -73,13 +76,19 @@ export function appearance(styles, save) {
     $('menuRows').setAttribute('aria-valuetext', $('menuSize').textContent)
     root.dataset.controls = $('preset').value
     root.dataset.fields = $('fieldStyle').value
-    root.dataset.gradient = $('gradient').value
+    if (root.hasAttribute('data-cover') !== $('coverView').checked) {
+      root.toggleAttribute('data-cover',$('coverView').checked)
+      refreshView()
+    }
+    root.style.setProperty('--ts-select-option-h-ratio',$('optionScale').value/100)
+    $('optionScaleValue').value = $('optionScale').value+'%'
+    $('optionScale').setAttribute('aria-valuetext',$('optionScaleValue').value)
     const strength = $('strength').value+'%'
     root.style.setProperty('--field-strength',strength)
     root.style.setProperty('--field-factor',$('strength').value/100)
     $('strengthValue').value = strength
     $('strength').setAttribute('aria-valuetext',strength)
-    $('strength').closest('label').hidden = ['auto','outline'].includes(root.dataset.fields)
+    $('strength').closest('.setting').hidden = root.dataset.fields==='outline'
     for (const input of $('appearance').querySelectorAll('[type=color]')) {
       input.style.setProperty('--sample',input.value+input.dataset.alpha)
     }
@@ -96,6 +105,9 @@ export function appearance(styles, save) {
     const value = target.type==='color' && target.dataset.alpha!=='ff' ? target.value+target.dataset.alpha : target.value
     if (target.id === 'accent') {
       global.accent = value
+    } else if (target.id==='coverView') {
+      settings.coverView = target.checked
+      styles[skin] = settings
     } else if (Object.hasOwn(palette,target.id) || Object.hasOwn(ratios,target.id)) {
       settings[target.id] = value
       styles[skin] = settings
@@ -111,12 +123,12 @@ export function appearance(styles, save) {
   }
   $('reset').onclick = () => {
     styles.global = { ...globalDefaults, accent:null }
-    appearance(styles, save)
+    appearance(styles, save, refreshView)
     save()
   }
   $('resetTheme').onclick = () => {
-    for (const key of [...Object.keys(palette),...Object.keys(ratios)]) delete settings[key]
-    appearance(styles, save)
+    for (const key of ['coverView',...Object.keys(palette),...Object.keys(ratios)]) delete settings[key]
+    appearance(styles, save, refreshView)
     save()
   }
 }

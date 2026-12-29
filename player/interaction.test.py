@@ -55,21 +55,19 @@ def test(browser,url,width,theme):
         p.mouse.move(x+rail['width']*.95,y,steps=5)
         assert int(q('#radius').input_value())>=125
         p.mouse.up()
-        assert q('label[for=width] span').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)>=16')
+        assert q('label[for=width] .setting-title').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)>=16')
     q('#appearance .ts-modal__body').evaluate('e=>e.scrollTop=0')
     shot('ranges')
     q('#globalControls summary').click()
     surfaces=[]
-    for mode in ['auto','bright','dark','dim','outline']:
+    assert q('#fieldStyle').input_value()=='dim'
+    for mode in ['bright','dark','dim','outline']:
         q('#fieldStyle').select_option(mode)
         p.wait_for_timeout(350)
         surfaces.append(q('#queue .choice').evaluate("e=>getComputedStyle(e).backgroundColor"))
-    assert len(set(surfaces))==5 and surfaces[-1]=='rgba(0, 0, 0, 0)',surfaces
+    assert len(set(surfaces))==4 and surfaces[-1]=='rgba(0, 0, 0, 0)',surfaces
     q('#fieldStyle').select_option('dark' if theme=='arctic' else 'bright')
-    q('#gradient').select_option('flat')
-    assert q('main').evaluate("e=>getComputedStyle(e).backgroundImage==='none'")
-    q('#gradient').select_option('soft')
-    assert q('main').evaluate("e=>getComputedStyle(e).backgroundImage.includes('gradient')")
+    assert q('#gradient').count()==0 and q('#fieldStyle option').count()==4
     q('#globalControls .color-row button').click()
     q('#swatches button[title="--ts-accent"]').wait_for()
     q('#swatches button[title="--ts-accent-bright"]').click()

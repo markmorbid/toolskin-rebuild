@@ -5,10 +5,19 @@ import { queue, clock } from './queue.js?v=L021'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
 import { icon, button } from './icons.js?v=L021'
-import { appearance } from './appearance.js?v=L021'
-import { movableDeck } from './window-position.js?v=L021'
+import { appearance } from './appearance.js?v=L022'
+import { movableDeck } from './window-position.js?v=L022'
 const $ = (id) => document.getElementById(id)
-document.querySelectorAll('[data-icon]').forEach((el) => {
+// ToolskinIcons data-icon contract. Settings use the bundled FA font.
+document.querySelectorAll('.setting-title').forEach(el => {
+  if (el.querySelector(':scope > .ts-icon')) return
+  const glyph = document.createElement('span')
+  glyph.className = 'ts-icon ' + (el.dataset.icon || 'fa:fa-solid fa-sliders').replace(/^fa:/,'')
+  glyph.setAttribute('aria-hidden','true')
+  el.prepend(glyph)
+  el.dataset.iconInjected = '1'
+})
+document.querySelectorAll('[data-icon]:not(.setting-title)').forEach((el) => {
   if (el.title) button(el, el.dataset.icon, el.title)
   else el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon))
 })
@@ -267,7 +276,7 @@ function switchList({ target }) {
 $('lists').onchange = $('quickList').onchange = switchList
 $('favorites').onclick = () => select(selected, !favorites)
 $('skin').onchange = () => {
-  appearance(styles, save)
+  appearance(styles, save, () => showVideo(!!player))
   videoExpanded = videoViews[$('skin').value] === true
   showVideo(!!player)
   save()
@@ -482,7 +491,7 @@ function status(label, on = false) {
 // Presentation never changes transport or replaces the mounted iframe.
 function showVideo(mounted) {
   const visible = mounted && videoExpanded
-  document.documentElement.toggleAttribute('data-floating', visible && $('skin').value === 'pulse')
+  document.documentElement.toggleAttribute('data-floating', visible && $('coverView').checked)
   $('embed').hidden = !visible
   $('screen').classList.toggle('video-compact', mounted && !visible)
   toggle('video', videoExpanded)
@@ -693,7 +702,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
         onReady() {
           if (attempt !== version) return
           ready = true
-          if (videoExpanded && $('skin').value !== 'pulse') $('embed').scrollIntoView({block:'nearest'})
+          if (videoExpanded && !$('coverView').checked) $('embed').scrollIntoView({block:'nearest'})
           volume()
           if (!loadList) {
             clearTimeout(timeout)
@@ -798,7 +807,7 @@ document.addEventListener('keydown', (e) => {
 })
 async function init() {
   showVideo(false)
-  appearance(styles, save)
+  appearance(styles, save, () => showVideo(!!player))
   try {
     let saved
     try {
@@ -839,7 +848,7 @@ async function init() {
     return
   }
 
-  appearance(styles, save)
+  appearance(styles, save, () => showVideo(!!player))
   videoExpanded = videoViews[$('skin').value] === true
   volume()
   let restored

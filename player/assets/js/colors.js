@@ -97,15 +97,13 @@ $('applyColor').onclick = () => {
   dialog.close()
 }
 for (const input of $('appearance').querySelectorAll('[type=color]')) {
-  const label = input.parentElement
+  const label = input.labels[0]
   const picker = document.createElement('button')
   picker.className = 'ts-btn ts-btn--outline'
   picker.innerHTML = icon('palette')
   picker.title = 'Paleta y opacidad · ' + label.textContent.trim()
   picker.setAttribute('aria-label',picker.title)
   picker.onclick = () => open(input)
-  const row = document.createElement('div')
-  row.className = 'color-row'
-  label.before(row)
-  row.append(label,picker)
+  input.parentElement.classList.add('color-row')
+  input.after(picker)
 }

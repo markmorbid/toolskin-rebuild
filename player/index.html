@@ -7,10 +7,10 @@
     <title>Waveline · Toolskin</title>
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=L021" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=L021" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L021" />
-    <script type="module" src="assets/js/deck.js?v=L021"></script>
+    <link rel="stylesheet" href="assets/css/themes.css?v=L022" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=L022" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L022" />
+    <script type="module" src="assets/js/deck.js?v=L022"></script>
   </head>
   <body>
     <main class="ts-ui-panel" inert aria-busy="true">
@@ -297,86 +297,109 @@
       </header>
       <div class="ts-modal__body">
       <details id="globalAppearance" name="appearance-settings" class="ts-disclosure ts-settings-group">
-        <summary><i class="fa-solid fa-sliders ts-icon" aria-hidden="true"></i><span>Interfaz global</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <summary><i class="fa-solid fa-sliders ts-icon ts-this-color" aria-hidden="true"></i><span>Interfaz global</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
-          <label for="uiScale"><span>Tamaño de controles</span><output class="ts-range-value" for="uiScale" id="uiScaleValue"></output><input class="ts-range" id="uiScale" type="range" min="90" max="115" step="5" value="100" /></label>
-          <label for="fontScale"><span>Escala tipográfica</span><output class="ts-range-value" for="fontScale" id="fontScaleValue"></output><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></label>
-          <label for="spacing"><span>Espaciado</span><output class="ts-range-value" for="spacing" id="spacingValue"></output><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></label>
-          <label for="radius"><span>Redondeo</span><output class="ts-range-value" for="radius" id="radiusValue"></output><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></label>
-      <label for="width"><span>Ancho máximo</span><output class="ts-range-value" for="width" id="widthValue"></output><input
-          class="ts-range"
-          id="width"
-          type="range"
-          min="560"
-          max="1200"
-          step="20"
-          value="940"
-      /></label>
-      <label for="density"><span>Alto de fila</span><output class="ts-range-value" for="density" id="densityValue"></output><input
-          class="ts-range"
-          id="density"
-          type="range"
-          min="44"
-          max="96"
-          step="2"
-          value="50"
-      /></label>
-      <label for="menuRows">
-        <span>Límite del menú</span><output class="ts-range-value" for="menuRows" id="menuSize"></output>
-        <input class="ts-range" id="menuRows" type="range" min="0" max="12" value="0" />
-      </label>
+          <div class="setting">
+            <label for="uiScale"><span class="setting-title" data-icon="fa:fa-solid fa-expand"><span>Tamaño de controles</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="uiScale" id="uiScaleValue"></output><input class="ts-range" id="uiScale" type="range" min="90" max="115" step="5" value="100" /></div>
+          </div>
+          <div class="setting">
+            <label for="fontScale"><span class="setting-title" data-icon="fa:fa-solid fa-font"><span>Escala tipográfica</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="fontScale" id="fontScaleValue"></output><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></div>
+          </div>
+          <div class="setting">
+            <label for="spacing"><span class="setting-title" data-icon="fa:fa-solid fa-arrows-left-right"><span>Espaciado</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="spacing" id="spacingValue"></output><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></div>
+          </div>
+          <div class="setting">
+            <label for="radius"><span class="setting-title" data-icon="fa:fa-solid fa-square"><span>Redondeo</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="radius" id="radiusValue"></output><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></div>
+          </div>
+          <div class="setting">
+            <label for="width"><span class="setting-title" data-icon="fa:fa-solid fa-ruler-horizontal"><span>Ancho máximo</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="width" id="widthValue"></output><input class="ts-range" id="width" type="range" min="560" max="1200" step="20" value="940" /></div>
+          </div>
+          <div class="setting">
+            <label for="density"><span class="setting-title" data-icon="fa:fa-solid fa-arrows-up-down"><span>Alto de fila</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="density" id="densityValue"></output><input class="ts-range" id="density" type="range" min="44" max="96" step="2" value="50" /></div>
+          </div>
+          <div class="setting">
+            <label for="menuRows"><span class="setting-title" data-icon="fa:fa-solid fa-list"><span>Límite del menú</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="menuRows" id="menuSize"></output> <input class="ts-range" id="menuRows" type="range" min="0" max="12" value="0" /></div>
+          </div>
         </div>
       </details>
       <details id="globalControls" name="appearance-settings" class="ts-disclosure ts-settings-group">
-        <summary><i class="fa-solid fa-list ts-icon" aria-hidden="true"></i><span>Controles y listas</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <summary><i class="fa-solid fa-list ts-icon ts-this-color" aria-hidden="true"></i><span>Controles y listas</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
-      <label>Color de acento<input id="accent" type="color" class="ts-input" /></label>
-      <label>Botones y campos
-        <span class="choice"><select id="fieldStyle" class="ts-select ts-ui-select_css">
-          <option value="auto">Auto</option><option value="dark">Oscuro</option>
-          <option value="bright">Claro</option><option value="dim">Atenuado</option>
-          <option value="outline">Contorno</option>
-        </select></span>
-      </label>
-      <label for="strength"><span>Intensidad</span><output class="ts-range-value" for="strength" id="strengthValue"></output><input class="ts-range" id="strength" type="range" min="0" max="100" /></label>
-      <label>Superficie
-        <span class="choice"><select id="gradient" class="ts-select ts-ui-select_css">
-          <option value="auto">Original</option><option value="soft">Degradado suave</option><option value="flat">Plana</option>
-        </select></span>
-      </label>
-      <label>Controles
-        <span class="choice"><select class="ts-select ts-ui-select_css" id="preset">
-          <option value="classic">Clásicos</option>
-          <option value="studio">Estudio</option>
-          <option value="compact">Compactos</option>
-          <option value="minimal">Minimalista</option>
-        </select></span>
-      </label>
-      <label
-        >Progreso en onda<input class="ts-checkbox" id="wave" type="checkbox" checked
-      /></label>
+          <div class="setting">
+            <label for="optionScale"><span class="setting-title" data-icon="fa:fa-solid fa-list-ul"><span>Alto de opciones</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="optionScale" id="optionScaleValue"></output><input class="ts-range" id="optionScale" type="range" min="75" max="140" step="5" /></div>
+          </div>
+          <div class="setting">
+            <label for="accent"><span class="setting-title" data-icon="fa:fa-solid fa-palette"><span>Color de acento</span></span></label>
+            <div class="setting-control"><input id="accent" type="color" class="ts-input" /></div>
+          </div>
+          <div class="setting">
+            <label for="fieldStyle"><span class="setting-title" data-icon="fa:fa-solid fa-brush"><span>Botones y campos</span></span></label>
+            <div class="setting-control"><span class="choice"><select id="fieldStyle" class="ts-select ts-ui-select_css"> <option value="dark">Oscuro</option> <option value="bright">Claro</option><option value="dim" selected>Atenuado</option> <option value="outline">Contorno</option> </select></span></div>
+          </div>
+          <div class="setting">
+            <label for="strength"><span class="setting-title" data-icon="fa:fa-solid fa-sliders"><span>Intensidad</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="strength" id="strengthValue"></output><input class="ts-range" id="strength" type="range" min="0" max="100" /></div>
+          </div>
+          <div class="setting">
+            <label for="preset"><span class="setting-title" data-icon="fa:fa-solid fa-gamepad"><span>Controles</span></span></label>
+            <div class="setting-control"><span class="choice"><select class="ts-select ts-ui-select_css" id="preset"> <option value="classic">Clásicos</option> <option value="studio">Estudio</option> <option value="compact">Compactos</option> <option value="minimal">Minimalista</option> </select></span></div>
+          </div>
+          <div class="setting">
+            <label for="wave"><span class="setting-title" data-icon="fa:fa-solid fa-wave-square"><span>Progreso en onda</span></span></label>
+            <div class="setting-control"><input class="ts-checkbox" id="wave" type="checkbox" checked /></div>
+          </div>
         </div>
       </details>
       <details id="themeAppearance" name="appearance-settings" class="ts-disclosure ts-settings-group">
-        <summary><i class="fa-solid fa-palette ts-icon" aria-hidden="true"></i><span>Tema avanzado</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <summary><i class="fa-solid fa-palette ts-icon ts-this-color" aria-hidden="true"></i><span>Tema avanzado</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
-      <label>Fondo del panel<input id="panelColor" type="color" class="ts-input" /></label>
-          <label>Fondo interior<input id="surfaceColor" type="color" class="ts-input" /></label>
-          <label>Texto principal<input id="inkColor" type="color" class="ts-input" /></label>
-          <label>Texto secundario<input id="mutedColor" type="color" class="ts-input" /></label>
-          <label for="contrast"><span>Contraste de bordes</span><output class="ts-range-value" for="contrast" id="contrastValue"></output><input class="ts-range" id="contrast" type="range" min="6" max="30" /></label>
-          <label for="thumbnail"><span>Miniaturas</span><output class="ts-range-value" for="thumbnail" id="thumbnailValue"></output><input class="ts-range" id="thumbnail" type="range" min="45" max="95" step="1" /></label>
-          <label for="optionScale"><span>Alto de opciones</span><output class="ts-range-value" for="optionScale" id="optionScaleValue"></output><input class="ts-range" id="optionScale" type="range" min="75" max="140" step="5" /></label>
+          <div class="setting">
+            <label for="coverView"><span class="setting-title" data-icon="fa:fa-solid fa-image"><span>Portada y video flotante</span></span></label>
+            <div class="setting-control"><input class="ts-checkbox" id="coverView" type="checkbox" /></div>
+          </div>
+          <div class="setting">
+            <label for="panelColor"><span class="setting-title" data-icon="fa:fa-solid fa-fill-drip"><span>Fondo del panel</span></span></label>
+            <div class="setting-control"><input id="panelColor" type="color" class="ts-input" /></div>
+          </div>
+          <div class="setting">
+            <label for="surfaceColor"><span class="setting-title" data-icon="fa:fa-solid fa-layer-group"><span>Fondo interior</span></span></label>
+            <div class="setting-control"><input id="surfaceColor" type="color" class="ts-input" /></div>
+          </div>
+          <div class="setting">
+            <label for="inkColor"><span class="setting-title" data-icon="fa:fa-solid fa-heading"><span>Texto principal</span></span></label>
+            <div class="setting-control"><input id="inkColor" type="color" class="ts-input" /></div>
+          </div>
+          <div class="setting">
+            <label for="mutedColor"><span class="setting-title" data-icon="fa:fa-solid fa-align-left"><span>Texto secundario</span></span></label>
+            <div class="setting-control"><input id="mutedColor" type="color" class="ts-input" /></div>
+          </div>
+          <div class="setting">
+            <label for="contrast"><span class="setting-title" data-icon="fa:fa-solid fa-circle-half-stroke"><span>Contraste de bordes</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="contrast" id="contrastValue"></output><input class="ts-range" id="contrast" type="range" min="6" max="30" /></div>
+          </div>
+          <div class="setting">
+            <label for="thumbnail"><span class="setting-title" data-icon="fa:fa-solid fa-images"><span>Miniaturas</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="thumbnail" id="thumbnailValue"></output><input class="ts-range" id="thumbnail" type="range" min="45" max="95" step="1" /></div>
+          </div>
           <div class="ts-settings-reset"><button class="ts-btn ts-btn--primary primary" id="resetTheme" type="button"><i data-icon="reset"></i>Restablecer tema</button></div>
         </div>
       </details>
       <details id="metadata" name="appearance-settings" class="ts-disclosure ts-settings-group">
-        <summary><i class="fa-solid fa-folder ts-icon" aria-hidden="true"></i><span>Metadatos y duraciones</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <summary><i class="fa-solid fa-folder ts-icon ts-this-color" aria-hidden="true"></i><span>Metadatos y duraciones</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body">
         <p>Sin clave se usan los tiempos del JSON y los aprendidos al reproducir. Para consultar playlists completas y tiempos faltantes mediante YouTube Data API, usá una clave restringida a este sitio. Solo se usa en esta pestaña.</p>
-        <label>Clave de YouTube Data API
-          <input class="ts-input" id="apiKey" type="password" autocomplete="off" spellcheck="false">
-        </label>
+          <div class="setting">
+            <label for="apiKey"><span class="setting-title" data-icon="fa:fa-solid fa-key"><span>Clave de YouTube Data API</span></span></label>
+            <div class="setting-control"><input class="ts-input" id="apiKey" type="password" autocomplete="off" spellcheck="false"></div>
+          </div>
         <button class="ts-btn ts-btn--outline" id="prefetch">Consultar lista</button>
         <output id="metadataStatus" role="status"></output>
         </div>
