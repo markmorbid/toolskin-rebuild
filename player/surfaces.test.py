@@ -54,7 +54,7 @@ PAINT = """e=>{
   }
   const ratio=luminance(g.color)/luminance(s.backgroundColor)
   return {bg:s.backgroundColor,fg:s.color,icon:g.color,stroke:g.stroke,fill:g.fill,
-    contrast:Math.max(ratio,1/ratio),focus:e.matches(':focus-visible') && s.outlineStyle!=='none',
+    contrast:Math.max(ratio,1/ratio),focus:e.matches(':focus-visible') && s.outlineStyle==='none',transform:g.transform,
     opacity:Number(s.opacity),hover:e.matches(':hover')}
 }"""
 
@@ -75,7 +75,7 @@ def check(page, width, theme, preset):
     page.keyboard.press('Tab')
     button.focus()
     focus = button.evaluate(PAINT)
-    assert focus['focus'], focus
+    assert focus['focus'] and focus['transform'] != rest['transform'], focus
     button.evaluate("e=>e.disabled=true")
     disabled = button.evaluate(PAINT)
     assert disabled['opacity'] < rest['opacity'] and disabled['bg']==rest['bg']

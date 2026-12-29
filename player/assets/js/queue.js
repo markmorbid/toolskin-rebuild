@@ -1,5 +1,5 @@
 import { loadCover } from './metadata.js'
-import { icon, button } from './icons.js'
+import { icon, button } from './icons.js?v=L021'
 
 const $ = (id) => document.getElementById(id)
 const normalize = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
@@ -62,7 +62,7 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
 
   function setPinned(on) {
     pinned = on
-    $('compact').hidden = $('undock').hidden = !on
+    $('compact').hidden = $('undock').hidden = !on || drawer.hasAttribute('data-locked')
     $('dock').setAttribute('aria-pressed', on)
     $('dock').lastElementChild.textContent = on ? 'Desfijar' : 'Fijar'
     $('dock').setAttribute('aria-label', on ? 'Desfijar del player' : 'Fijar en player')
@@ -71,7 +71,29 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
     reveal()
   }
 
+  // Keep the full queue in normal flow independently of the compact track list.
+  function setLocked(on) {
+    if (drawer.open) drawer.close()
+    drawer.toggleAttribute('data-locked',on)
+    drawer.setAttribute('closedby',on ? 'none' : 'any')
+    $('lock').setAttribute('aria-pressed',on)
+    button($('lock'),on ? 'lock' : 'unlock',on ? 'Desanclar panel' : 'Anclar panel a la pantalla')
+    $('dismiss').hidden = $('dock').hidden = on
+    if (on) drawer.show()
+    else drawer.showModal()
+    $('openQueue').setAttribute('aria-expanded','true')
+    setPinned(pinned)
+    $('lock').focus({preventScroll:true})
+  }
+  $('lock').onclick = () => {
+    setLocked(!drawer.hasAttribute('data-locked'))
+    save()
+  }
   $('openQueue').onclick = () => {
+    if (drawer.hasAttribute('data-locked')) {
+      drawer.scrollIntoView({block:'nearest'})
+      return $('lock').focus({preventScroll:true})
+    }
     if (drawer.open) return drawer.close()
     drawer.showModal()
     $('openQueue').setAttribute('aria-expanded', 'true')
@@ -197,5 +219,5 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
     }
     updateStatus(playing, $('state').textContent)
   }
-  return { render, reveal, setPinned, updateStatus, updateTime, get pinned() { return pinned } }
+  return { render, reveal, setPinned, setLocked, get locked() { return drawer.hasAttribute("data-locked") }, updateStatus, updateTime, get pinned() { return pinned } }
 }

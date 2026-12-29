@@ -66,3 +66,11 @@ Editar en un borrador separado de la reproducción. Mantener el origen, identida
 El acento elegido y la onda son globales. Los ajustes avanzados de paleta, contraste y proporciones tienen ámbito de tema. El menú se adapta al espacio salvo elección explícita. El resumen abierto se fija al área desplazable. En filas de rango, usar una columna común de etiquetas y otra para el badge y la pista. Asociar la etiqueta explícitamente al input cuando hay un output. Derivar el thumb de la pista y conservar un área táctil mínima de 44 px. Probar desplazamiento vertical y arrastre horizontal.
 
 En Rebuild ejecutar groups.test.py, editor.test.py, geometry.test.py, settings.test.py y sources.test.mjs junto a las regresiones de L019. El 37 % de columna, el 24 % de altura relativa de pista y el 120 % de thumb son propuestas de Waveline sujetas a revisión visual.
+
+### L021 · Interacción táctil, superficies y panel persistente
+
+En la interfaz de Waveline, evitar el resaltado táctil y la selección accidental manteniendo los campos editables. El foco de teclado debe seguir siendo perceptible mediante texto, icono o superficie. No pintar el contorno de botones internos transparentes. Conservar separadores y bordes estructurales. No trasladar una supresión de foco global al Core.
+
+Separar el área nativa de interacción de la marca del range. Probar arrastre desde el borde antes de soltar y desplazamiento vertical. El valor nunca intercepta el puntero. El separador ocupa toda la celda de etiqueta. Con poco espacio, apilar la etiqueta y mover valor y flecha al costado de la pista. Comprobar el tamaño de lectura del diálogo por separado en escritorio.
+
+Aplicar las variantes de reposo en el nodo que pinta el grupo mediante las derivaciones de superficie existentes. Preservar los estados semánticos. Resolver muestras de la instancia activa, comprobar alfa y persistencia. El transporte no decide si cerrar una lista. Al anclar, retirar offsets flotantes y verificar recarga, ausencia de superposición y continuidad del iframe. Ver interaction.test.py y regresiones L020. Alcance experimental de Waveline, pendiente de aprobación.

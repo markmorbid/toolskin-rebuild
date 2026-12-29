@@ -1,12 +1,12 @@
 import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=L020'
 import { mergeRemote, restoreBackup, validate } from './sources.js?v=L020b'
 import { bindEditor } from './editor.js?v=L020b'
-import { queue, clock } from './queue.js?v=L020'
+import { queue, clock } from './queue.js?v=L021'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
-import { icon, button } from './icons.js?v=L019'
-import { appearance } from './appearance.js?v=L020'
-import { movableDeck } from './window-position.js?v=L016'
+import { icon, button } from './icons.js?v=L021'
+import { appearance } from './appearance.js?v=L021'
+import { movableDeck } from './window-position.js?v=L021'
 const $ = (id) => document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach((el) => {
   if (el.title) button(el, el.dataset.icon, el.title)
@@ -86,6 +86,7 @@ function save() {
         likes,
         selected,
         pinned: playlist.pinned,
+        locked: playlist.locked,
         videoViews,
         styles,
         skin: $('skin').value,
@@ -706,7 +707,6 @@ async function start(i, refresh = false, allowSnapshot = true) {
         },
         onAutoplayBlocked() {
           if (attempt !== version || !ready) return
-          if ($('drawer').open) $('drawer').close()
           status('Pulsá reproducir')
           $('note').textContent = 'Tocá Play de nuevo o iniciá el video directamente en YouTube.'
         },
@@ -731,7 +731,6 @@ async function start(i, refresh = false, allowSnapshot = true) {
             status('En pausa')
           }
           if (data === 1) {
-            if (!lab && $('drawer').open) $('drawer').close()
             checkpoint(true)
             showVideo(true)
             clearTimeout(timeout)
@@ -816,6 +815,7 @@ async function init() {
         ? { [saved.skin]: true } : {})
       styles = saved.styles || {}
       playlist.setPinned(saved.pinned === true)
+      if (saved.locked) playlist.setLocked(true)
       const demos = await examples().catch(() => [])
       // Apply catalog metadata by video ID without replacing user titles or lists.
       const known = new Map()

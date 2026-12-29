@@ -10,6 +10,7 @@
   display: none !important;
 }
 body {
+  --deck-touch: 44px;
   margin: 0;
   min-height: 100svh;
   display: grid;
@@ -91,9 +92,34 @@ button {
   gap: var(--ts-btn-gap);
 }
 
-:focus-visible {
-  outline: 2px solid var(--ts-accent);
-  outline-offset: -2px;
+/* Keep structural outlines (artwork, video) and native keyboard behavior. */
+body, body * {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body :is(input:not([type]), input:is([type=text],[type=search],[type=password],[type=url],[type=number]), textarea, [contenteditable=true], #note, #error) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+body :is(button, select, option, summary, label, input, textarea, a, [tabindex], .choice, .search, .ts-file, dialog) {
+  outline: none;
+}
+body :is(button, summary, select, a, [tabindex], .ts-checkbox):focus-visible,
+.choice:has(select:focus-visible), .ts-file:has(input:focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+body :is(button, summary):focus-visible :is(svg, .ts-icon) { transform: scale(.8); }
+body input[type=checkbox]:focus-visible { accent-color: var(--ts-accent); filter: brightness(1.4); }
+.row:has(:focus-visible):not([aria-current=true]), #locate:focus-visible {
+  background: var(--ts-this-bg-hover);
+}
+#locate, .row > button:first-child, #choices button {
+  --ts-btn-border-hover: transparent;
+  --ts-btn-border-active: transparent;
+  --ts-btn-bg-active: transparent;
+  --ts-btn-color-active: var(--ts-text-accent);
 }
 svg {
   width: 18px;
@@ -309,11 +335,7 @@ h1 {
   opacity: 0;
   --ts-range-thumb: 0px;
 }
-.timeline:focus-within {
-  outline: 2px solid var(--ts-accent);
-  outline-offset: 2px;
-  border-radius: var(--ts-radius-xs);
-}
+.timeline:has(:focus-visible), input[type=range]:focus-visible { filter: brightness(1.15); }
 .time {
   gap: var(--ts-sp-3);
   color: var(--ts-text-secondary);
@@ -343,7 +365,7 @@ input[type='range'] {
   accent-color: var(--ts-accent);
 }
 /* The seek/volume rail keeps its original size; settings ranges use intrinsic height and padding. */
-:is(#seek, #volume) { height: 20px; }
+#seek, #alpha { height: var(--deck-touch); touch-action: pan-y; }
 input::-webkit-slider-thumb {
   appearance: none;
   width: var(--ts-range-thumb);
@@ -390,7 +412,7 @@ input::-moz-range-thumb {
   direction: rtl;
   touch-action: none;
   height: clamp(80px, 16svh, 136px);
-  width: calc(var(--ts-sp-5) * 2);
+  width: max(var(--deck-touch), calc(var(--ts-sp-5) * 2));
   background: linear-gradient(to top, var(--ts-accent) var(--fill, 0%), var(--ts-this-bg-border) 0)
     center / var(--ts-sp-1) 100% no-repeat;
 }
@@ -542,43 +564,73 @@ textarea,
   --ts-range-label-width: 37%;
   --ts-range-track: calc(var(--ts-input-h) * .24);
   --ts-range-handle: calc(var(--ts-range-track) * 1.2);
-  --ts-range-hit: max(44px, var(--ts-input-h));
+  --ts-range-hit: max(var(--deck-touch), var(--ts-input-h));
 }
 #appearance .ts-settings-fields > label:has(> .ts-range) {
   display: grid;
-  grid-template-columns: minmax(0, var(--ts-range-label-width)) minmax(0, 1fr);
-  column-gap: var(--ts-sp-3);
-  row-gap: 0;
-  padding: var(--ts-sp-2) var(--ts-modal-pad) var(--ts-sp-1);
+  grid-template-columns: minmax(0, min(15rem, var(--ts-range-label-width))) minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
 }
 #appearance label:has(> .ts-range) > span {
   grid-row: 1 / 3;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: var(--ts-sp-3) var(--ts-modal-pad);
+  border-inline-end: var(--ts-sp-px) solid var(--ts-border-1);
   overflow-wrap: anywhere;
   color: var(--ts-text-primary);
   text-wrap: balance;
 }
-#appearance .ts-range-value { justify-self: end; }
+#appearance .ts-range-value {
+  justify-self: end;
+  margin: var(--ts-sp-2) var(--ts-modal-pad) 0;
+  z-index: 1;
+}
+#appearance .ts-range-value::after { pointer-events: none; }
 #appearance .ts-range {
   grid-column: 2;
-  min-block-size: var(--ts-range-hit);
+  width: calc(100% - 2 * var(--ts-modal-pad));
+  margin-inline: var(--ts-modal-pad);
+  height: var(--ts-range-hit);
   align-self: start;
-  margin-block-start: calc(var(--ts-range-handle) / 2 + var(--ts-sp-2) - var(--ts-range-hit) / 2);
-  padding-block: calc((var(--ts-range-hit) - var(--ts-range-handle)) / 2);
+  margin-block: calc(var(--ts-range-handle) / 2 + var(--ts-sp-2) - var(--ts-range-hit) / 2) var(--ts-sp-1);
+  padding: 0;
   background-size: 100% var(--ts-range-track);
-  border-radius: var(--ts-radius-sm);
   touch-action: pan-y;
+  --handle-paint: linear-gradient(var(--ts-text-primary) 0 0) center / 100% var(--ts-range-handle) no-repeat;
 }
+/* Native thumb spans the hit area. Paint only the small vertical mark. */
 #appearance .ts-range::-webkit-slider-thumb {
   width: calc(var(--ts-range-track) * .56);
-  height: var(--ts-range-handle);
-  border-radius: var(--ts-radius-sm);
-  background: var(--ts-text-primary);
+  height: var(--ts-range-hit);
+  border-radius: 0;
+  background: var(--handle-paint);
 }
 #appearance .ts-range::-moz-range-thumb {
   width: calc(var(--ts-range-track) * .56);
-  height: var(--ts-range-handle);
-  border-radius: var(--ts-radius-sm);
-  background: var(--ts-text-primary);
+  height: var(--ts-range-hit);
+  border-radius: 0;
+  background: var(--handle-paint);
+}
+@container ts-modal-body (width < 21rem) {
+  #appearance .ts-settings-fields > label:has(> .ts-range) {
+    grid-template-columns: minmax(0,1fr) auto;
+    padding-block: var(--ts-sp-2);
+  }
+  #appearance label:has(> .ts-range) > span {
+    grid-area: 1 / 1 / 2 / -1;
+    border: none;
+    padding-block: var(--ts-sp-1);
+  }
+  #appearance .ts-range { grid-area: 2 / 1; margin-block: 0; }
+  #appearance .ts-range-value { grid-area: 2 / 2; margin-block: 0; margin-inline-start: 0; align-self: center; }
+  #appearance .ts-range-value::after {
+    inset: 50% 100% auto auto;
+    transform: translateY(-50%);
+    border-color: transparent var(--ts-range-value-bg) transparent transparent;
+  }
 }
 #appearance input[type='color'] {
   width: calc(var(--ts-input-h) * 2);
@@ -696,7 +748,7 @@ textarea,
   --ts-modal-drawer-inset: clamp(var(--ts-sp-2), min(10vw, 100vw - 300px), var(--ts-sp-12, 3rem));
   --pad: clamp(0.75rem, 4vw, 1.25rem);
 }
-body:has(#drawer[open]) {
+body:has(#drawer:modal) {
   overflow: hidden;
 }
 /* A short, scoped spatial transition remains enabled even with reduced motion.
@@ -940,7 +992,7 @@ body:has(#drawer[open]) {
   align-items: center;
   width: 46%;
 }
-#preset { padding-inline-start: var(--ts-input-pad-x); field-sizing: fixed; }
+#appearance .choice select { width: 100%; min-width: 0; padding-inline-start: var(--ts-input-pad-x); field-sizing: fixed; }
 #metadata { margin: 0; }
 
 #metadata p, #metadataStatus { color: var(--ts-text-secondary); font-size: var(--ts-fs-md); line-height: var(--ts-lh); }
@@ -1161,7 +1213,7 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
 }
 .edit-row :is(small, time) { font: var(--ts-fs) var(--mono); color: var(--ts-text-secondary); }
 .edit-row button { --ts-btn-pad-x-ratio: 0; }
-.edit-row .ts-input:not(:hover,:focus-within) { --ts-input-bg: transparent; --ts-input-border: var(--ts-border-1); }
+
 #addTrack { --ts-btn-gap: var(--ts-sp-2); }
 #advanced { overflow: visible; }
 #advanced summary { padding-inline: var(--ts-modal-pad); }
@@ -1176,4 +1228,99 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
 @container editor (width < 23rem) {
   #addTrack { --ts-btn-pad-x-ratio: .38; }
   #addTrack i { display: none; }
+}
+
+#drawer[data-locked] {
+  position: relative;
+  inset: auto;
+  width: min(100%, var(--deck-width));
+  height: min(84dvh, 54rem);
+  margin: 0;
+  border: 1px solid var(--ts-border-1);
+  border-radius: var(--ts-radius-lg);
+  box-shadow: none;
+  animation: none;
+  transition: none;
+  transform: none;
+}
+body:has(#drawer[data-locked]) { gap: var(--pad); }
+@media (min-width: 960px) {
+  body:has(#drawer[data-locked]) {
+    grid-template-columns: minmax(0, var(--deck-width)) clamp(22rem, 32vw, 30rem);
+    justify-content: center;
+  }
+}
+@media (min-width: 700px) {
+  #appearance, #editor, #colors {
+    --ts-btn-scale: 1.18;
+    --ts-fs: calc(var(--ts-fs-base) * 1.25 * var(--ts-font-scale));
+    --ts-fs-lg: calc(1.1 * var(--ts-fs));
+    --ts-fs-md: var(--ts-fs);
+    --ts-modal-pad: var(--ts-sp-5);
+    font-size: var(--ts-fs);
+  }
+  #appearance { --ts-modal-max-w: clamp(35rem, calc(var(--deck-width) * .76), 52rem); }
+  #editor { --ts-modal-max-w: clamp(38rem, var(--deck-width), 62rem); }
+}
+
+#appearance .color-row {
+  display: flex;
+  gap: var(--ts-sp-2);
+  align-items: center;
+  padding: var(--ts-sp-3) var(--ts-modal-pad);
+  border-block-end: var(--ts-sp-px) solid var(--ts-border-1);
+  font-size: var(--ts-fs-lg);
+}
+.color-row label { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--ts-sp-2); }
+.color-row .ts-btn { --ts-btn-pad-x-ratio: 0; width: var(--ts-btn-h); }
+#colors .ts-modal__body { padding: var(--ts-modal-pad); }
+#colors .color-entry { display: flex; gap: var(--ts-sp-3); }
+#customColor { width: calc(2 * var(--ts-input-h)); padding: 0; }
+#hex { min-width: 0; flex: 1; font-family: var(--mono); }
+#colors label { display: flex; justify-content: space-between; }
+#colors output { pointer-events: none; }
+#colors #applyColor { flex: 1; }
+#swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(var(--deck-touch), var(--ts-btn-h)),1fr)); gap: var(--ts-sp-2); }
+#swatches strong { grid-column: 1 / -1; padding-block: var(--ts-sp-2); }
+#swatches button {
+  --ts-btn-pad-x-ratio: 0;
+  --ts-btn-bg: var(--sample);
+  transition: none;
+  --ts-btn-border: var(--ts-border-3);
+  min-block-size: var(--deck-touch);
+}
+#swatches button:is(:hover,:focus-visible) { transform: scale(.88); }
+#swatches button[aria-pressed=true]::after {
+  content: "";
+  width: var(--ts-btn-icon-size);
+  height: var(--ts-btn-icon-size);
+  background: var(--ts-on-surface);
+  mask: var(--ts-icon-svg-check) center / contain no-repeat;
+}
+#colors .color-entry::before {
+  content: "";
+  width: var(--ts-sp-3);
+  height: var(--ts-input-h);
+  border-radius: var(--ts-radius-sm);
+  background: var(--sample);
+}
+#appearance .color-row input[type=color] { background: var(--sample); }
+#appearance input[type=color]::-webkit-color-swatch { opacity: 0; }
+#appearance input[type=color]::-moz-color-swatch { opacity: 0; }
+.color-row input:focus-visible { transform: scale(.9); }
+#sampleName { font: var(--ts-fs-md) var(--mono); color: var(--ts-text-secondary); overflow-wrap: anywhere; }
+#appearance .ts-settings-fields > .color-row { color: var(--ts-text-primary); }
+#colors .ts-modal__body { display: flex; flex-direction: column; }
+#colors .ts-modal__body > * { flex: none; }
+#colors .color-entry::before { width: var(--ts-sp-5); }
+#colors .ts-modal__title { white-space: normal; }
+#colors :is(#hex,#customColor) { height: var(--ts-input-h); }
+/* At half opacity or less the panel dominates. Keep labels and actions legible. */
+:root[data-soft-accent] :is(.status, #elapsed, #activeState, #position, #error,
+  .row[aria-current=true] .name, .row[aria-current=true] .number, #openQueue, #openQueue .icon-list) {
+  color: var(--ts-text-primary);
+}
+:root[data-soft-accent] :is(.primary, #queuePlay, #lock, .ts-settings-group > summary, #video, #play) {
+  --ts-on-accent: var(--ts-text-primary);
+  --ts-btn-color-active: var(--ts-text-primary);
 }

@@ -187,7 +187,7 @@ def roundtrip(browser,url):
         q('#rows .row .name').nth(1).click()
         p.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
         p.evaluate("window.frame=document.querySelector('#embed iframe');window.before=calls.join();seek.value=42;seek.dispatchEvent(new Event('input'))")
-        q('#openQueue').click()
+        assert q('#drawer').is_visible()
     def restore():
         q('#files').click()
         q('#upload').set_input_files({'name':'copia.json','mimeType':'application/json','buffer':backup})

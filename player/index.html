@@ -7,10 +7,10 @@
     <title>Waveline · Toolskin</title>
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=L020" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=L020" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L020" />
-    <script type="module" src="assets/js/deck.js?v=L020b"></script>
+    <link rel="stylesheet" href="assets/css/themes.css?v=L021" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=L021" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L021" />
+    <script type="module" src="assets/js/deck.js?v=L021"></script>
   </head>
   <body>
     <main class="ts-ui-panel" inert aria-busy="true">
@@ -171,6 +171,7 @@
     <dialog id="drawer" class="ts-modal ts-modal--drawer" aria-labelledby="drawerTitle" closedby="any">
       <header class="ts-modal__header ts-header">
         <strong id="drawerTitle" class="ts-modal__title">Playlists</strong>
+        <button class="ts-btn ts-btn--ghost ts-modal__action" id="lock" title="Anclar panel a la pantalla" aria-pressed="false" data-icon="unlock"></button>
         <button class="ts-btn ts-btn--ghost ts-modal__action" id="dock" aria-controls="compact" aria-label="Fijar en player">
           <i data-icon="dock"></i><span data-ts-compact-label>Fijar</span>
         </button>
@@ -330,6 +331,19 @@
         <summary><i class="fa-solid fa-list ts-icon" aria-hidden="true"></i><span>Controles y listas</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
       <label>Color de acento<input id="accent" type="color" class="ts-input" /></label>
+      <label>Botones y campos
+        <span class="choice"><select id="fieldStyle" class="ts-select ts-ui-select_css">
+          <option value="auto">Auto</option><option value="dark">Oscuro</option>
+          <option value="bright">Claro</option><option value="dim">Atenuado</option>
+          <option value="outline">Contorno</option>
+        </select></span>
+      </label>
+      <label for="strength"><span>Intensidad</span><output class="ts-range-value" for="strength" id="strengthValue"></output><input class="ts-range" id="strength" type="range" min="0" max="100" /></label>
+      <label>Superficie
+        <span class="choice"><select id="gradient" class="ts-select ts-ui-select_css">
+          <option value="auto">Original</option><option value="soft">Degradado suave</option><option value="flat">Plana</option>
+        </select></span>
+      </label>
       <label>Controles
         <span class="choice"><select class="ts-select ts-ui-select_css" id="preset">
           <option value="classic">Clásicos</option>
@@ -371,6 +385,21 @@
       <footer class="ts-modal__footer">
         <button class="ts-btn ts-btn--primary primary" id="reset"><i data-icon="reset"></i>Restablecer ajustes globales</button>
       </footer>
+    </dialog>
+    <dialog id="colors" class="ts-modal" aria-labelledby="colorTitle">
+      <header class="ts-modal__header ts-header">
+        <strong class="ts-modal__title" id="colorTitle">Color</strong>
+        <button class="ts-btn ts-btn--ghost ts-modal__close" id="cancelColor" data-icon="close" title="Cancelar"></button>
+      </header>
+      <div class="ts-modal__body">
+        <div class="color-entry"><input id="customColor" class="ts-input" type="color" aria-label="Color personalizado">
+          <input id="hex" class="ts-input" aria-label="Color hexadecimal" maxlength="9" spellcheck="false"></div>
+        <output id="sampleName"></output>
+        <label for="alpha">Opacidad <output for="alpha"></output></label>
+        <input id="alpha" type="range" min="0" max="100" />
+        <div id="swatches"></div>
+      </div>
+      <footer class="ts-modal__footer"><button id="applyColor" class="ts-btn ts-btn--primary primary">Aplicar color</button></footer>
     </dialog>
   </body>
 </html>

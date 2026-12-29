@@ -12,6 +12,8 @@ const paths = {
   palette: 'M12 22A10 10 0 1 1 22 12Q22 16 17 16T14 20Q15 22 12 22M6 12h.5M9 7h.5M15 7h.5M18 11h.5',
   right: 'M9 5l7 7-7 7',
   left: 'M15 5l-7 7 7 7',
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  unlock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0M12 14v3',
   dock: 'M3 4h18v16H3ZM3 14h18M9 17h6',
   undock: 'M3 4h18v16H3ZM15 4v16M18 9v6',
   plus: 'M5 12h14M12 5v14',

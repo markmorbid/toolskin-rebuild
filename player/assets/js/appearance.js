@@ -1,7 +1,9 @@
+import './colors.js?v=L021'
 const $ = (id) => document.getElementById(id)
 const root = document.documentElement
 const globalDefaults = {
   uiScale: 100, fontScale: 100, spacing: 100, radius: 100,
+  fieldStyle: 'auto', strength: 12, gradient: 'auto',
   width: 940, density: 50, menuRows: 0, preset: 'classic', wave: true,
 }
 const palette = {
@@ -35,7 +37,9 @@ export function appearance(styles, save) {
   if (!Object.hasOwn(global,'accent')) global.accent = settings.accent || null
   for (const [id,token] of Object.entries({...palette,accent:'--ts-accent'})) {
     root.style.removeProperty(token)
-    $(id).value = (id==='accent' ? global.accent : settings[id]) || getComputedStyle(root).getPropertyValue(token).trim()
+    const color = (id==='accent' ? global.accent : settings[id]) || getComputedStyle(root).getPropertyValue(token).trim()
+    $(id).value = color.slice(0,7)
+    $(id).dataset.alpha = color.slice(7) || 'ff'
   }
   for (const [id,[,fallback]] of Object.entries(ratios)) {
     $(id).value = settings[id] ?? fallback ?? (matchMedia('(max-width: 400px)').matches ? 60 : 68)
@@ -44,6 +48,7 @@ export function appearance(styles, save) {
     'Avanzado · ' + $('skin').selectedOptions[0].textContent
   function apply() {
     root.style.setProperty('--ts-accent',global.accent || '')
+    root.toggleAttribute('data-soft-accent',parseInt(global.accent?.slice(7) || 'ff',16) <= 128)
     for (const [id,token] of Object.entries(palette)) root.style.setProperty(token,settings[id] || '')
     for (const [id,[token]] of Object.entries(ratios)) {
       const value = $(id).value
@@ -67,6 +72,17 @@ export function appearance(styles, save) {
     $('menuSize').textContent = +rows ? rows + ' filas' : 'Auto'
     $('menuRows').setAttribute('aria-valuetext', $('menuSize').textContent)
     root.dataset.controls = $('preset').value
+    root.dataset.fields = $('fieldStyle').value
+    root.dataset.gradient = $('gradient').value
+    const strength = $('strength').value+'%'
+    root.style.setProperty('--field-strength',strength)
+    root.style.setProperty('--field-factor',$('strength').value/100)
+    $('strengthValue').value = strength
+    $('strength').setAttribute('aria-valuetext',strength)
+    $('strength').closest('label').hidden = ['auto','outline'].includes(root.dataset.fields)
+    for (const input of $('appearance').querySelectorAll('[type=color]')) {
+      input.style.setProperty('--sample',input.value+input.dataset.alpha)
+    }
     for (const range of $('appearance').querySelectorAll('[type=range]')) {
       const ratio = (range.value - range.min) / (range.max - range.min)
       range.style.setProperty('--fill', ratio * 100 + '%')
@@ -77,19 +93,21 @@ export function appearance(styles, save) {
   $('settings').onclick = () => $('appearance').showModal()
   $('done').onclick = () => $('appearance').close()
   $('appearance').oninput = ({ target }) => {
+    const value = target.type==='color' && target.dataset.alpha!=='ff' ? target.value+target.dataset.alpha : target.value
     if (target.id === 'accent') {
-      global.accent = target.value
+      global.accent = value
     } else if (Object.hasOwn(palette,target.id) || Object.hasOwn(ratios,target.id)) {
-      settings[target.id] = target.value
+      settings[target.id] = value
       styles[skin] = settings
     } else if (Object.hasOwn(globalDefaults, target.id)) {
       global[target.id] = target.type === 'checkbox' ? target.checked : target.value
     } else return
     apply()
-    save()
+    // Keep the drag synchronous without serializing the whole library on every move.
+    if (target.type !== 'range') save()
   }
   $('appearance').onchange = ({target}) => {
-    if (target.id === 'accent' || Object.hasOwn(globalDefaults, target.id)) save()
+    if (target.type === 'range') save()
   }
   $('reset').onclick = () => {
     styles.global = { ...globalDefaults, accent:null }
