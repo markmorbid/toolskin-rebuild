@@ -7,10 +7,11 @@
     <title>Waveline · Toolskin</title>
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=L022" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=L022" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L022" />
-    <script type="module" src="assets/js/deck.js?v=L022"></script>
+    <link rel="stylesheet" href="assets/css/themes.css?v=L023" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=L023" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L023" />
+    <link rel="stylesheet" href="assets/css/palette.css?v=L023" />
+    <script type="module" src="assets/js/deck.js?v=L023"></script>
   </head>
   <body>
     <main class="ts-ui-panel" inert aria-busy="true">
@@ -83,7 +84,7 @@
                   disabled
                 />
               </span>
-              <span class="timenum" role="timer" aria-label="Tiempo transcurrido y total"><span id="elapsed">00:00</span>/<span id="duration">--:--</span></span>
+              <span class="timenum" role="timer" aria-label="Tiempo transcurrido y total"><span id="elapsed">00:00</span><span class="time-divider">/</span><span id="duration">--:--</span></span>
             </div>
           </div>
           <div class="transport-dock">
@@ -342,11 +343,14 @@
           </div>
           <div class="setting">
             <label for="fieldStyle"><span class="setting-title" data-icon="fa:fa-solid fa-brush"><span>Botones y campos</span></span></label>
-            <div class="setting-control"><span class="choice"><select id="fieldStyle" class="ts-select ts-ui-select_css"> <option value="dark">Oscuro</option> <option value="bright">Claro</option><option value="dim" selected>Atenuado</option> <option value="outline">Contorno</option> </select></span></div>
-          </div>
-          <div class="setting">
-            <label for="strength"><span class="setting-title" data-icon="fa:fa-solid fa-sliders"><span>Intensidad</span></span></label>
-            <div class="setting-control"><output class="ts-range-value" for="strength" id="strengthValue"></output><input class="ts-range" id="strength" type="range" min="0" max="100" /></div>
+            <div class="setting-control field-style">
+              <span class="choice"><select id="fieldStyle" class="ts-select ts-ui-select_css"> <option value="dark">Oscuro</option> <option value="bright">Claro</option><option value="dim" selected>Atenuado</option> <option value="outline">Contorno</option> </select></span>
+              <div class="strength">
+                <label for="strength" hidden>Intensidad de botones y campos</label>
+                <output class="ts-range-value" for="strength" id="strengthValue"></output>
+                <input class="ts-range" id="strength" type="range" aria-label="Intensidad de botones y campos" min="0" max="100" />
+              </div>
+            </div>
           </div>
           <div class="setting">
             <label for="preset"><span class="setting-title" data-icon="fa:fa-solid fa-gamepad"><span>Controles</span></span></label>
@@ -362,8 +366,8 @@
         <summary><i class="fa-solid fa-palette ts-icon ts-this-color" aria-hidden="true"></i><span>Tema avanzado</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
           <div class="setting">
-            <label for="coverView"><span class="setting-title" data-icon="fa:fa-solid fa-image"><span>Portada y video flotante</span></span></label>
-            <div class="setting-control"><input class="ts-checkbox" id="coverView" type="checkbox" /></div>
+            <label for="coverView"><span class="setting-title" data-icon="fa:fa-solid fa-image"><span>Modo portada</span></span></label>
+            <div class="setting-control"><small id="coverHelp">Usa la portada de fondo y abre el video en una ventana flotante.</small><input class="ts-checkbox" id="coverView" type="checkbox" aria-describedby="coverHelp" /></div>
           </div>
           <div class="setting">
             <label for="panelColor"><span class="setting-title" data-icon="fa:fa-solid fa-fill-drip"><span>Fondo del panel</span></span></label>
@@ -418,11 +422,17 @@
         <div class="color-entry"><input id="customColor" class="ts-input" type="color" aria-label="Color personalizado">
           <input id="hex" class="ts-input" aria-label="Color hexadecimal" maxlength="9" spellcheck="false"></div>
         <output id="sampleName"></output>
+        <div class="paint-controls">
+          <span class="choice"><select class="ts-select ts-ui-select_css" id="paintMode" aria-label="Aplicar como">
+            <option value="direct">Directo</option><option value="this-bg">This BG</option><option value="accent">Accent</option>
+          </select></span>
+          <span class="choice" hidden><select class="ts-select ts-ui-select_css" id="paintVariant" aria-label="Variante"></select></span>
+        </div>
         <label for="alpha">Opacidad <output for="alpha"></output></label>
         <input id="alpha" type="range" min="0" max="100" />
         <div id="swatches"></div>
       </div>
-      <footer class="ts-modal__footer"><button id="applyColor" class="ts-btn ts-btn--primary primary">Aplicar color</button></footer>
+      <footer class="ts-modal__footer"><span id="resultColor" role="img" aria-label="Resultado"></span><button id="applyColor" class="ts-btn ts-btn--primary primary">Aplicar color</button></footer>
     </dialog>
   </body>
 </html>

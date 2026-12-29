@@ -56,7 +56,7 @@ nav,
   gap: var(--ts-sp-3);
 }
 .brand {
-  width: 1.4em;
+  width: 1.7em;
   height: auto;
   color: var(--ts-accent);
 }
@@ -265,7 +265,12 @@ iframe {
   box-shadow: 0 0 0 var(--ts-sp-px) var(--ts-this-color-border),
     0 0 var(--ts-sp-2) var(--ts-this-color-bg);
 }
-#video { flex: none; }
+#video {
+  flex: none;
+  --ts-btn-bg-active: var(--ts-border-1);
+  --ts-btn-color-active: var(--ts-text-primary);
+}
+#video[aria-pressed=false]::before { color: var(--ts-text-muted); }
 #info-toggle[aria-expanded=false] i {
   transform: rotate(180deg);
 }
@@ -564,9 +569,9 @@ textarea,
 }
 .setting {
   display: grid;
-  grid-template-columns: min(43%, 17rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
   color: var(--ts-text-primary);
-  font-size: var(--ts-fs-lg);
+  font-size: var(--ts-fs-md);
   line-height: var(--ts-lh);
   border-block-end: var(--ts-sp-px) solid var(--ts-border-1);
 }
@@ -585,8 +590,19 @@ textarea,
   text-wrap: balance;
 }
 .setting-title .ts-icon { color: var(--ts-text-secondary); }
+#coverHelp {
+  font: inherit;
+  font-size: .9em;
+  text-wrap: pretty;
+  color: var(--ts-text-secondary);
+}
+.setting-control:has(#coverView) { gap: var(--ts-sp-3); }
+#coverView { flex: none; }
+.setting-control.field-style { flex-direction: column; }
+.field-style .choice, .strength { inline-size: 100%; }
+.strength { display: flex; }
 .setting-control { justify-content: flex-end; gap: var(--ts-sp-2); }
-.setting-control:has(.ts-range) {
+.setting-control:has(> .ts-range), .strength {
   flex-direction: column;
   justify-content: center;
   gap: 0;
@@ -619,7 +635,7 @@ textarea,
   .setting { grid-template-columns: minmax(0,1fr); }
   .setting > label { border: none; padding-block-end: 0; }
   .setting-control { justify-content: flex-start; }
-  .setting-control:has(.ts-range) {
+  .setting-control:has(> .ts-range), .strength {
     flex-direction: row-reverse;
     gap: var(--ts-sp-3);
     padding-block: 0 var(--ts-sp-1);
@@ -713,11 +729,17 @@ textarea,
   header .choice i, #video i {display: none}
   header .choice:has(> i) select {padding-inline-start: var(--ts-input-pad-x)}
 }
+@container (max-width: 420px) {
+  .time { flex-direction: column; align-items: stretch; gap: var(--ts-sp-1); }
+  .timeline { flex: none; }
+  .timenum { justify-content: space-between; }
+  .time-divider { display: none; }
+}
 @container (max-width: 340px) {
-  main > header #video { --ts-btn-pad-x-ratio: 0; --ts-btn-pad-y-ratio: 0; width: var(--ts-btn-h); }
+  main > header #video { --ts-btn-pad-x-ratio: 0; --ts-btn-pad-y-ratio: 0; width: calc(var(--ts-btn-h) * 1.25); }
   main > header #video span { display: none; }
   main > header #video i { display: inline-flex; }
-  .time { gap: var(--ts-sp-2); }
+
   #queue .choice i { display: none; }
   #queue .choice > select { padding-inline-start: var(--ts-input-pad-x); }
   #queue #position { padding-inline: var(--ts-sp-2); }
@@ -1128,9 +1150,10 @@ main > header :is(#video, #settings, [data-icon="close"]) {
   min-block-size: 0;
   --ts-btn-gap: var(--ts-sp-2);
 }
-main > header .choice {
+:root[data-fields] main > header .choice {
   --ts-this-bg: var(--ts-bg-1);
-  --ts-input-bg-rest: var(--ts-this-bg-dim);
+  --ts-input-bg-rest: transparent;
+  --ts-input-color-rest: var(--ts-text-primary);
   border-radius: 0;
   block-size: 100%;
   min-block-size: 0;
@@ -1169,13 +1192,22 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
 #appearance .ts-settings-group {
   overflow: visible;
   --ts-accordion-toggle-rad: 0px;
+  --ts-accordion-h: calc(var(--ts-btn-h) * 1.14);
   border-width: 0 0 var(--ts-sp-px);
 }
 #appearance .ts-settings-group:last-child { border-block-end-width: 0; }
 #appearance .ts-settings-group > summary {
   --ts-accordion-header-bg: transparent;
+  gap: var(--ts-modal-pad);
+  padding-inline-end: 0;
   min-inline-size: 0;
 }
+#appearance .ts-settings-group > summary > .ts-icon:last-child {
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--ts-accordion-h);
+}
+#appearance .ts-modal__title { padding-inline-start: var(--setting-pad); }
 #appearance .ts-settings-group > summary:hover { --ts-accordion-header-bg: var(--ts-accordion-header-bg-hover); }
 #appearance .ts-settings-group[open] > summary,
 #advanced[open] > summary {
@@ -1190,7 +1222,7 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
 #appearance .ts-settings-fields { padding: 0; }
 #appearance .setting:last-child { border-block-end: 0; }
 .ts-disclosure[open] > summary > .ts-icon:first-child {
-  --_ts-alpha-perc: 28%;
+  --_ts-alpha-perc: 40%;
   border-inline-end-color: var(--ts-this-color-border);
 }
 #appearance .ts-settings-reset { padding: var(--ts-sp-2) var(--ts-modal-pad); }
@@ -1259,7 +1291,7 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
     --ts-btn-scale: 1.18;
     --ts-fs: calc(var(--ts-fs-base) * 1.25 * var(--ts-font-scale));
     --ts-fs-lg: calc(1.1 * var(--ts-fs));
-    --ts-fs-md: var(--ts-fs);
+    --ts-fs-md: calc(var(--ts-fs) * 1.1);
     --ts-modal-pad: var(--ts-sp-5);
     font-size: var(--ts-fs);
   }

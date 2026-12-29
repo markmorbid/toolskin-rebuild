@@ -68,10 +68,20 @@ En 972e16f, importar la copia sobre A/B/C devolvía A y perdía las ediciones de
 ### Interacción y color · L021
 
 - En **Personalizar → Controles y listas**, Botones y campos ajusta el fondo en reposo de los campos, grupos y acciones auxiliares. Atenuado es el valor inicial y reemplaza Auto en las preferencias guardadas. Oscuro, Claro y Atenuado permiten graduar la intensidad. Contorno deja solo el borde en reposo. El alto de opciones es global y toma el último valor del tema activo al migrar. Minimal permanece plano.
-- El botón de paleta junto a cada color abre las muestras del tema, variantes, superficies y los últimos ocho colores aplicados en este navegador. Se guarda el valor elegido, independiente de futuros cambios del token de origen. Se admite #RRGGBB o #RRGGBBAA. Opacidad ajusta el último canal. Los colores personalizados con poca opacidad pueden reducir el contraste. Restablecé el tema para recuperar el panel y el texto, o los ajustes globales para el acento.
+- **Paleta** permite elegir una base de Sistema, Tema, Superficies, Claros u Oscuros. Cambiar de base vuelve a 100 % de opacidad y conserva el modo y la variante. El selector nativo y el campo hexadecimal permiten crear un color propio. Solo los colores manuales directos se guardan en Recientes.
+- **Directo** aplica el color elegido. **This BG** lo trata como superficie y **Accent** usa sus variantes de acento. La variante modifica la base antes de aplicar la opacidad. Los degradados se ofrecen para los fondos y el acento. El acento con degradado pinta las acciones primarias y el encabezado abierto. Los controles de transporte y el texto siguen usando color sólido.
+- Para volver al diseño original, restablecé el tema para recuperar el panel y el texto o los ajustes globales para el acento. Un contraste insuficiente puede dificultar la lectura con colores personalizados.
 - El candado mantiene abierto el panel completo de playlists al lado del player en pantallas amplias y debajo en pantallas angostas. Volvé a pulsarlo para recuperar el panel flotante. **Fijar** mantiene la opción anterior de insertar solo los temas en el player. Reproducir ya no cierra el panel.
 - El texto de interfaz evita selección accidental. Se puede seleccionar en los campos de escritura y mensajes copiables. El teclado mantiene la navegación con señales de texto, iconos y superficie. El área de arrastre del rango y la marca visible tienen dimensiones independientes.
 
 Desde la raíz, ejecutá `python -B player/interaction.test.py /tmp/waveline-interaccion` para comprobar arrastre antes de soltar, paleta, preferencias y anclaje con una biblioteca sintética. Completá con groups, geometry, settings, surfaces, editor, window y ui. El SDK simulado no reproduce audio.
 
 Para verificar la migración de preferencias, la distribución del editor y el cambio de vista sin recrear el iframe, ejecutá `python player/layout.test.py` desde la raíz con Playwright y Chromium instalados. La prueba simula la reproducción.
+
+### Contrato de la paleta
+
+El estado guarda la elección de cada destino. Por ejemplo, `{"base":"--ts-success","mode":"this-bg","variant":"dark","opacity":64}`. El nombre del token permanece estable durante el ajuste de opacidad. El valor sRGB aproximado solo alimenta el input nativo. El editor sigue aceptando colores manuales #RRGGBB y #RRGGBBAA de versiones anteriores.
+
+Cada instancia usa `--ts-this-bg-mix-perc` para el porcentaje de color conservado en su mezcla con transparente. Al publicar el resultado en el tema, cada destino usa su propia variable de porcentaje. Un fondo puede seguir al acento sin alterar la opacidad de las otras muestras. Las referencias circulares consultan el valor original del tema para evitar invalidar las variables CSS. Las imágenes se asignan por separado del color sólido.
+
+Ejecutá `python player/palette.test.py` desde la raíz para probar variantes, nombres, actualización de tokens en vivo, persistencia, referencias circulares y reinicios.

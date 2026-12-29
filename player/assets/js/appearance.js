@@ -1,4 +1,4 @@
-import './colors.js?v=L022'
+import { applyColors } from './colors.js?v=L023'
 const $ = (id) => document.getElementById(id)
 const root = document.documentElement
 const globalDefaults = {
@@ -38,21 +38,13 @@ export function appearance(styles, save, refreshView) {
     else $(key).value = global[key] ?? fallback
   }
   if (!Object.hasOwn(global,'accent')) global.accent = settings.accent || null
-  for (const [id,token] of Object.entries({...palette,accent:'--ts-accent'})) {
-    root.style.removeProperty(token)
-    const color = (id==='accent' ? global.accent : settings[id]) || getComputedStyle(root).getPropertyValue(token).trim()
-    $(id).value = color.slice(0,7)
-    $(id).dataset.alpha = color.slice(7) || 'ff'
-  }
+  applyColors(global,settings)
   for (const [id,[,fallback]] of Object.entries(ratios)) {
     $(id).value = settings[id] ?? fallback ?? (matchMedia('(max-width: 400px)').matches ? 60 : 68)
   }
   $('themeAppearance').querySelector('summary span').textContent =
     'Avanzado · ' + $('skin').selectedOptions[0].textContent
   function apply() {
-    root.style.setProperty('--ts-accent',global.accent || '')
-    root.toggleAttribute('data-soft-accent',parseInt(global.accent?.slice(7) || 'ff',16) <= 128)
-    for (const [id,token] of Object.entries(palette)) root.style.setProperty(token,settings[id] || '')
     for (const [id,[token]] of Object.entries(ratios)) {
       const value = $(id).value
       root.style.setProperty(token,settings[id]==null ? '' : id==='contrast' ? value+'%' : value/100)
@@ -88,10 +80,7 @@ export function appearance(styles, save, refreshView) {
     root.style.setProperty('--field-factor',$('strength').value/100)
     $('strengthValue').value = strength
     $('strength').setAttribute('aria-valuetext',strength)
-    $('strength').closest('.setting').hidden = root.dataset.fields==='outline'
-    for (const input of $('appearance').querySelectorAll('[type=color]')) {
-      input.style.setProperty('--sample',input.value+input.dataset.alpha)
-    }
+    $('strength').closest('.strength').hidden = root.dataset.fields==='outline'
     for (const range of $('appearance').querySelectorAll('[type=range]')) {
       const ratio = (range.value - range.min) / (range.max - range.min)
       range.style.setProperty('--fill', ratio * 100 + '%')
@@ -101,8 +90,8 @@ export function appearance(styles, save, refreshView) {
   apply()
   $('settings').onclick = () => $('appearance').showModal()
   $('done').onclick = () => $('appearance').close()
-  $('appearance').oninput = ({ target }) => {
-    const value = target.type==='color' && target.dataset.alpha!=='ff' ? target.value+target.dataset.alpha : target.value
+  $('appearance').oninput = ({ target, detail }) => {
+    const value = target.type==='color' && detail || target.value
     if (target.id === 'accent') {
       global.accent = value
     } else if (target.id==='coverView') {
@@ -114,6 +103,7 @@ export function appearance(styles, save, refreshView) {
     } else if (Object.hasOwn(globalDefaults, target.id)) {
       global[target.id] = target.type === 'checkbox' ? target.checked : target.value
     } else return
+    if (target.type==='color') applyColors(global,settings)
     apply()
     // Keep the drag synchronous without serializing the whole library on every move.
     if (target.type !== 'range') save()

@@ -70,7 +70,7 @@ def test(browser,url,width,theme):
     assert q('#gradient').count()==0 and q('#fieldStyle option').count()==4
     q('#globalControls .color-row button').click()
     q('#swatches button[title="--ts-accent"]').wait_for()
-    q('#swatches button[title="--ts-accent-bright"]').click()
+    q('#swatches button[title="--ts-info"]').click()
     q('#hex').fill('#3377BB81')
     assert q('#colors').evaluate("e=>e.style.getPropertyValue('--sample')==='#3377bb81'")
     q('#hex').fill('#3377BB80')

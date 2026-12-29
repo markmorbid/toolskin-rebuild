@@ -87,8 +87,7 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
 :root[data-controls='classic'] main .controls {
   --transport-gap: var(--ts-sp-1);
   justify-content: space-between;
-  max-inline-size: calc(var(--transport-height) * 11);
-  margin-inline: auto;
+  inline-size: 100%;
 }
 :root[data-controls='classic'] main .controls > * {
   flex: 0 1 var(--transport-height);
@@ -237,7 +236,7 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
   gap: var(--ts-sp-3);
   background:
     linear-gradient(180deg, var(--ts-this-bg-dim-2), var(--ts-this-bg-dim-2) 32%, var(--ts-this-bg-dim) 80%, var(--ts-this-bg)),
-    var(--cover, none) center / cover, var(--ts-bg-0);
+    var(--surfaceColor-image, none), var(--cover, none) center / cover, var(--ts-bg-0);
 }
 :root[data-cover] #player-info:has(#info-screen[hidden]) {
   min-block-size: 0;

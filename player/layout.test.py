@@ -68,6 +68,16 @@ def run(browser,url,width):
         if skin=='carbon':
             q('#optionScale').press('ArrowRight')
         assert q('#optionScale').input_value()=='115'
+        assert q('#video').evaluate('''e=>{
+          const probe=document.createElement('span')
+          e.append(probe)
+          probe.style.color='var(--ts-accent)'
+          const active=getComputedStyle(e).backgroundColor
+          const neutral=active!==getComputedStyle(probe).color
+          probe.remove()
+          return e.getAttribute('aria-pressed')==='true' && neutral
+        }''')
+        assert q('main > header .choice').evaluate("e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'")
         shot('controls')
         show('themeAppearance')
         shot('theme')
@@ -82,6 +92,13 @@ def run(browser,url,width):
         q('#video-close').click()
         assert q('.media').is_hidden()
         shot('cover')
+        if width<=390:
+            assert q('.time').evaluate('''e=>{
+              const [wave,times]=Array.from(e.children,n=>n.getBoundingClientRect())
+              return times.top>=wave.bottom && Math.abs(times.width-wave.width)<1
+            }''')
+        if width==1440:
+            assert q('.controls').bounding_box()['width'] > .85*q('main').bounding_box()['width']
         original=q('#player-info').bounding_box()['height']
         q('#info-toggle').click()
         collapsed=q('#player-info').bounding_box()['height']
