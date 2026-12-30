@@ -55,6 +55,12 @@ def run(browser,url,width):
       localStorage[key]=JSON.stringify(old)
     }""")
     p.reload()
+    q('#settings').click()
+    with p.expect_download() as result: q('#saveGlobal').click()
+    import json
+    saved=json.loads(Path(result.value.path()).read_text())['settings']
+    assert saved['optionScale']==110 and saved['width']==940 and saved['fieldStyle']=='dim'
+    q('#done').click()
     q('#play').click()
     p.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
     p.evaluate("window.frame=document.querySelector('#embed iframe');window.before=calls.join();seek.value=42;seek.dispatchEvent(new Event('input'))")
@@ -64,7 +70,7 @@ def run(browser,url,width):
         assert q('#coverView').is_checked()==(skin=='pulse')
         q('#video').click()
         q('#settings').click()
-        show('globalControls')
+        show('globalAppearance')
         if skin=='carbon':
             q('#itemScale').press('ArrowRight')
         assert q('#itemScale').input_value()=='105'
@@ -81,6 +87,7 @@ def run(browser,url,width):
         shot('controls')
         show('themeAppearance')
         shot('theme')
+        show('globalControls')
         q('#coverView').set_checked(skin!='pulse')
         q('#done').click()
         assert p.evaluate("document.documentElement.hasAttribute('data-floating')")== (skin!='pulse')

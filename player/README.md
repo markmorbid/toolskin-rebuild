@@ -67,7 +67,7 @@ En 972e16f, importar la copia sobre A/B/C devolvía A y perdía las ediciones de
 
 ### Interacción y color · L021
 
-- En **Personalizar → Controles y listas**, Estilo ajusta el fondo en reposo de los campos, grupos y acciones auxiliares. Atenuado es el valor inicial y reemplaza Auto en las preferencias guardadas. Oscuro, Claro y Atenuado permiten graduar la intensidad. Contorno deja solo el borde en reposo. Alto ítems escala las opciones y las filas de playlist del 80 % al 120 % sobre sus bases anteriores. Minimal permanece plano.
+- En **Personalizar → Apariencia**, Acabado ajusta el fondo en reposo de los campos, grupos y acciones auxiliares. Atenuado es el valor inicial y reemplaza Auto en las preferencias guardadas. Oscuro, Claro y Atenuado permiten graduar la intensidad. Contorno deja solo el borde en reposo. En Layout, Alto de ítems escala las opciones y las filas de playlist del 80 % al 120 % sobre sus bases anteriores. Minimal permanece plano.
 - **Paleta** permite elegir una base de Sistema, Tema, Superficies, Claros u Oscuros. Cambiar de base vuelve a 100 % de opacidad y conserva el modo y la variante. El selector nativo y el campo hexadecimal permiten crear un color propio. Solo los colores manuales directos se guardan en Recientes.
 - **Directo** aplica el color elegido. **This BG** lo trata como superficie y **Accent** usa sus variantes de acento. La variante modifica la base antes de aplicar la opacidad. Los degradados se ofrecen para los fondos y el acento. El acento con degradado pinta las acciones primarias y el encabezado abierto. Los controles de transporte y el texto siguen usando color sólido.
 - Para volver al diseño original, restablecé el tema para recuperar el panel y el texto o los ajustes globales para el acento. Un contraste insuficiente puede dificultar la lectura con colores personalizados.
@@ -88,8 +88,18 @@ Ejecutá `python player/palette.test.py` desde la raíz para probar variantes, n
 
 ### Ajuste fino de controles y listas
 
-**Seek bar** conserva la preferencia de onda anterior. **Estilo** acepta un porcentaje escrito, flechas del teclado o arrastre vertical. Contorno oculta el porcentaje. **Listados** usa un único multiplicador. El 100 % conserva las bases guardadas de ambas listas. La ayuda se abre con el puntero, el tacto o el teclado y se cierra con Escape.
+**Barra de progreso** conserva la preferencia de onda anterior. **Acabado** acepta un porcentaje escrito, flechas del teclado o arrastre vertical. Contorno oculta el porcentaje. **Alto de ítems** usa un único multiplicador. El 100 % conserva las bases guardadas de ambas listas. La ayuda se abre con el puntero, el tacto o el teclado y se cierra con Escape.
 
 La flecha de reinicio junto a una muestra solo restablece ese color. Restablecer tema conserva el acento global. Restablecer ajustes globales pide confirmación y conserva listas y ajustes particulares del tema.
 
 En Metadatos, usá [Credenciales de Google Cloud](https://console.cloud.google.com/apis/credentials) y seleccioná tu proyecto. Restringí la clave por sitio y por API. El reproductor la usa solo en la pestaña, en la cabecera de la consulta. Para probar la interfaz sin credenciales ejecutá `python player/fine.test.py destino` desde la raíz. Esta prueba sirve archivos locales, impide peticiones externas y mide las filas y las opciones por separado.
+
+### Personalizar v2
+
+El selector Tema de Apariencia y el de la cabecera comparten la misma selección. El interruptor Modo portada se activa con un toque o con Espacio.
+
+- **Guardar tema** exporta los cuatro colores del tema, el contraste, el modo portada y las miniaturas. **Importar tema** los aplica al tema activo.
+- **Guardar** en Ajustes globales exporta la escala, las dimensiones de Layout, el acento, el estilo de controles, su intensidad y la barra de progreso. **Importar** acepta únicamente ese formato.
+- **Deshacer** recupera el estado previo a la última importación hasta que edites los ajustes o cambies de tema. Un archivo inválido o un error de almacenamiento conserva el estado anterior.
+
+Los archivos JSON de versión 1 son independientes de la biblioteca, las posiciones de reproducción y la clave de API. Para verificar ambos ámbitos ejecutá `python -B player/personalize.test.py /tmp/waveline-personalizar` desde la raíz.

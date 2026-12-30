@@ -27,8 +27,8 @@ try:
     pg.locator("#skin").select_option(skin);pg.locator("#settings").click()
     group=pg.locator("#globalControls");
     if group.get_attribute("open") is None: group.locator("summary").click()
-    pg.locator("#themeAppearance summary").click();wave=pg.locator("#coverView"); size=wave.evaluate("e=>{const s=getComputedStyle(e);return {w:e.offsetWidth,h:e.offsetHeight,a:s.appearance,mark:getComputedStyle(e,'::before').content}}")
-    check(size['w']>=20 and size['h']>=20 and size['a']=='none' and size['mark']!='none',"real checkbox custom size")
+    wave=pg.locator("#coverView"); size=wave.evaluate("e=>{const s=getComputedStyle(e);return {w:e.offsetWidth,h:e.offsetHeight,a:s.appearance,mark:e.nextElementSibling.className}}")
+    check(size['w']>=20 and size['h']>=20 and size['a']=='none' and size['mark']=='ts-toggle__knob',"real checkbox custom size")
     old=wave.is_checked();pg.locator("label[for=coverView]").click();check(wave.is_checked()!=old,"label hit");pg.locator("label[for=coverView]").click()
     pg.wait_for_timeout(260); pg.mouse.move(1,1); wave.evaluate("e=>e.blur()")
     if dest: pg.screenshot(path=str(dest/f"{width}-{skin}-appearance.png"))

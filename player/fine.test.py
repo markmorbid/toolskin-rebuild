@@ -23,12 +23,13 @@ def run(browser,url,w,theme):
     p.wait_for_function("!document.querySelector('main').inert")
     q('#skin').select_option(theme)
     q('#settings').click()
-    q('#globalControls summary').click()
+    q('#globalAppearance summary').click()
     def shot(name):
         p.mouse.move(0,0)
         p.wait_for_timeout(290)
         p.screenshot(path=out/f'{theme}-{w}-{name}.png')
     q('#itemScale').fill('90')
+    q('#globalControls summary').click()
     shot('controls')
     assert q('#itemScale').evaluate("e=>e.style.getPropertyValue('--fill')==='25%'")
     assert q('#globalControls .color-row button').evaluate_all("a=>a.length===2&&a.every(e=>Math.abs(e.offsetHeight-e.offsetWidth)<=1)")
@@ -49,9 +50,11 @@ def run(browser,url,w,theme):
         c=p.context.new_cdp_session(p)
         def touch(kind,y): c.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if kind=='touchEnd' else [{'x':x,'y':y}]})
         touch('touchStart',y);touch('touchMove',y-28);touch('touchEnd',y-28)
+        q('#globalAppearance summary').click()
         q('#itemHelp').tap()
     else:
         p.mouse.move(x,y);p.mouse.down();p.mouse.move(x,y-28,steps=4);p.mouse.up()
+        q('#globalAppearance summary').click()
         q('#itemHelp').hover()
     assert int(q('#strength').input_value())>41
     q('#itemTip').wait_for()
@@ -60,6 +63,7 @@ def run(browser,url,w,theme):
     q('#itemHelp').blur();q('#itemHelp').focus()
     q('#itemTip').wait_for()
     q('#itemHelp').press('Escape')
+    q('#globalControls summary').click()
     q('#strength').fill('40')
     q('#accent').fill('#9966dd')
     q('#globalControls .color-reset').click()
@@ -88,7 +92,7 @@ def run(browser,url,w,theme):
     assert q('#metadata a').get_attribute('href')=='https://console.cloud.google.com/apis/credentials'
     q('#prefetch').click()
     assert q('#apiKey').evaluate("e=>e===document.activeElement")
-    q('#globalControls summary').click()
+    q('#globalAppearance summary').click()
     sizes=[]
     for v in (80,90,100,120):
         q('#itemScale').fill(str(v))

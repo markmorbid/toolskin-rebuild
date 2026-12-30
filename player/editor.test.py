@@ -107,6 +107,7 @@ def run(browser,url,width,skin):
         client=p.context.new_cdp_session(p)
         def touch(kind,x,y):
             client.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if kind=='touchEnd' else [{'x':x,'y':y}]})
+        q('#radius').scroll_into_view_if_needed()
         rail=q('#radius').bounding_box()
         x,y=rail['x']+8,rail['y']+rail['height']/2
         touch('touchStart',x,y)
@@ -129,8 +130,9 @@ def run(browser,url,width,skin):
     p.mouse.move(x+r['width']*.5,y,steps=5)
     p.mouse.up()
     assert q('#uiScale').input_value()=='115'
-    q(body).evaluate('e=>e.scrollTop=100')
-    if q(body).evaluate('e=>e.scrollTop>0'):
+    offset=q('#globalAppearance').bounding_box()['y']-q(body).bounding_box()['y']+q(body).evaluate('e=>e.scrollTop')
+    q(body).evaluate('(e,y)=>e.scrollTop=y',offset+100)
+    if q(body).evaluate('e=>e.scrollTop')>=offset:
         assert abs(q('#globalAppearance summary').bounding_box()['y']-q(body).bounding_box()['y'])<1
     q('#globalAppearance summary').click()
     assert not q('#uiScale').is_visible()
