@@ -103,3 +103,9 @@ El selector Tema de Apariencia y el de la cabecera comparten la misma selección
 - **Deshacer** recupera el estado previo a la última importación hasta que edites los ajustes o cambies de tema. Un archivo inválido o un error de almacenamiento conserva el estado anterior.
 
 Los archivos JSON de versión 1 son independientes de la biblioteca, las posiciones de reproducción y la clave de API. Para verificar ambos ámbitos ejecutá `python -B player/personalize.test.py /tmp/waveline-personalizar` desde la raíz.
+
+### Acciones de Personalizar
+
+Guardar descarga la configuración del ámbito seleccionado. Se habilita si hay valores propios distintos de los predeterminados y del último archivo guardado o importado en esta sesión. Los ajustes se aplican en el navegador al modificarlos. El ícono de verificación de Importar indica que los valores coinciden con la última importación.
+
+En los anchos compactos, tocá el ícono de una fila para leer su etiqueta. Cambiá el valor desde el control de la derecha. La ayuda de cada deslizador explica la escala. Los botones conservan el nombre accesible aunque se muestre solo el ícono.
