@@ -389,7 +389,7 @@ input::-moz-range-thumb {
   border-radius: 50%;
   background: var(--ts-accent);
 }
-.primary {
+:is(.ts-btn-primary,.ts-btn-danger,.ts-btn-success:enabled) {
   --ts-this-bg: var(--ts-accent);
   --ts-btn-bg-rest: var(--ts-this-bg);
   --ts-btn-color-rest: var(--ts-on-accent);
@@ -621,6 +621,7 @@ textarea,
 #coverHelp { flex: 1; text-wrap: pretty; font-family: inherit; }
 
 .setting > .setting-control:has(> .ts-range) {
+  position: relative;
   flex-direction: column;
   justify-content: center;
   gap: 0;
@@ -629,15 +630,29 @@ textarea,
 #appearance .ts-range-value { z-index: 1; }
 #appearance .ts-range-value::after { pointer-events: none; }
 #appearance .ts-range {
+  position: relative;
+  z-index: 1;
   height: var(--ts-range-hit);
   margin-block-start: calc(var(--ts-range-handle) / 2 + var(--ts-sp-2) - var(--ts-range-hit) / 2);
   padding: 0;
-  background-size: 100% var(--ts-range-track);
+  background: none;
+  --rail: linear-gradient(to right, var(--ts-accent) var(--fill,0%), var(--ts-this-bg-border) 0);
+  &::-webkit-slider-runnable-track {
+    height: var(--ts-range-track);
+    background: var(--rail);
+    border-radius: var(--ts-range-track);
+  }
+  &::-moz-range-track {
+    height: var(--ts-range-track);
+    background: var(--rail);
+    border-radius: var(--ts-range-track);
+  }
   touch-action: pan-y;
   --handle-paint: linear-gradient(var(--ts-text-primary) 0 0) center / 100% var(--ts-range-handle) no-repeat;
 }
 /* Native thumb spans the hit area. Paint only the small vertical mark. */
 #appearance .ts-range::-webkit-slider-thumb {
+  margin-top: calc((var(--ts-range-track) - var(--ts-range-hit)) / 2);
   width: calc(var(--ts-range-track) * .56);
   height: var(--ts-range-hit);
   border-radius: 0;
@@ -1287,46 +1302,41 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
 #appearance .fa-layer-group::before { content: "\f5fd"; }
 #appearance .fa-expand::before { content: "\f065"; }
 #appearance .fa-desktop { --glyph: "\f390"; }
-.settings-actions .fa-solid {
-  font: 900 var(--ts-btn-icon-size) "Font Awesome 6 Free";
-}
-.settings-actions .fa-download::before { content: "\f019"; }
-.settings-actions .fa-upload::before { content: "\f093"; }
-#appearance .primary { --ts-btn-gap: var(--ts-sp-2); }
-#appearance > .ts-modal__footer {
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  gap: var(--ts-sp-2);
-}
+#appearance > .ts-modal__footer { display: grid; grid-template-columns: minmax(0,1fr); }
 .transfer-info, .settings-actions {
   display: flex;
   align-items: center;
   gap: var(--ts-sp-2);
-  flex-wrap: wrap;
 }
 .transfer-info {
   font-size: var(--ts-fs-sm);
   color: var(--ts-text-secondary);
-  & strong { text-transform: uppercase; margin-inline-end: auto; }
+  &:has(output:empty):has(button[hidden]) { display: none; }
+  & output { flex: 1; }
 }
 #themeAppearance .settings-actions { padding: var(--ts-sp-2) var(--ts-modal-pad); }
-#appearance .settings-actions > button {
-  flex: 1 1 0;
-  --ts-btn-pad-x-ratio: .38;
-  white-space: normal;
-  line-height: 1.15;
-  min-inline-size: min-content;
-  min-block-size: var(--ts-btn-h);
-  block-size: auto;
+.settings-actions {
+  container: actions / inline-size;
+  gap: var(--ts-sp-1);
+  flex-wrap: nowrap;
+  & > button {
+    flex: 0 1 auto;
+    &:not(.ts-btn--icon) { min-inline-size: max-content; }
+    --ts-btn-gap: var(--ts-sp-2);
+    --ts-btn-pad-x-ratio: .38;
+  }
+  & .ts-btn-danger { margin-inline-start: auto; }
+  & .ts-btn-success { --ts-btn-fw: var(--ts-fw-bold); }
+}
+@container actions (width < 19rem) {
+  .settings-actions > button {
+    --ts-btn-scale: .89;
+    --ts-btn-gap: var(--ts-sp-1);
+  }
 }
 @media (max-width: 32rem) {
-  #appearance .settings-actions { gap: var(--ts-sp-1); }
-  #appearance .settings-actions > button { --ts-btn-h: min(calc(var(--ts-btn-size) * 1px), 10.6vw); }
-  #appearance .settings-actions i { display: none; }
-  #appearance .settings-actions > button { min-block-size: var(--deck-touch); }
   #appearance .setting-title > span:not(.ts-icon) { white-space: normal; overflow-wrap: anywhere; }
   #globalControls .setting:not(:has(.field-style)) .choice select { --ts-input-pad-x: var(--ts-sp-2); }
-
 }
 
 #editor { --ts-modal-max-w: 48rem; }
@@ -1459,7 +1469,7 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   .row[aria-current=true] .name, .row[aria-current=true] .number, #openQueue, #openQueue .icon-list) {
   color: var(--ts-text-primary);
 }
-:root[data-soft-accent] :is(.primary:not(.ts-btn--danger), #queuePlay, #lock, .ts-settings-group > summary, #video, #play) {
+:root[data-soft-accent] :is(.ts-btn-primary, #queuePlay, #lock, .ts-settings-group > summary, #video, #play) {
   --ts-on-accent: var(--ts-text-primary);
   --ts-btn-color-active: var(--ts-text-primary);
 }
@@ -1498,7 +1508,7 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   block-size: var(--ts-input-h);
   aspect-ratio: 1;
 }
-.ts-btn.ts-btn--danger, .ts-btn.color-reset {
+.ts-btn.ts-btn-danger, .ts-btn.color-reset {
   --ts-accent: var(--ts-danger);
   background-image: none;
 }
@@ -1516,8 +1526,13 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   --ts-range-track: calc(var(--ts-input-h) * .24);
 }
 .item-caption { display: flex; width: 100%; align-items: center; gap: var(--ts-sp-1); }
-#itemHelp { --ts-btn-pad-x-ratio: 0; block-size: 1.7em; color: var(--ts-text-secondary); font: inherit; min-inline-size: 1.7em; justify-content: center; }
-#itemTip {
+:is(#itemHelp,.range-help) { --ts-btn-pad-x-ratio: 0; block-size: 1.7em; color: var(--ts-text-secondary); font: inherit; min-inline-size: 1.7em; justify-content: center; }
+.range-help {
+  position: absolute;
+  inset: var(--ts-sp-2) auto auto var(--setting-pad);
+}
+:is(.range-help,#itemHelp) svg { inline-size: 1.15em; block-size: 1.15em; }
+#itemTip, .ts-tooltip {
   position: absolute;
   inset-inline: var(--ts-sp-2);
   inset-block-end: 95%;
@@ -1541,20 +1556,33 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   .setting:has(.field-style) { --label-width: 32%; }
 }
 @container ts-modal-body (25em <= width < 29em) {
-  .setting:has(.field-style) { --label-width: auto; }
+  .setting:has(.field-style) > label {
+    flex: none;
+    min-inline-size: var(--ts-accordion-h);
+    max-inline-size: var(--ts-accordion-h);
+    padding: var(--ts-sp-2) 0;
+    justify-content: center;
+    cursor: help;
+  }
   .setting:has(.field-style) .setting-title > span:not(.ts-icon) {
     position: absolute; clip-path: inset(50%); inline-size: 1px;
   }
 }
 @container ts-modal-body (19em <= width < 26em) {
-  .setting:not(:has(.field-style)) { --label-width: auto; }
+  .setting:not(:has(.field-style)) > label {
+    flex: none;
+    min-inline-size: var(--ts-accordion-h);
+    max-inline-size: var(--ts-accordion-h);
+    padding: var(--ts-sp-2) 0;
+    justify-content: center;
+    cursor: help;
+  }
   .setting:not(:has(.field-style)) .setting-title > span:not(.ts-icon) {
     position: absolute; clip-path: inset(50%); inline-size: 1px;
   }
 }
 @container ts-modal-body (width < 25em) {
   .setting:has(.field-style) { --label-width: 100%; --cell-basis: 100%; --cell-divider: none; --label-end: 0; --control-start: var(--ts-sp-1); --divider: var(--ts-border-0); }
-  #appearance .ts-settings-group > summary { gap: var(--ts-sp-1); }
   #appearance .ts-settings-group > summary > span { white-space: normal; overflow-wrap: anywhere; padding-block: var(--ts-sp-1); }
 }
 @container ts-modal-body (width < 21rem) {
@@ -1566,7 +1594,7 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   #appearance #globalAppearance .ts-range { margin-block: 0; }
   #globalAppearance .ts-range-value { align-self: center; }
   #globalAppearance .item-caption { display: contents; }
-  #globalAppearance #itemHelp { order: 1; }
+  #globalAppearance :is(#itemHelp,.range-help) { position: static; order: 1; }
   #globalAppearance #itemScaleValue, #globalAppearance .ts-range-value { margin-inline-start: 0; }
   #appearance #globalAppearance .ts-range-value::after {
     inset: 50% 100% auto auto;
@@ -1586,4 +1614,13 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
 }
 @container ts-modal-header (width < 16em) {
   #appearance .ts-modal__title { padding-inline: var(--ts-sp-2); font-size: var(--ts-fs-md); }
+}
+.ts-tooltip {
+  position: fixed;
+  inset: auto;
+  pointer-events: none;
+  max-inline-size: min(90vw, 26em);
+  font-size: var(--ts-fs-md);
+  color: var(--ts-text-primary);
+  z-index: 10;
 }

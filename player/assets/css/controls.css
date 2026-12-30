@@ -1,6 +1,7 @@
 @import url("ts-surfaces.css?v=L025") layer(ts.surface);
 /* Waveline instance settings. Shared component paint rules live in toolskin.css. */
 :root {
+  --ts-on-surface-threshold: .6;
   --deck-field-base: 40;
   --ts-btn-base: calc(var(--deck-field-base) * var(--ts-ui-scale, 1));
   --ts-btn-radius-ratio: calc(.15 * var(--ts-radius-scale));
@@ -20,11 +21,10 @@
   --select-arrow-border-w: calc(var(--ts-input-h) * .04375);
   --select-pad-end: calc(var(--ts-input-pad-x) + var(--select-arrow-size) + var(--ts-input-gap));
 }
-.ts-btn[data-icon] { --ts-btn-pad-x-ratio: 0; --ts-btn-pad-y-ratio: 0; }
+.ts-btn[data-icon]:not(:has(.ts-btn-text)) { --ts-btn-pad-x-ratio: 0; --ts-btn-pad-y-ratio: 0; }
 /* Active follows the actual background swap, including local overrides.
    Core already resolves active after hover at equal specificity. */
 :where(.ts-btn, .ts-ui-select_css option:checked, .ts-settings-group > summary, .ts-input, .ts-textarea, .ts-ui-select_css, .choice, .search, .ts-file) {
-  --ts-on-surface-threshold: .6;
   --ts-on-surface: oklch(from var(--ts-this-paint) clamp(.05, (var(--ts-on-surface-threshold) - l) * 999, var(--ts-on-surface-max, .95)) 0 0 / 1);
 }
 .ts-settings-group > summary {
@@ -129,7 +129,7 @@ dialog.ts-modal { border-color: var(--ts-modal-border, var(--ts-border-2)); }
   --ts-input-bg-rest: var(--field-paint);
   --ts-input-border-rest: var(--field-edge);
 }
-:root[data-fields] :is(.ts-btn--outline:not(header *), #playlistTools nav .ts-btn, #newTrack, #browse, #back, #undock, #add) {
+:root[data-fields] :is(:is(.ts-btn-outline,.ts-btn-secondary):not(header *), #playlistTools nav .ts-btn, #newTrack, #browse, #back, #undock, #add) {
   --ts-btn-bg-rest: var(--field-paint);
   --ts-btn-border-rest: var(--field-edge);
 }
@@ -138,7 +138,7 @@ dialog.ts-modal { border-color: var(--ts-modal-border, var(--ts-border-2)); }
   --ts-input-color-rest: var(--ts-on-surface);
   &:hover { --ts-input-color: var(--ts-text-primary); }
 }
-:root:is([data-fields=bright],[data-fields=dark]) :is(.ts-btn--outline:not(header *), #playlistTools nav .ts-btn, #newTrack, #browse, #back, #undock, #add) {
+:root:is([data-fields=bright],[data-fields=dark]) :is(:is(.ts-btn-outline,.ts-btn-secondary):not(header *), #playlistTools nav .ts-btn, #newTrack, #browse, #back, #undock, #add) {
   --ts-btn-color-rest: var(--ts-on-surface);
 }
 
@@ -173,3 +173,25 @@ dialog.ts-modal { border-color: var(--ts-modal-border, var(--ts-border-2)); }
 .setting-title .fa-circle-half-stroke { --glyph: "\f042"; }
 .setting-title .fa-images { --glyph: "\f302"; }
 .setting-title .fa-key { --glyph: "\f084"; }
+
+/* Labels stay in the DOM as the accessible name when actions compact. */
+button.ts-btn { white-space: nowrap; flex-wrap: nowrap; }
+.ts-btn-text { white-space: nowrap; }
+.ts-btn.ts-btn--icon {
+  --ts-btn-pad-x-ratio: 0;
+  --ts-btn-icon-ratio: 1.55;
+  inline-size: var(--ts-btn-h);
+  min-inline-size: var(--ts-btn-h);
+  max-inline-size: var(--ts-btn-h);
+  & .ts-btn-text { display: none; }
+}
+.ts-btn-success:enabled { --ts-accent: var(--ts-success); }
+.ts-btn:is(.ts-btn-primary,.ts-btn-success:enabled,.ts-btn-danger) {
+  --ts-btn-color-rest: var(--ts-on-surface);
+  --ts-btn-color-hover: var(--ts-on-surface);
+  --ts-btn-color-active: var(--ts-on-surface);
+}
+.ts-btn:is(.ts-btn-primary,.ts-btn-success:enabled,.ts-btn-danger):active {
+  --ts-btn-bg-active: var(--ts-accent);
+}
+.ts-modal__footer > .ts-btn-primary { margin-inline-start: auto; }

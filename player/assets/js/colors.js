@@ -227,7 +227,7 @@ $('applyColor').onclick = () => {
 for (const input of $('appearance').querySelectorAll('[type=color]')) {
   const label = input.labels[0]
   const picker = document.createElement('button')
-  picker.className = 'ts-btn ts-btn--outline'
+  picker.className = 'ts-btn ts-btn-outline'
   picker.innerHTML = icon('palette')
   picker.title = 'Paleta y opacidad · ' + label.textContent.trim()
   picker.setAttribute('aria-label',picker.title)

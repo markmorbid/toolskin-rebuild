@@ -43,7 +43,7 @@
 :root[data-inner-gradient]:not([data-cover]) main #player-info {
   background-image: var(--surfaceColor-image);
 }
-:root[data-accent-gradient] .ts-btn.primary:not(.ts-btn--danger),
+:root[data-accent-gradient] .ts-btn.ts-btn-primary,
 :root[data-accent-gradient] #appearance details[open] > summary {
   background-image: var(--accent-image);
 }
