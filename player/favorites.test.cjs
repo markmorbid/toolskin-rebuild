@@ -28,7 +28,7 @@ async function run(browser, url, name, theme, width) {
     await page.locator('#rows .row').first().waitFor();
     await page.mouse.move(0,0);
     await page.waitForTimeout(300);
-    const measurements=()=>page.locator('#favorites, #rows .row > button:last-child').evaluateAll(items=>items.map(e=>{
+    const measurements=()=>page.locator('#rows .row > button:last-child').evaluateAll(items=>items.map(e=>{
       const s=getComputedStyle(e),svg=e.querySelector('svg'),v=getComputedStyle(svg);
       return {pressed:e.getAttribute('aria-pressed'),bg:s.backgroundColor,color:s.color,fill:v.fill,stroke:v.stroke,outline:s.outlineStyle,width:e.offsetWidth,height:e.offsetHeight,border:s.borderTopWidth,iconColor:v.color,accent:s.getPropertyValue('--ts-accent').trim(),activeToken:s.getPropertyValue('--ts-btn-bg-active').trim()};
     }));
@@ -41,7 +41,7 @@ async function run(browser, url, name, theme, width) {
     const primary=await page.locator('#queuePlay').evaluate(e=>getComputedStyle(e).backgroundColor);
     assert.notEqual(primary,'rgba(0, 0, 0, 0)');
     assert(all.every(x => x.color === (theme==='carbon'?'rgb(255, 112, 46)':theme==='arctic'?'rgb(18, 106, 218)':'rgb(188, 147, 255)')));
-    assert(all.length===6 && all.every(x=>x.pressed==='true'&&x.bg==='rgba(0, 0, 0, 0)'&&x.fill===x.color&&x.iconColor===x.color&&x.border==='0px'&&x.width>=40&&x.height>=40));
+    assert(all.length===5 && all.every(x=>x.pressed==='true'&&x.bg==='rgba(0, 0, 0, 0)'&&x.fill===x.color&&x.iconColor===x.color&&x.border==='0px'&&x.width>=40&&x.height>=40));
     const heart=page.locator('#rows .row > button:last-child').first();
     await heart[width<500?'tap':'click']();
     assert.equal(await page.locator('#rows .row').count(),4);
@@ -51,19 +51,19 @@ async function run(browser, url, name, theme, width) {
     const savedIds = await page.evaluate(()=>JSON.parse(localStorage.getItem('waveline.v1')).likes.map(t=>t.id));
     assert.deepEqual(savedIds,tracks.slice(1).map(t=>t.id));
     assert.equal(await page.locator('#rows .row').count(),4);
-    await page.locator('#favorites').click();
+    assert(await page.locator('#favorites').isHidden());await page.locator('#lists').selectOption({index:0});
     await page.mouse.move(0,0);
     await page.waitForTimeout(250);
     assert.equal(await page.locator('#rows .row').count(),5);
     const off=(await measurements()).filter(x=>x.pressed==='false');
-    assert(off.length===2&&off.every(x=>x.bg==='rgba(0, 0, 0, 0)'));
+    assert(off.length===1&&off.every(x=>x.bg==='rgba(0, 0, 0, 0)'));
     await page.locator('#rows .row > button:last-child').first().focus();
     await page.keyboard.press('Space');
-    assert((await measurements()).slice(1).every(x=>x.pressed==='true'));
+    assert((await measurements()).every(x=>x.pressed==='true'));
     await page.reload();await page.locator('#quickList').selectOption('likes');await page.locator('#openQueue').click();
     await page.mouse.move(0,0);await page.waitForTimeout(280);
     const restored=await measurements();
-    assert(restored.length===6 && restored.every(x=>x.pressed==='true'&&x.bg==='rgba(0, 0, 0, 0)'));
+    assert(restored.length===5 && restored.every(x=>x.pressed==='true'&&x.bg==='rgba(0, 0, 0, 0)'));
   } finally {await ctx.close();}
 }
 (async()=>{

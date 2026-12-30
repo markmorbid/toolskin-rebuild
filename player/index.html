@@ -5,15 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Waveline · Toolskin</title>
+    <link rel="preload" href="assets/fonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin />
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=L025" />
+    <link rel="stylesheet" href="assets/css/themes.css?v=L026" />
     <link rel="stylesheet" href="assets/css/controls.css?v=L025" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L025a" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L026" />
     <link rel="stylesheet" href="assets/css/palette.css?v=L025a" />
-    <script type="module" src="assets/js/deck.js?v=L024"></script>
+    <script>
+      // library.json has its own 10s recovery. Offer retry if the app itself fails.
+      function startupFailure() {
+        const status = document.getElementById('startup')
+        if (!status || !document.querySelector('main[aria-busy]')) return
+        status.firstElementChild.textContent = 'No se pudo iniciar Waveline.'
+        status.lastElementChild.hidden = false
+      }
+      setTimeout(startupFailure, 12000)
+    </script>
+    <script type="module" onerror="startupFailure()" src="assets/js/deck.js?v=L026"></script>
   </head>
   <body>
+    <noscript id="no-script">Activá JavaScript para usar Waveline.</noscript>
+    <div id="startup" role="status"><span>Cargando Waveline…</span> <a href="" hidden>Reintentar</a></div>
     <main class="ts-ui-panel" inert aria-busy="true">
       <header class="ts-header">
         <div class="ts-brand" role="img" aria-label="Waveline · Toolskin">
@@ -162,7 +175,7 @@
           </label>
           <button id="openQueue" class="ts-btn ts-btn--outline" aria-label="Playlists"
             aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">
-            <i data-icon="list"></i><span>Playlists</span>
+            <i data-icon="list"></i><span class="ts-btn-text">Playlists</span>
           </button>
           <button class="ts-btn ts-btn--ghost" id="undock" title="Quitar del player" data-icon="undock" hidden></button>
         </footer>
@@ -172,9 +185,10 @@
     <dialog id="drawer" class="ts-modal ts-modal--drawer" aria-labelledby="drawerTitle" closedby="any">
       <header class="ts-modal__header ts-header">
         <strong id="drawerTitle" class="ts-modal__title">Playlists</strong>
+        <button class="ts-btn ts-btn--ghost ts-modal__action" id="toolsToggle" aria-controls="playlistTools browser" aria-expanded="true" title="Ocultar herramientas" data-icon="up"></button>
         <button class="ts-btn ts-btn--ghost ts-modal__action" id="lock" title="Anclar panel a la pantalla" aria-pressed="false" data-icon="unlock"></button>
         <button class="ts-btn ts-btn--ghost ts-modal__action" id="dock" aria-controls="compact" aria-label="Fijar en player">
-          <i data-icon="dock"></i><span data-ts-compact-label>Fijar</span>
+          <i data-icon="dock"></i><span class="ts-btn-text" data-ts-compact-label>Fijar</span>
         </button>
         <button class="ts-btn ts-btn--ghost ts-modal__close" id="dismiss" title="Cerrar playlists" data-icon="close" autofocus></button>
       </header>
@@ -189,30 +203,28 @@
 
             </div>
             <button class="ts-btn ts-btn--ghost" id="browse" aria-controls="browser" aria-label="Explorar playlists" title="Explorar playlists">
-              <i data-icon="search"></i><span class="ts-btn-label">Explorar</span>
+              <i data-icon="search"></i><span class="ts-btn-text">Explorar</span>
             </button>
           </div>
           <nav aria-label="Gestionar playlist">
-            <button class="ts-btn ts-btn--outline" id="add" title="Agregar playlist" aria-label="Agregar playlist"><i data-icon="plus"></i><span class="ts-btn-label">Lista</span></button>
+            <button class="ts-btn ts-btn--outline" id="add" title="Agregar playlist" aria-label="Agregar playlist"><i data-icon="list"></i><span class="ts-btn-text">+ Lista</span></button>
             <button class="ts-btn ts-btn--ghost" id="edit" title="Editar lista" data-icon="edit"></button>
             <button class="ts-btn ts-btn--ghost" id="sync" title="Actualizar desde YouTube" data-icon="sync"></button>
             <button class="ts-btn ts-btn--ghost" id="files" title="Importar o exportar JSON" data-icon="files"></button>
             <button class="ts-btn ts-btn--ghost" id="delete" title="Eliminar playlist" data-icon="trash"></button>
+            <button type="button" class="ts-btn ts-btn--ghost" id="newTrack" title="Agregar tema" data-icon="plus"></button>
           </nav>
-          <div class="list-actions">
-            <span id="count"></span>
-            <button type="button" class="ts-btn ts-btn--ghost" id="newTrack"><i data-icon="plus"></i>Agregar tema</button>
-          </div>
           <div class="filter-line">
             <label class="search">
               <i data-icon="search"></i>
-              <input class="ts-input" id="filter" type="search" placeholder="Buscar tema o artista" aria-label="Buscar tema o artista" />
+              <input class="ts-input" id="filter" type="search" placeholder="Buscar tema" aria-label="Buscar tema o artista" />
             </label>
-            <button class="ts-btn ts-btn--ghost" id="favorites" title="Favoritos" data-icon="heart"></button>
+            <span id="count" role="status"></span>
+            <button class="ts-btn ts-btn--ghost" id="favorites" hidden title="Favoritos" data-icon="heart"></button>
           </div>
         </section>
         <section id="browser" aria-label="Explorar playlists" hidden>
-          <button class="ts-btn ts-btn--ghost" id="back"><i data-icon="left"></i>Volver a la lista</button>
+          <button class="ts-btn ts-btn--ghost" id="back" title="Volver a la lista" aria-label="Volver a la lista"><i data-icon="left"></i><span class="ts-btn-text">Volver a la lista</span></button>
           <label class="search">
             <i data-icon="search"></i>
             <input class="ts-input" id="findList" type="search" placeholder="Buscar playlists" aria-label="Buscar playlists" />
@@ -287,7 +299,7 @@
         </div>
       </div>
       <footer class="ts-modal__footer">
-        <button class="ts-btn ts-btn--outline" id="examples" title="Sumar listas de ejemplo"><span class="ts-btn-label">Listas de ejemplo</span></button>
+        <button class="ts-btn ts-btn--outline" id="examples" title="Sumar listas de ejemplo"><span class="ts-btn-text">Listas de ejemplo</span></button>
         <button class="ts-btn ts-btn--primary primary" id="download">Exportar JSON</button>
       </footer>
     </dialog>

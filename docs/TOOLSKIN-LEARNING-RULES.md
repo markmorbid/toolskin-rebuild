@@ -100,3 +100,11 @@ En un mismo grupo de preferencias, conservar la misma superficie, columna de tí
 Resolver en la cabecera un único separador con el fondo y la tinta del estado actual. Aplicarlo a ambos ejes sin sumar un borde del contenedor. Comparar grosor y color calculados en reposo, hover, foco de teclado y apertura. Para reinicios de tema y global usar la variante local de peligro con lectura sobre su propio fondo. Ni la transparencia ni el degradado del acento general deben alterar las acciones. Validar con advanced.test.py y fine.test.py. L025 en revisión.
 
 En la paleta, indicar hover y foco con el color del borde. Una transformación que achica el botón puede alternar la detección del puntero cerca de sus extremos. Comprobar que el rectángulo de la muestra permanezca estable en palette.test.py.
+
+### L026 · Herramientas de playlist y reproducción
+
+Agrupar selector y exploración, acciones y búsqueda con conteo. Conservar el nombre accesible y el título en el botón. Si falta ancho de contenedor ocultar solo .ts-btn-text y reservar un cuadrado con la altura real del control. Medir también la acción condicional de sincronización y el escalado máximo. Usar los iconos existentes. El acceso a Favoritos permanece en Explorar y en cada tema.
+
+Distinguir lista compacta, panel modal y panel anclado. Al entrar en el diseño anclado estrecho plegar las herramientas sin reservar su altura y conservar la preferencia del panel normal. Un solo desplazamiento nativo abarca herramientas y filas. Mantener el foco de búsqueda al ampliar. Al plegar, trasladar el foco que quedaría oculto al botón de herramientas y dejar el panel visible. Verificar también cambios de orientación sin reiniciar el iframe.
+
+Solo una elección explícita solicita reproducción. Restaurar datos, importar y sincronizar no son gestos de reproducción. Ante errores de un ID, conservar el contenido de la lista y acotar la búsqueda de alternativas por sesión. Una espera por gesto requiere al usuario y el estado del proveedor confirma la reproducción. Derivar la cuadrícula del lienzo de WebDeck v3 bajo la luz radial. Liberar la carga por el estado de la aplicación, sin demoras artificiales ni dependencia de medios. Ver playlist.test.py, availability.test.py y startup.test.py. L026 en revisión.

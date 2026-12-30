@@ -384,3 +384,38 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
   :root[data-floating] main .media { resize: none; }
   :root[data-floating] main .media :is(#video-resize, #video-grip) { display: none; }
 }
+
+/* WebDeck v3 canvas, using Toolskin's 10% ink over the body under the radial light. */
+body {
+  --ts-canvas-grid-size: calc(45 * var(--ts-sp-px));
+  --ts-canvas-grid-color: var(--ts-border-1);
+  --ts-bg-grid-pattern:
+    repeating-linear-gradient(0deg, transparent, transparent calc(var(--ts-canvas-grid-size) - var(--ts-sp-px)), var(--ts-canvas-grid-color) var(--ts-canvas-grid-size)),
+    repeating-linear-gradient(90deg, transparent, transparent calc(var(--ts-canvas-grid-size) - var(--ts-sp-px)), var(--ts-canvas-grid-color) var(--ts-canvas-grid-size));
+}
+
+/* The deck releases aria-busy after restoring the session and injecting controls. */
+main[aria-busy], main[aria-busy] ~ #drawer[data-locked] { visibility: hidden; }
+#startup, #no-script {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--ts-sp-2);
+}
+#startup:has(+ main:not([aria-busy])) { display: none; }
+#startup a { color: inherit; }
+#startup:has(a[hidden])::before {
+  content: "";
+  width: 1em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: calc(2 * var(--ts-sp-px)) solid var(--ts-border-2);
+  border-block-start-color: var(--ts-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #startup::before { animation: startup-turn .85s linear infinite; }
+}
+@keyframes startup-turn { to { transform: rotate(1turn); } }
+@media (scripting: none) { #startup { display: none; } }

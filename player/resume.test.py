@@ -26,7 +26,6 @@ def run(browser,url):
     get=lambda id: page.locator('#'+id)
     get('quickList').select_option(index=2)
     name=get('quickList').input_value()
-    get('play').click()
     page.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
     get('next').click()
     title=page.locator('h1').text_content()

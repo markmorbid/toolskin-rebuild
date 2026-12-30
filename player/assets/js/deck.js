@@ -1,7 +1,7 @@
 import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=L020'
 import { mergeRemote, restoreBackup, validate } from './sources.js?v=L020b'
 import { bindEditor } from './editor.js?v=L020b'
-import { queue, clock } from './queue.js?v=L021'
+import { queue, clock } from './queue.js?v=L026'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
 import { icon, button } from './icons.js?v=L021'
@@ -55,6 +55,7 @@ let player,
   playlistTimer,
   timeout,
   playing = false,
+  awaitingGesture = false,
   ready = false,
   videoExpanded = false,
   version = 0
@@ -68,7 +69,7 @@ const liked = (t) => likes.some((item) => item.id === t?.id)
 const toggle = (id, on) => $(id).setAttribute('aria-pressed', on)
 const playlist = queue({
   state: () => ({ lists, likes, current: current(), selected, favorites, index, playing }),
-  parts, liked, favorite, select, start, save,
+  parts, liked, favorite, select: choosePlaylist, start, save,
 })
 function checkpoint(force = false, readPlayer = true) {
   const active = track()
@@ -269,12 +270,19 @@ $('info-toggle').onclick = () => {
   $('info-toggle').title = label
   $('info-toggle').setAttribute('aria-label', label)
 }
+// Only explicit playlist choices request playback. Restore, edits and sync stay silent.
+function choosePlaylist(i, showLikes = false) {
+  if (favorites === showLikes && selected === i) return
+  select(i, showLikes)
+  if (tracks().length) playFirst()
+  else if (current()?.listId) start(0)
+}
 function switchList({ target }) {
-  if (target.value === 'likes') select(selected, true)
-  else select(Number(target.value))
+  if (target.value === 'likes') choosePlaylist(selected, true)
+  else choosePlaylist(Number(target.value))
 }
 $('lists').onchange = $('quickList').onchange = switchList
-$('favorites').onclick = () => select(selected, !favorites)
+$('favorites').onclick = () => choosePlaylist(selected, !favorites)
 $('skin').onchange = () => {
   appearance(styles, save, () => showVideo(!!player))
   videoExpanded = videoViews[$('skin').value] === true
@@ -524,6 +532,7 @@ function stop(label = 'Listo', explicit = false) {
   const wasReady = ready
   player = null
   ready = false
+  awaitingGesture = false
   // stopVideo may emit ENDED. Invalidate callbacks before issuing it so Stop
   // cannot advance the playlist. Destroy guarantees the next Play starts fresh.
   if (explicit && wasReady) {
@@ -593,9 +602,32 @@ function playerError(code) {
   }[code] || 'No se pudo cargar el contenido.'
   return 'YouTube' + (code ? ' (' + code + ')' : '') + ': ' + detail
 }
+// Failed IDs are local to this page. Never remove tracks from the library or backups.
+const unavailable = new Set()
+function playableIndex(first, { direction = 1, random = false, skip = -1 } = {}) {
+  const items = tracks()
+  const candidates = []
+  for (let offset = 0; offset < items.length; offset++) {
+    const i = (first + direction * offset + items.length) % items.length
+    if (unavailable.has(items[i].id)) continue
+    if (!random) return i
+    if (i !== skip) candidates.push(i)
+  }
+  if (candidates.length) return candidates[Math.floor(Math.random() * candidates.length)]
+  return skip !== -1 && !unavailable.has(items[skip].id) ? skip : -1
+}
+function playFirst() {
+  start(playableIndex(0, { random: shuffle }))
+}
 async function start(i, refresh = false, allowSnapshot = true) {
   if (!current() || (!tracks().length && !current().listId)) {
     if (!$('drawer').open) $('openQueue').click()
+    return
+  }
+  if (!refresh && unavailable.has(tracks()[i]?.id)) i = playableIndex(i, { random: shuffle })
+  if (i === -1) {
+    stop('Sin temas disponibles')
+    $('note').textContent = 'No quedan temas disponibles en esta lista. Elegí otra playlist.'
     return
   }
   if (i !== index || ready) resumePosition = 0
@@ -605,6 +637,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
   playlist.reveal()
   if (ready && !refresh && track()) {
     showVideo(!!player)
+    awaitingGesture = false
     status('Cargando')
     playlist.updateTime('00:00', track().duration ? clock(track().duration) : '--:--')
     player.loadVideoById(track().id)
@@ -631,7 +664,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
         if (refresh) {
           stop()
           $('note').textContent = list.tracks.length + ' temas cargados desde la copia local (' + cached.captured + ').'
-        } else start(index)
+        } else playFirst()
         return
       }
       if (lab) return fail('La simulación necesita una lista con temas guardados.')
@@ -652,7 +685,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
             updatePickers()
             render()
             if (refresh) stop()
-            else start(index)
+            else playFirst()
             return
           } catch {
             if (attempt !== version) return
@@ -716,6 +749,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
         },
         onAutoplayBlocked() {
           if (attempt !== version || !ready) return
+          awaitingGesture = true
           status('Pulsá reproducir')
           $('note').textContent = 'Tocá Play de nuevo o iniciá el video directamente en YouTube.'
         },
@@ -725,11 +759,19 @@ async function start(i, refresh = false, allowSnapshot = true) {
             // Some embedded playlists expose IDs even if the first video fails.
             if (ready && player.getPlaylist()?.length) return readList()
             fail(playerError(data) + ' No se pudo leer la lista; el enlace sigue guardado. Podés importar IDs o JSON.')
+          } else if (track() && [2, 100, 101, 150].includes(data)) {
+            // A failed player may emit more events. Invalidate it before advancing.
+            unavailable.add(track().id)
+            stop()
+            step(1)
           } else fail(playerError(data))
         },
         onStateChange({ data }) {
           if (attempt !== version || !ready) return
           if (loadList && data === 5) return readList()
+          // YouTube can send PAUSED after blocking autoplay. Keep the action visible.
+          if (awaitingGesture && data !== 1) return
+          awaitingGesture = false
           if (data === 0) return step(repeat ? 0 : 1)
           if (data === 3) {
             showVideo(true)
@@ -774,14 +816,13 @@ async function start(i, refresh = false, allowSnapshot = true) {
     prefetch()
     enrichTitles(list)
     if (refresh) stop()
-    else player.loadVideoById(track().id)
+    else playFirst()
   }
 }
 function step(delta) {
-  const n = tracks().length
-  if (!n) return
-  if (shuffle && delta === 1 && n > 1) delta = 1 + Math.floor(Math.random() * (n - 1))
-  start((index + delta + n) % n)
+  if (!tracks().length) return
+  if (shuffle && delta === 1) return start(playableIndex(0, { random: true, skip: index }))
+  start(playableIndex(index + delta, { direction: delta || 1 }))
 }
 $('play').onclick = () => {
   if (!ready && $('state').textContent === 'Conectando') return
@@ -789,6 +830,7 @@ $('play').onclick = () => {
   if (!track()) return
   if (playing) player.pauseVideo()
   else {
+    awaitingGesture = false
     showVideo(!!player)
     player.playVideo()
   }

@@ -17,7 +17,8 @@ body {
   place-items: center;
   padding: 32px 14px;
   background:
-    radial-gradient(ellipse at 50% 30%, var(--ts-bg-2), transparent 72%), var(--ts-bg-body);
+    radial-gradient(ellipse at 50% 30%, var(--ts-bg-2), transparent 72%),
+    var(--ts-bg-grid-pattern), var(--ts-bg-body);
   color: var(--ts-text-primary);
   font: var(--ts-fs) var(--ts-font-body);
 }
@@ -830,6 +831,7 @@ body:has(#drawer:modal) {
   grid-template-columns: minmax(0, 1fr);
 }
 #playlistTools {
+  container: playlist / inline-size;
   gap: var(--ts-sp-2);
   flex: none;
 }
@@ -892,15 +894,8 @@ body:has(#drawer:modal) {
   max-width: none;
   field-sizing: fixed;
 }
-.list-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-block-start: var(--ts-sp-px) solid var(--ts-border-1);
-  padding-block-start: var(--ts-sp-1);
-}
 #newTrack {
-  --ts-btn-gap: var(--ts-sp-2);
+  margin-inline-start: auto;
   --ts-btn-color-rest: var(--ts-text-accent);
 }
 #drawer nav {
@@ -909,6 +904,10 @@ body:has(#drawer:modal) {
   gap: var(--ts-sp-1);
   flex-wrap: nowrap;
 }
+#drawer nav .ts-btn {
+  /* Keep the Toolskin height until six actions plus their gaps need less. */
+  --ts-btn-h: min(calc(var(--ts-btn-size) * var(--ts-btn-h-ratio) * 1px), var(--action-limit, (100cqi - 5 * var(--ts-sp-1)) / 6));
+}
 #drawer nav > [data-icon] { flex: 0 0 var(--ts-btn-h); }
 #add {
   flex: 0 1 auto;
@@ -916,7 +915,8 @@ body:has(#drawer:modal) {
 }
 #browse { --ts-btn-pad-x-ratio: .38; flex: 0 0 auto; }
 #drawer .filter-line .search { flex: 1 1 0; min-inline-size: 0; }
-#drawer .filter-line input { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#count { white-space: nowrap; }
+#drawer .filter-line input { min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #queueBody {
   flex: 1 1 0;
   min-height: var(--ts-input-h);
@@ -1003,10 +1003,43 @@ body:has(#drawer:modal) {
     font-size: var(--ts-fs-xs);
   }
 }
-@media (max-width: 350px) {
-  #drawer #browse { --ts-btn-pad-x-ratio: 0; min-inline-size: var(--ts-btn-h); }
-  #drawer #browse .ts-btn-label { display: none; }
-  #drawer nav:has(#sync:not([hidden])) #add .ts-btn-label { display: none; }
+#toolsToggle {
+  --ts-btn-bg-active: var(--ts-this-bg-focus);
+  --ts-btn-color-active: var(--ts-text-accent);
+}
+#toolsToggle[aria-expanded=false] svg { transform: rotate(180deg); }
+@container ts-modal-header (width < 26rem) {
+  #drawer #dock .ts-btn-text { display: none; }
+  #drawer .ts-modal__action { --ts-btn-pad-x-ratio: 0; flex: 0 0 var(--ts-modal-header-btn-h); }
+}
+@media (width < 460px) {
+  #drawer { --ts-modal-header-h: var(--ts-btn-h); --ts-modal-header-fs-ratio: .33; }
+}
+@container ts-modal-header (width < 24rem) {
+  #drawer .ts-modal__header > .ts-btn {
+    --ts-btn-scale: 1;
+    flex: 0 0 var(--ts-btn-h);
+    min-inline-size: 0;
+  }
+  #drawerTitle { white-space: nowrap; padding-inline: var(--ts-sp-2); }
+}
+@container playlist (18rem <= width < 22rem) {
+  /* Four square buttons and one labeled action (2.4 button heights). */
+  #drawer nav:has(#sync[hidden]) { --action-limit: (100cqi - 4 * var(--ts-sp-1)) / 6.4; }
+}
+@container playlist (width < 22rem) {
+  #drawer #browse, #drawer nav:has(#sync:not([hidden])) #add {
+    --ts-btn-pad-x-ratio: 0;
+    flex: 0 0 var(--ts-btn-h);
+    & .ts-btn-text { display: none; }
+  }
+}
+@container playlist (width < 18rem) {
+  #drawer #add {
+    --ts-btn-pad-x-ratio: 0;
+    flex: 0 0 var(--ts-btn-h);
+    & .ts-btn-text { display: none; }
+  }
 }
 #appearance .choice {
   display: flex;
@@ -1306,6 +1339,20 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
   transform: none;
 }
 body:has(#drawer[data-locked]) { gap: var(--pad); }
+@media (width < 960px) {
+  body:has(#drawer[data-locked]) { gap: 0; align-content: start; }
+  body:has(#drawer[data-locked]) main { border-end-start-radius: 0; border-end-end-radius: 0; }
+  #drawer[data-locked] {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+    border-block-start: 0;
+    overscroll-behavior: auto;
+  }
+  /* One native scroll surface from the toolbar through the last track. */
+  #drawer[data-locked] .drawer-content { overscroll-behavior: auto; }
+  #drawer[data-locked] #queueBody { flex: none; overflow: visible; }
+  #drawer[data-locked] #rows { height: auto; overflow: visible; }
+}
 @media (min-width: 960px) {
   body:has(#drawer[data-locked]) {
     grid-template-columns: minmax(0, var(--deck-width)) clamp(22rem, 32vw, 30rem);
