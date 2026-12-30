@@ -5,7 +5,7 @@ import { queue, clock } from './queue.js?v=L026'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
 import { icon, button } from './icons.js?v=L021'
-import { appearance } from './appearance.js?v=L024'
+import { appearance } from './appearance.js?v=L027'
 import { movableDeck } from './window-position.js?v=L022'
 const $ = (id) => document.getElementById(id)
 // ToolskinIcons data-icon contract. Settings use the bundled FA font.
@@ -21,6 +21,7 @@ document.querySelectorAll('[data-icon]:not(.setting-title)').forEach((el) => {
   if (el.title) button(el, el.dataset.icon, el.title)
   else el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon))
 })
+$('themePicker').append(...Array.from($('skin').options, option => option.cloneNode(true)))
 bindModals()
 bindFileInputs()
 document.querySelectorAll("select.ts-ui-select_css").forEach(prepareSelect)
@@ -103,8 +104,10 @@ function save() {
         volume: $('volume').value,
       }),
     )
+    return true
   } catch {
     $('note').textContent = 'Sin espacio. Exportá tu JSON.'
+    return false
   }
 }
 function parts(t) {

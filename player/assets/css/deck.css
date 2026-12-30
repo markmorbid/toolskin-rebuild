@@ -618,8 +618,8 @@ textarea,
   text-overflow: ellipsis;
 }
 .setting-title .ts-icon { color: inherit; }
-#coverHelp { flex: 1; text-wrap: pretty; }
-#coverView { flex: none; }
+#coverHelp { flex: 1; text-wrap: pretty; font-family: inherit; }
+
 .setting > .setting-control:has(> .ts-range) {
   flex-direction: column;
   justify-content: center;
@@ -1284,10 +1284,50 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
 #appearance .ts-disclosure > summary > .ts-icon:first-child {
   border-inline-end: var(--ts-accordion-separator);
 }
-#appearance .ts-settings-reset { padding: var(--ts-sp-2) var(--ts-modal-pad); }
+#appearance .fa-layer-group::before { content: "\f5fd"; }
+#appearance .fa-expand::before { content: "\f065"; }
+#appearance .fa-desktop { --glyph: "\f390"; }
+.settings-actions .fa-solid {
+  font: 900 var(--ts-btn-icon-size) "Font Awesome 6 Free";
+}
+.settings-actions .fa-download::before { content: "\f019"; }
+.settings-actions .fa-upload::before { content: "\f093"; }
 #appearance .primary { --ts-btn-gap: var(--ts-sp-2); }
-#appearance .ts-settings-reset > button { inline-size: 100%; }
-#appearance > .ts-modal__footer > .ts-btn { flex: 1 1 auto; white-space: normal; }
+#appearance > .ts-modal__footer {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--ts-sp-2);
+}
+.transfer-info, .settings-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ts-sp-2);
+  flex-wrap: wrap;
+}
+.transfer-info {
+  font-size: var(--ts-fs-sm);
+  color: var(--ts-text-secondary);
+  & strong { text-transform: uppercase; margin-inline-end: auto; }
+}
+#themeAppearance .settings-actions { padding: var(--ts-sp-2) var(--ts-modal-pad); }
+#appearance .settings-actions > button {
+  flex: 1 1 0;
+  --ts-btn-pad-x-ratio: .38;
+  white-space: normal;
+  line-height: 1.15;
+  min-inline-size: min-content;
+  min-block-size: var(--ts-btn-h);
+  block-size: auto;
+}
+@media (max-width: 32rem) {
+  #appearance .settings-actions { gap: var(--ts-sp-1); }
+  #appearance .settings-actions > button { --ts-btn-h: min(calc(var(--ts-btn-size) * 1px), 10.6vw); }
+  #appearance .settings-actions i { display: none; }
+  #appearance .settings-actions > button { min-block-size: var(--deck-touch); }
+  #appearance .setting-title > span:not(.ts-icon) { white-space: normal; overflow-wrap: anywhere; }
+  #globalControls .setting:not(:has(.field-style)) .choice select { --ts-input-pad-x: var(--ts-sp-2); }
+
+}
 
 #editor { --ts-modal-max-w: 48rem; }
 #playlist-form { container: editor / inline-size; --ts-modal-section-pad: var(--ts-modal-pad); }
@@ -1469,14 +1509,14 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   --ts-btn-bg-hover: var(--ts-danger);
   --ts-btn-color-hover: var(--ts-on-accent);
 }
-#globalControls .list-size .setting-control {
+.list-size .setting-control {
   position: relative;
   flex-direction: column;
   gap: 0;
-  --ts-range-track: calc(var(--ts-input-h) * .3);
+  --ts-range-track: calc(var(--ts-input-h) * .24);
 }
 .item-caption { display: flex; width: 100%; align-items: center; gap: var(--ts-sp-1); }
-#itemHelp { --ts-btn-pad-x-ratio: 0; block-size: 2em; color: var(--ts-text-secondary); font: inherit; min-inline-size: 1.7em; justify-content: center; }
+#itemHelp { --ts-btn-pad-x-ratio: 0; block-size: 1.7em; color: var(--ts-text-secondary); font: inherit; min-inline-size: 1.7em; justify-content: center; }
 #itemTip {
   position: absolute;
   inset-inline: var(--ts-sp-2);
@@ -1513,7 +1553,7 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   }
 }
 @container ts-modal-body (width < 25em) {
-  .setting:has(.field-style) { --cell-basis: 100%; --cell-divider: none; --label-end: 0; --control-start: var(--ts-sp-1); --divider: var(--ts-border-0); }
+  .setting:has(.field-style) { --label-width: 100%; --cell-basis: 100%; --cell-divider: none; --label-end: 0; --control-start: var(--ts-sp-1); --divider: var(--ts-border-0); }
   #appearance .ts-settings-group > summary { gap: var(--ts-sp-1); }
   #appearance .ts-settings-group > summary > span { white-space: normal; overflow-wrap: anywhere; padding-block: var(--ts-sp-1); }
 }
@@ -1525,7 +1565,10 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   }
   #appearance #globalAppearance .ts-range { margin-block: 0; }
   #globalAppearance .ts-range-value { align-self: center; }
-  #globalAppearance .ts-range-value::after {
+  #globalAppearance .item-caption { display: contents; }
+  #globalAppearance #itemHelp { order: 1; }
+  #globalAppearance #itemScaleValue, #globalAppearance .ts-range-value { margin-inline-start: 0; }
+  #appearance #globalAppearance .ts-range-value::after {
     inset: 50% 100% auto auto;
     transform: translateY(-50%);
     border-color: transparent var(--ts-range-value-bg) transparent transparent;

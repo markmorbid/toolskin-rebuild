@@ -24,9 +24,9 @@ const variants = {base:'Base','bright-1':'Luz suave',bright:'Claro','bright-2':'
 const defaults = {}
 const recipes = {}
 let target, base
-const validHex = v => /^#[a-f\d]{6}([a-f\d]{2})?$/i.test(v)
+export const validHex = v => /^#[a-f\d]{6}([a-f\d]{2})?$/i.test(v)
 const isImage = id => ['accent','panelColor','surfaceColor'].includes(id)
-const valid = (v,id) => v && (tokens.has(v.base) || validHex(v.base)) &&
+export const valid = (v,id) => v && (tokens.has(v.base) || validHex(v.base)) &&
   ['direct','this-bg','accent'].includes(v.mode) && Object.hasOwn(variants,v.variant) &&
   (isImage(id) || !v.variant.startsWith('grad')) && Number.isFinite(v.opacity) && v.opacity>=0 && v.opacity<=100
 

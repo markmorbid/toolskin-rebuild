@@ -10,7 +10,8 @@
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
     <link rel="stylesheet" href="assets/css/themes.css?v=L026" />
     <link rel="stylesheet" href="assets/css/controls.css?v=L025" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L026" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L027" />
+    <link rel="stylesheet" href="assets/css/toggle.css?v=L027" />
     <link rel="stylesheet" href="assets/css/palette.css?v=L025a" />
     <script>
       // library.json has its own 10s recovery. Offer retry if the app itself fails.
@@ -22,7 +23,7 @@
       }
       setTimeout(startupFailure, 12000)
     </script>
-    <script type="module" onerror="startupFailure()" src="assets/js/deck.js?v=L026"></script>
+    <script type="module" onerror="startupFailure()" src="assets/js/deck.js?v=L027"></script>
   </head>
   <body>
     <noscript id="no-script">Activá JavaScript para usar Waveline.</noscript>
@@ -309,51 +310,19 @@
         ><button class="ts-btn ts-btn--ghost ts-modal__close" id="done" title="Cerrar" data-icon="close"></button>
       </header>
       <div class="ts-modal__body">
-      <details id="globalAppearance" name="appearance-settings" class="ts-disclosure ts-settings-group">
-        <summary><i class="fa-solid fa-sliders ts-icon ts-this-color" aria-hidden="true"></i><span>Interfaz global</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
-        <div class="ts-disclosure-body ts-settings-fields">
-          <div class="setting">
-            <label for="uiScale"><span class="setting-title" data-icon="fa:fa-solid fa-expand"><span>Tamaño de controles</span></span></label>
-            <div class="setting-control"><output class="ts-range-value" for="uiScale" id="uiScaleValue"></output><input class="ts-range" id="uiScale" type="range" min="90" max="115" step="5" value="100" /></div>
-          </div>
-          <div class="setting">
-            <label for="fontScale"><span class="setting-title" data-icon="fa:fa-solid fa-font"><span>Escala tipográfica</span></span></label>
-            <div class="setting-control"><output class="ts-range-value" for="fontScale" id="fontScaleValue"></output><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></div>
-          </div>
-          <div class="setting">
-            <label for="spacing"><span class="setting-title" data-icon="fa:fa-solid fa-arrows-left-right"><span>Espaciado</span></span></label>
-            <div class="setting-control"><output class="ts-range-value" for="spacing" id="spacingValue"></output><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></div>
-          </div>
-          <div class="setting">
-            <label for="radius"><span class="setting-title" data-icon="fa:fa-solid fa-square"><span>Redondeo</span></span></label>
-            <div class="setting-control"><output class="ts-range-value" for="radius" id="radiusValue"></output><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></div>
-          </div>
-          <div class="setting">
-            <label for="width"><span class="setting-title" data-icon="fa:fa-solid fa-ruler-horizontal"><span>Ancho máximo</span></span></label>
-            <div class="setting-control"><output class="ts-range-value" for="width" id="widthValue"></output><input class="ts-range" id="width" type="range" min="560" max="1200" step="20" value="940" /></div>
-          </div>
-
-          <div class="setting">
-            <label for="menuRows"><span class="setting-title" data-icon="fa:fa-solid fa-list"><span>Límite del menú</span></span></label>
-            <div class="setting-control"><output class="ts-range-value" for="menuRows" id="menuSize"></output> <input class="ts-range" id="menuRows" type="range" min="0" max="12" value="0" /></div>
-          </div>
-        </div>
-      </details>
       <details id="globalControls" name="appearance-settings" class="ts-disclosure ts-settings-group">
-        <summary><i class="fa-solid fa-list ts-icon ts-this-color" aria-hidden="true"></i><span>Controles y listas</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <summary><i class="fa-solid fa-palette ts-icon ts-this-color" aria-hidden="true"></i><span>Apariencia</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
           <div class="setting">
-            <label for="preset"><span class="setting-title" data-icon="fa:fa-solid fa-gamepad"><span>Controles</span></span></label>
+            <label for="themePicker"><span class="setting-title" data-icon="fa:fa-solid fa-desktop"><span>Tema</span></span></label>
+            <div class="setting-control"><span class="choice"><select class="ts-select ts-ui-select_css" id="themePicker"></select></span></div>
+          </div>
+          <div class="setting">
+            <label for="preset"><span class="setting-title" data-icon="fa:fa-solid fa-gamepad"><span>Controles UI</span></span></label>
             <div class="setting-control"><span class="choice"><select class="ts-select ts-ui-select_css" id="preset"> <option value="classic">Clásicos</option> <option value="studio">Estudio</option> <option value="compact">Compactos</option> <option value="minimal">Minimalista</option> </select></span></div>
           </div>
           <div class="setting">
-            <label for="wave"><span class="setting-title" data-icon="fa:fa-solid fa-sliders"><span>Seek bar</span></span></label>
-            <div class="setting-control"><span class="choice"><select id="wave" class="ts-select ts-ui-select_css">
-              <option value="simple">Simple bar</option><option value="wave">Wave Progress</option>
-            </select></span></div>
-          </div>
-          <div class="setting">
-            <label for="fieldStyle"><span class="setting-title" data-icon="fa:fa-solid fa-brush"><span>Estilo</span></span></label>
+            <label for="fieldStyle"><span class="setting-title" data-icon="fa:fa-solid fa-brush"><span>Acabado</span></span></label>
             <div class="setting-control field-style">
               <span class="choice"><select id="fieldStyle" class="ts-select ts-ui-select_css">
                 <option value="dark">Oscuro</option><option value="bright">Claro</option>
@@ -368,27 +337,28 @@
             <label for="accent"><span class="setting-title" data-icon="fa:fa-solid fa-palette"><span>Acento</span></span></label>
             <div class="setting-control"><input id="accent" type="color" class="ts-input" /></div>
           </div>
-          <div class="setting list-size">
-            <label for="itemScale"><span class="setting-title" data-icon="fa:fa-solid fa-list-ul"><span>Listados</span></span></label>
-            <div class="setting-control">
-              <div class="item-caption">
-                <label for="itemScale">Alto ítems</label>
-                <button type="button" class="ts-btn ts-btn--ghost" id="itemHelp" aria-label="Ayuda sobre el alto de ítems" aria-describedby="itemTip" aria-expanded="false">ⓘ</button>
-                <output class="ts-range-value" for="itemScale" id="itemScaleValue"></output>
-              </div>
-              <span id="itemTip" role="tooltip" hidden>Ajusta la altura de las opciones de los selectores y de los ítems de las playlists entre el 80% y el 120%</span>
-              <input class="ts-range" aria-label="Alto ítems" aria-describedby="itemTip" id="itemScale" type="range" min="80" max="120" step="5" />
-            </div>
+          <div class="setting">
+            <label for="wave"><span class="setting-title" data-icon="fa:fa-solid fa-wave-square"><span>Barra de progreso</span></span></label>
+            <div class="setting-control"><span class="choice"><select id="wave" class="ts-select ts-ui-select_css">
+              <option value="simple">Simple bar</option><option value="wave">Wave Progress</option>
+            </select></span></div>
+          </div>
+          <div class="setting">
+            <label for="coverView"><span class="setting-title" data-icon="fa:fa-solid fa-image"><span>Modo portada</span></span></label>
+            <div class="setting-control"><small id="coverHelp">Video flotante.</small><span class="ts-toggle">
+              <input data-ts-unstyled id="coverView" type="checkbox" role="switch" aria-describedby="coverHelp" />
+              <span class="ts-toggle__knob" aria-hidden="true"></span>
+            </span></div>
+          </div>
+          <div class="setting">
+            <label for="thumbnail"><span class="setting-title" data-icon="fa:fa-solid fa-images"><span>Miniaturas</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="thumbnail" id="thumbnailValue"></output><input class="ts-range" id="thumbnail" type="range" min="45" max="95" step="1" /></div>
           </div>
         </div>
       </details>
       <details id="themeAppearance" name="appearance-settings" class="ts-disclosure ts-settings-group">
-        <summary><i class="fa-solid fa-palette ts-icon ts-this-color" aria-hidden="true"></i><span>Tema avanzado</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <summary><i class="fa-solid fa-layer-group ts-icon ts-this-color" aria-hidden="true"></i><span>Colores</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body ts-settings-fields">
-          <div class="setting">
-            <label for="coverView"><span class="setting-title" data-icon="fa:fa-solid fa-image"><span>Modo portada</span></span></label>
-            <div class="setting-control"><small id="coverHelp">Fondo con video flotante.</small><input class="ts-checkbox" id="coverView" type="checkbox" aria-describedby="coverHelp" /></div>
-          </div>
           <div class="setting">
             <label for="panelColor"><span class="setting-title" data-icon="fa:fa-solid fa-fill-drip"><span>Fondo del panel</span></span></label>
             <div class="setting-control"><input id="panelColor" type="color" class="ts-input" /></div>
@@ -409,15 +379,56 @@
             <label for="contrast"><span class="setting-title" data-icon="fa:fa-solid fa-circle-half-stroke"><span>Contraste de bordes</span></span></label>
             <div class="setting-control"><output class="ts-range-value" for="contrast" id="contrastValue"></output><input class="ts-range" id="contrast" type="range" min="6" max="30" /></div>
           </div>
-          <div class="setting">
-            <label for="thumbnail"><span class="setting-title" data-icon="fa:fa-solid fa-images"><span>Miniaturas</span></span></label>
-            <div class="setting-control"><output class="ts-range-value" for="thumbnail" id="thumbnailValue"></output><input class="ts-range" id="thumbnail" type="range" min="45" max="95" step="1" /></div>
+          <div class="settings-actions" role="group" aria-label="Ajustes del tema">
+            <button class="ts-btn ts-btn--outline" id="saveTheme"><i class="fa-solid fa-download ts-icon" aria-hidden="true"></i>Guardar tema</button>
+            <button class="ts-btn ts-btn--outline" id="importTheme"><i class="fa-solid fa-upload ts-icon" aria-hidden="true"></i>Importar tema</button>
+            <input hidden type="file" accept=".json,application/json" id="fileTheme">
+            <button class="ts-btn ts-btn--primary primary ts-btn--danger" id="resetTheme"><i data-icon="reset"></i>Restablecer tema</button>
           </div>
-          <div class="ts-settings-reset"><button class="ts-btn ts-btn--primary primary ts-btn--danger" id="resetTheme" type="button"><i data-icon="reset"></i>Restablecer tema</button></div>
+        </div>
+      </details>
+      <details id="globalAppearance" name="appearance-settings" class="ts-disclosure ts-settings-group">
+        <summary><i class="fa-solid fa-expand ts-icon ts-this-color" aria-hidden="true"></i><span>Layout</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <div class="ts-disclosure-body ts-settings-fields">
+          <div class="setting">
+            <label for="uiScale"><span class="setting-title" data-icon="fa:fa-solid fa-expand"><span>Tamaño de controles</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="uiScale" id="uiScaleValue"></output><input class="ts-range" id="uiScale" type="range" min="90" max="115" step="5" value="100" /></div>
+          </div>
+          <div class="setting">
+            <label for="fontScale"><span class="setting-title" data-icon="fa:fa-solid fa-font"><span>Escala tipográfica</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="fontScale" id="fontScaleValue"></output><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></div>
+          </div>
+          <div class="setting">
+            <label for="spacing"><span class="setting-title" data-icon="fa:fa-solid fa-arrows-left-right"><span>Espaciado</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="spacing" id="spacingValue"></output><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></div>
+          </div>
+          <div class="setting list-size">
+            <label for="itemScale"><span class="setting-title" data-icon="fa:fa-solid fa-list-ul"><span>Alto de ítems</span></span></label>
+            <div class="setting-control">
+              <div class="item-caption">
+                <button type="button" class="ts-btn ts-btn--ghost" id="itemHelp" aria-label="Ayuda sobre el alto de ítems" aria-describedby="itemTip" aria-expanded="false">ⓘ</button>
+                <output class="ts-range-value" for="itemScale" id="itemScaleValue"></output>
+              </div>
+              <span id="itemTip" role="tooltip" hidden>Ajusta la altura de las opciones de los selectores y de los ítems de las playlists entre el 80% y el 120%</span>
+              <input class="ts-range" aria-describedby="itemTip" id="itemScale" type="range" min="80" max="120" step="5" />
+            </div>
+          </div>
+          <div class="setting">
+            <label for="radius"><span class="setting-title" data-icon="fa:fa-solid fa-square"><span>Redondeo</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="radius" id="radiusValue"></output><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></div>
+          </div>
+          <div class="setting">
+            <label for="width"><span class="setting-title" data-icon="fa:fa-solid fa-ruler-horizontal"><span>Ancho máximo</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="width" id="widthValue"></output><input class="ts-range" id="width" type="range" min="560" max="1200" step="20" value="940" /></div>
+          </div>
+          <div class="setting">
+            <label for="menuRows"><span class="setting-title" data-icon="fa:fa-solid fa-list"><span>Límite del menú</span></span></label>
+            <div class="setting-control"><output class="ts-range-value" for="menuRows" id="menuSize"></output> <input class="ts-range" id="menuRows" type="range" min="0" max="12" value="0" /></div>
+          </div>
         </div>
       </details>
       <details id="metadata" name="appearance-settings" class="ts-disclosure ts-settings-group">
-        <summary><i class="fa-solid fa-folder ts-icon ts-this-color" aria-hidden="true"></i><span>Metadatos y duraciones</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+        <summary><i class="fa-solid fa-folder ts-icon ts-this-color" aria-hidden="true"></i><span>Metadatos y playlists</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
         <div class="ts-disclosure-body">
           <p>Sin clave se usan las duraciones guardadas o aprendidas al reproducir. En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Credenciales de Google Cloud</a>, elegí tu proyecto y restringí la clave a este sitio y a YouTube Data API v3. Solo se usa en esta pestaña.</p>
           <div class="metadata-actions">
@@ -432,7 +443,13 @@
       </details>
       </div>
       <footer class="ts-modal__footer">
-        <button class="ts-btn ts-btn--primary primary ts-btn--danger" id="reset"><i data-icon="reset"></i>Restablecer ajustes globales</button>
+        <div class="transfer-info"><strong>Ajustes globales</strong><output id="transferStatus" role="status"></output><button class="ts-btn ts-btn--outline" id="undoSettings" hidden>Deshacer</button></div>
+          <div class="settings-actions" role="group" aria-label="Ajustes globales">
+            <button class="ts-btn ts-btn--outline" id="saveGlobal"><i class="fa-solid fa-download ts-icon" aria-hidden="true"></i>Guardar</button>
+            <button class="ts-btn ts-btn--outline" id="importGlobal"><i class="fa-solid fa-upload ts-icon" aria-hidden="true"></i>Importar</button>
+            <input hidden type="file" accept=".json,application/json" id="fileGlobal">
+            <button class="ts-btn ts-btn--primary primary ts-btn--danger" id="reset"><i data-icon="reset"></i>Restablecer</button>
+          </div>
       </footer>
     </dialog>
     <dialog id="colors" class="ts-modal" aria-labelledby="colorTitle">

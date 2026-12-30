@@ -1,4 +1,4 @@
-import { applyColors } from './colors.js?v=L024'
+import { applyColors, valid as validRecipe, validHex } from './colors.js?v=L027'
 const $ = (id) => document.getElementById(id)
 const root = document.documentElement
 const globalDefaults = {
@@ -20,9 +20,74 @@ const percentTokens = {
   spacing: '--ts-sp-density',
   radius: '--ts-radius-scale',
 }
+const themeKeys = ['coverView',...Object.keys(palette),...Object.keys(ratios)]
+const globalKeys = [...Object.keys(globalDefaults),'accent','density','optionScale']
+const exact = (obj,keys) => obj && typeof obj==='object' && !Array.isArray(obj) &&
+  Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k))
+
+// The file boundary accepts only complete snapshots. Null restores a theme default.
+function accepts(key,value) {
+  if (value===null) return themeKeys.includes(key) || key==='accent'
+  if (key==='accent' || Object.hasOwn(palette,key)) {
+    if (typeof value==='string') return validHex(value)
+    return exact(value,['base','mode','variant','opacity']) && typeof value.base==='string' &&
+      typeof value.variant==='string' && validRecipe(value,key) &&
+      (value.mode!=='direct' || value.variant==='base') &&
+      (value.variant!=='muted' || value.mode==='accent') &&
+      (value.variant!=='bright-1' || value.mode==='this-bg')
+  }
+  if (key==='wave' || key==='coverView') return typeof value==='boolean'
+  if (key==='preset' || key==='fieldStyle') return Array.from($(key).options).some(o=>o.value===value)
+  if (!Number.isInteger(value)) return false
+  if (key==='density') return value>=44 && value<=96 && value%2===0
+  if (key==='optionScale') return value>=75 && value<=140 && value%5===0
+  const input=$(key)
+  return value>=+input.min && value<=+input.max && (value-input.min)%(+input.step||1)===0
+}
+function bindTransfer(scope,current,commit) {
+  const keys=scope==='Theme' ? themeKeys : globalKeys
+  const status=$('transferStatus')
+  const undo=$('undoSettings')
+  const file=$('file'+scope)
+  const snapshot=()=>Object.fromEntries(keys.map(key=>{
+    const value=current[key] ?? globalDefaults[key] ?? null
+    return [key, typeof value==='string' && /^\d+$/.test(value) ? Number(value) : value]
+  }))
+  const valid=data=>exact(data,['version','scope','settings']) && data.version===1 && data.scope===scope &&
+    exact(data.settings,keys) && keys.every(key=>accepts(key,data.settings[key]))
+  $('save'+scope).onclick=()=>{
+    const data={version:1,scope,settings:snapshot()}
+    if (!valid(data)) { status.value='Revisá los ajustes.'; return }
+    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+    const link=document.createElement('a')
+    link.href=url
+    link.download='waveline-'+scope.toLowerCase()+'.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }
+  $('import'+scope).onclick=()=>file.click()
+  file.onchange=async function read() {
+    const selected=file.files[0]
+    file.value=''
+    if (!selected) return
+    let data
+    try {
+      if (selected.size<=16384) data=JSON.parse(await selected.text())
+    } catch { /* Never expose file contents or parser diagnostics. */ }
+    if (file.onchange!==read) return
+    if (!valid(data)) { status.value='Archivo inválido para estos ajustes.'; return }
+    const before=snapshot()
+    if (!commit(data.settings)) return
+    status.value=scope==='Theme' ? 'Tema importado.' : 'Ajustes importados.'
+    undo.hidden=false
+    undo.onclick=()=>{ if (commit(before)) status.value='Importación deshecha.' }
+  }
+}
+
 export function appearance(styles, save, refreshView) {
   const skin = $('skin').value
   root.dataset.skin = skin
+  $('themePicker').value = skin
   const settings = styles[skin] ?? {}
   // Migrate the active theme's old common settings only once. Keep its saved
   // original fields and the other themes intact for backward compatibility.
@@ -45,7 +110,27 @@ export function appearance(styles, save, refreshView) {
     $(id).value = settings[id] ?? fallback ?? (matchMedia('(max-width: 400px)').matches ? 60 : 68)
   }
   $('themeAppearance').querySelector('summary span').textContent =
-    'Avanzado · ' + $('skin').selectedOptions[0].textContent
+    'Colores · ' + $('skin').selectedOptions[0].textContent
+  function clearTransfer() {
+    $('undoSettings').hidden = true
+    $('transferStatus').value = ''
+  }
+  clearTransfer()
+  for (const [scope,current,key] of [['Global',global,'global'],['Theme',settings,skin]]) {
+    bindTransfer(scope,current,values=>{
+      const previous = styles[key]
+      const next = {...current,...values}
+      if (scope==='Theme') for (const name of themeKeys) if (next[name]===null) delete next[name]
+      styles[key] = next
+      if (!save()) {
+        styles[key] = previous
+        $('transferStatus').value = 'No se pudo guardar.'
+        return false
+      }
+      appearance(styles,save,refreshView)
+      return true
+    })
+  }
   function apply() {
     for (const [id,[token]] of Object.entries(ratios)) {
       const value = $(id).value
@@ -107,6 +192,7 @@ export function appearance(styles, save, refreshView) {
     } else if (Object.hasOwn(globalDefaults, target.id)) {
       global[target.id] = target.id==='wave' ? target.value==='wave' : target.value
     } else return
+    clearTransfer()
     if (target.type==='color') applyColors(global,settings)
     apply()
     // Keep the drag synchronous without serializing the whole library on every move.
@@ -126,7 +212,7 @@ export function appearance(styles, save, refreshView) {
     save()
   }
   $('resetTheme').onclick = () => {
-    for (const key of ['coverView',...Object.keys(palette),...Object.keys(ratios)]) delete settings[key]
+    for (const key of themeKeys) delete settings[key]
     appearance(styles, save, refreshView)
     save()
   }
@@ -173,3 +259,8 @@ $('appearance').addEventListener('keydown',e=>{
     tooltip(false)
   }
 })
+
+$('themePicker').onchange = () => {
+  $('skin').value = $('themePicker').value
+  $('skin').dispatchEvent(new Event('change', {bubbles:true}))
+}
