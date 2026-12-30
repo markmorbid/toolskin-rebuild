@@ -18,7 +18,7 @@ Reproductor HTML independiente. Serví la carpeta `player/` completa por HTTPS o
 - **Video** muestra u oculta el iframe sin interrumpir la pista desde Waveline. La portada es la vista inicial y la preferencia se guarda por tema. En [el laboratorio](./?lab=1) podés alternar portada y simulación visual con un reloj silencioso y preferencias separadas. **Pausa** conserva la posición; **Stop** detiene el iframe, reinicia el contador a 00:00 y conserva la pista elegida para el siguiente Play. Las imágenes se solicitan por ID. Si falla la primera solicitud, se prueba la ruta opcional de Vercel `player/art/:id` y otro dominio de miniaturas de YouTube antes de recurrir a la ilustración local. YouTube puede mostrar su marca, avisos o enlaces propios.
 - **Detalles** oculta o muestra el título y artista sin detener la reproducción. El estado, los tiempos y la barra de posición siguen visibles.
 - **Volumen** abre un control vertical sobre el botón. Bajalo a cero para silenciar. Se cierra con Escape, al pulsar de nuevo o al interactuar fuera.
-- **Personalizar** comparte escala, espaciado, redondeo, ancho, alto de opciones, altura de fila, límite de menú, acento, preset y onda entre temas. El menú usa altura automática de forma predeterminada en instalaciones nuevas. Avanzado permite ajustar los colores, contraste de bordes, tamaño de miniaturas y vista de portada de cada tema por separado. El reset global respeta esos ajustes.
+- **Personalizar** comparte escala, espaciado, redondeo, ancho, escala de ítems, límite de menú, acento, preset y onda entre temas. El menú usa altura automática de forma predeterminada en instalaciones nuevas. Avanzado permite ajustar los colores, contraste de bordes, tamaño de miniaturas y vista de portada de cada tema por separado. El reset global respeta esos ajustes.
 - La barra espaciadora alterna reproducción y pausa fuera de los controles. Detener destruye el iframe.
 
 `library.json` se lee al inicio si todavía no hay una biblioteca guardada. Podés distribuirlo vacío con `[]`. Las siete listas de ejemplo contienen títulos e IDs del catálogo de WebDeck. Si solo está guardada la lista de ejemplo original intacta, se agregan las otras seis una vez. En bibliotecas personalizadas, usá **Biblioteca JSON → Sumar listas de ejemplo** para agregar las que falten por nombre. No se incluye audio.
@@ -67,7 +67,7 @@ En 972e16f, importar la copia sobre A/B/C devolvía A y perdía las ediciones de
 
 ### Interacción y color · L021
 
-- En **Personalizar → Controles y listas**, Botones y campos ajusta el fondo en reposo de los campos, grupos y acciones auxiliares. Atenuado es el valor inicial y reemplaza Auto en las preferencias guardadas. Oscuro, Claro y Atenuado permiten graduar la intensidad. Contorno deja solo el borde en reposo. El alto de opciones es global y toma el último valor del tema activo al migrar. Minimal permanece plano.
+- En **Personalizar → Controles y listas**, Estilo ajusta el fondo en reposo de los campos, grupos y acciones auxiliares. Atenuado es el valor inicial y reemplaza Auto en las preferencias guardadas. Oscuro, Claro y Atenuado permiten graduar la intensidad. Contorno deja solo el borde en reposo. Alto ítems escala las opciones y las filas de playlist del 80 % al 120 % sobre sus bases anteriores. Minimal permanece plano.
 - **Paleta** permite elegir una base de Sistema, Tema, Superficies, Claros u Oscuros. Cambiar de base vuelve a 100 % de opacidad y conserva el modo y la variante. El selector nativo y el campo hexadecimal permiten crear un color propio. Solo los colores manuales directos se guardan en Recientes.
 - **Directo** aplica el color elegido. **This BG** lo trata como superficie y **Accent** usa sus variantes de acento. La variante modifica la base antes de aplicar la opacidad. Los degradados se ofrecen para los fondos y el acento. El acento con degradado pinta las acciones primarias y el encabezado abierto. Los controles de transporte y el texto siguen usando color sólido.
 - Para volver al diseño original, restablecé el tema para recuperar el panel y el texto o los ajustes globales para el acento. Un contraste insuficiente puede dificultar la lectura con colores personalizados.
@@ -85,3 +85,11 @@ El estado guarda la elección de cada destino. Por ejemplo, `{"base":"--ts-succe
 Cada instancia usa `--ts-this-bg-mix-perc` para el porcentaje de color conservado en su mezcla con transparente. Al publicar el resultado en el tema, cada destino usa su propia variable de porcentaje. Un fondo puede seguir al acento sin alterar la opacidad de las otras muestras. Las referencias circulares consultan el valor original del tema para evitar invalidar las variables CSS. Las imágenes se asignan por separado del color sólido.
 
 Ejecutá `python player/palette.test.py` desde la raíz para probar variantes, nombres, actualización de tokens en vivo, persistencia, referencias circulares y reinicios.
+
+### Ajuste fino de controles y listas
+
+**Seek bar** conserva la preferencia de onda anterior. **Estilo** acepta un porcentaje escrito, flechas del teclado o arrastre vertical. Contorno oculta el porcentaje. **Listados** usa un único multiplicador. El 100 % conserva las bases guardadas de ambas listas. La ayuda se abre con el puntero, el tacto o el teclado y se cierra con Escape.
+
+La flecha de reinicio junto a una muestra solo restablece ese color. Restablecer tema conserva el acento global. Restablecer ajustes globales pide confirmación y conserva listas y ajustes particulares del tema.
+
+En Metadatos, usá [Credenciales de Google Cloud](https://console.cloud.google.com/apis/credentials) y seleccioná tu proyecto. Restringí la clave por sitio y por API. El reproductor la usa solo en la pestaña, en la cabecera de la consulta. Para probar la interfaz sin credenciales ejecutá `python player/fine.test.py destino` desde la raíz. Esta prueba sirve archivos locales, impide peticiones externas y mide las filas y las opciones por separado.

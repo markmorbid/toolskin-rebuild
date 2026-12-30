@@ -1,10 +1,10 @@
-import { applyColors } from './colors.js?v=L023'
+import { applyColors } from './colors.js?v=L024'
 const $ = (id) => document.getElementById(id)
 const root = document.documentElement
 const globalDefaults = {
   uiScale: 100, fontScale: 100, spacing: 100, radius: 100,
-  fieldStyle: 'dim', strength: 12, optionScale: 80,
-  width: 940, density: 50, menuRows: 0, preset: 'classic', wave: true,
+  fieldStyle: 'dim', strength: 12, itemScale: 100,
+  width: 940, menuRows: 0, preset: 'classic', wave: true,
 }
 const palette = {
   panelColor: '--ts-bg-1', surfaceColor: '--ts-bg-0',
@@ -29,12 +29,14 @@ export function appearance(styles, save, refreshView) {
   const global = styles.global ??= Object.fromEntries(
     Object.entries(globalDefaults).map(([key, fallback]) => [key, settings[key] ?? fallback])
   )
-  global.optionScale ??= settings.optionScale ?? globalDefaults.optionScale
+  // Historical per-type preferences remain the base for the shared multiplier.
+  global.optionScale ??= settings.optionScale ?? 80
+  global.density ??= settings.density ?? 50
   if (global.fieldStyle === 'auto') global.fieldStyle = 'dim'
   delete global.gradient
   $('coverView').checked = settings.coverView ?? (skin === 'pulse')
   for (const [key, fallback] of Object.entries(globalDefaults)) {
-    if ($(key).type === 'checkbox') $(key).checked = global[key] ?? fallback
+    if (key==='wave') $('wave').value = (global.wave ?? true) ? 'wave' : 'simple'
     else $(key).value = global[key] ?? fallback
   }
   if (!Object.hasOwn(global,'accent')) global.accent = settings.accent || null
@@ -56,11 +58,14 @@ export function appearance(styles, save, refreshView) {
       $(id + 'Value').textContent = $(id).value + '%'
       $(id).setAttribute('aria-valuetext', $(id + 'Value').textContent)
     }
-    for (const [id, token] of [['width', '--deck-width'], ['density', '--deck-row']]) {
-      $(id + 'Value').textContent = $(id).value + ' px'
-      $(id).setAttribute('aria-valuetext', $(id + 'Value').textContent)
-      root.style.setProperty(token, $(id).value + 'px')
-    }
+    $('widthValue').value = $('width').value + ' px'
+    $('width').setAttribute('aria-valuetext',$('widthValue').value)
+    root.style.setProperty('--deck-width',$('width').value+'px')
+    const scale = $('itemScale').value/100
+    root.style.setProperty('--deck-row',global.density*scale+'px')
+    root.style.setProperty('--ts-select-option-h-ratio',global.optionScale/100*scale)
+    $('itemScaleValue').value = $('itemScale').value+'%'
+    $('itemScale').setAttribute('aria-valuetext',$('itemScaleValue').value)
     const rows = $('menuRows').value
     root.style.setProperty('--ts-playlist-max', +rows
       ? 'calc(var(--ts-select-option-h) * '+rows+' + 2 * var(--ts-sp-px))' : '')
@@ -72,26 +77,25 @@ export function appearance(styles, save, refreshView) {
       root.toggleAttribute('data-cover',$('coverView').checked)
       refreshView()
     }
-    root.style.setProperty('--ts-select-option-h-ratio',$('optionScale').value/100)
-    $('optionScaleValue').value = $('optionScale').value+'%'
-    $('optionScale').setAttribute('aria-valuetext',$('optionScaleValue').value)
     const strength = $('strength').value+'%'
     root.style.setProperty('--field-strength',strength)
     root.style.setProperty('--field-factor',$('strength').value/100)
-    $('strengthValue').value = strength
+    $('strength').style.width = $('strength').value.length+'ch'
     $('strength').setAttribute('aria-valuetext',strength)
     $('strength').closest('.strength').hidden = root.dataset.fields==='outline'
     for (const range of $('appearance').querySelectorAll('[type=range]')) {
       const ratio = (range.value - range.min) / (range.max - range.min)
       range.style.setProperty('--fill', ratio * 100 + '%')
     }
-    $('spectrum').hidden = !$('wave').checked
+    $('spectrum').hidden = $('wave').value!=='wave'
   }
   apply()
   $('settings').onclick = () => $('appearance').showModal()
   $('done').onclick = () => $('appearance').close()
-  $('appearance').oninput = ({ target, detail }) => {
-    const value = target.type==='color' && detail || target.value
+  $('appearance').oninput = event => {
+    const {target} = event
+    if (target.id==='strength' && (!target.value || !target.validity.valid)) return
+    const value = event instanceof CustomEvent ? event.detail : target.value
     if (target.id === 'accent') {
       global.accent = value
     } else if (target.id==='coverView') {
@@ -101,7 +105,7 @@ export function appearance(styles, save, refreshView) {
       settings[target.id] = value
       styles[skin] = settings
     } else if (Object.hasOwn(globalDefaults, target.id)) {
-      global[target.id] = target.type === 'checkbox' ? target.checked : target.value
+      global[target.id] = target.id==='wave' ? target.value==='wave' : target.value
     } else return
     if (target.type==='color') applyColors(global,settings)
     apply()
@@ -109,10 +113,15 @@ export function appearance(styles, save, refreshView) {
     if (target.type !== 'range') save()
   }
   $('appearance').onchange = ({target}) => {
+    if (target.id==='strength') {
+      target.value = Math.round(Math.max(0,Math.min(100,Number(target.value || global.strength))))
+      target.dispatchEvent(new Event('input',{bubbles:true}))
+    }
     if (target.type === 'range') save()
   }
   $('reset').onclick = () => {
-    styles.global = { ...globalDefaults, accent:null }
+    if (!confirm('¿Restablecer los ajustes globales y el acento? Se conservan las listas y los ajustes propios de cada tema.')) return
+    styles.global = { ...globalDefaults, accent:null, density:50, optionScale:80 }
     appearance(styles, save, refreshView)
     save()
   }
@@ -122,3 +131,45 @@ export function appearance(styles, save, refreshView) {
     save()
   }
 }
+
+// Let a tap edit the number. Capture a vertical drag without scrolling the dialog.
+const strength = $('strength')
+const handle = strength.closest('.strength')
+let drag
+handle.onpointerdown = e => {
+  if (e.button!==0 || !e.isPrimary) return
+  drag = {id:e.pointerId, y:e.clientY, value:+strength.value, unit:handle.clientHeight/16}
+  e.target.setPointerCapture(e.pointerId)
+}
+handle.onpointermove = e => {
+  if (drag?.id!==e.pointerId) return
+  const steps = Math.trunc((drag.y-e.clientY)/drag.unit)
+  if (!steps && !drag.moved) return
+  drag.moved = true
+  const next = Math.min(100,Math.max(0,drag.value+steps))
+  if (+strength.value===next) return
+  strength.value = next
+  strength.dispatchEvent(new Event('input',{bubbles:true}))
+}
+handle.onlostpointercapture = () => { drag = null }
+strength.onblur = () => {
+  if (!strength.value || !strength.validity.valid) strength.dispatchEvent(new Event('change',{bubbles:true}))
+}
+
+const help = $('itemHelp')
+function tooltip(open) {
+  $('itemTip').hidden = !open
+  help.setAttribute('aria-expanded',open)
+}
+help.onfocus = help.onclick = () => tooltip(true)
+help.onpointerenter = e => { if (e.pointerType==='mouse') tooltip(true) }
+help.onpointerdown = e => { if (e.pointerType!=='mouse') tooltip(true) }
+help.onpointerleave = e => { if (e.pointerType==='mouse' && document.activeElement!==help) tooltip(false) }
+help.onblur = () => tooltip(false)
+document.addEventListener('pointerdown',e=>{ if (!help.contains(e.target)) tooltip(false) })
+$('appearance').addEventListener('keydown',e=>{
+  if (e.key==='Escape' && !$('itemTip').hidden) {
+    e.preventDefault()
+    tooltip(false)
+  }
+})

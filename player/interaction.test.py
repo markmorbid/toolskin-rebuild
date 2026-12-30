@@ -68,7 +68,7 @@ def test(browser,url,width,theme):
     assert len(set(surfaces))==4 and surfaces[-1]=='rgba(0, 0, 0, 0)',surfaces
     q('#fieldStyle').select_option('dark' if theme=='arctic' else 'bright')
     assert q('#gradient').count()==0 and q('#fieldStyle option').count()==4
-    q('#globalControls .color-row button').click()
+    q('#globalControls .color-row button:first-of-type').click()
     q('#swatches button[title="--ts-accent"]').wait_for()
     q('#swatches button[title="--ts-info"]').click()
     q('#hex').fill('#3377BB81')
@@ -99,7 +99,7 @@ def test(browser,url,width,theme):
     shot('locked')
     q('#settings').click()
     q('#globalControls summary').click()
-    q('#globalControls .color-row button').click()
+    q('#globalControls .color-row button:first-of-type').click()
     assert q('#swatches button').first.get_attribute('title').lower()=='#3377bb80'
     q('#cancelColor').click()
     q('#done').click()

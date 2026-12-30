@@ -233,5 +233,12 @@ for (const input of $('appearance').querySelectorAll('[type=color]')) {
   picker.setAttribute('aria-label',picker.title)
   picker.onclick = () => open(input)
   input.parentElement.classList.add('color-row')
-  input.after(picker)
+  const reset = document.createElement('button')
+  reset.type = 'button'
+  reset.className = 'ts-btn color-reset'
+  reset.title = 'Restablecer solo ' + label.textContent.trim().toLowerCase()
+  reset.setAttribute('aria-label',reset.title)
+  reset.innerHTML = icon('reset')
+  reset.onclick = () => input.dispatchEvent(new CustomEvent('input',{bubbles:true,detail:null}))
+  input.after(picker,reset)
 }

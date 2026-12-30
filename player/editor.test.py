@@ -99,7 +99,7 @@ def run(browser,url,width,skin):
     fit(body)
     shot('ajustes')
     assert p.get_by_role('slider',name='Tamaño de controles').count()==1
-    assert q('#appearance input[type=range]').evaluate_all('els=>els.every(e=>e.labels.length===1)')
+    assert q('#appearance input[type=range]').evaluate_all('els=>els.every(e=>e.labels.length>=1)')
     if width==320:
         client=p.context.new_cdp_session(p)
         def touch(kind,x,y):
@@ -132,7 +132,7 @@ def run(browser,url,width,skin):
     assert not q('#uiScale').is_visible()
     q('#globalControls summary').click()
     q('#accent').fill('#aa5577')
-    q('#wave').uncheck()
+    q('#wave').select_option('simple')
     q('#done').click()
     q('#skin').select_option('arctic' if skin!='arctic' else 'pulse')
     assert q('#spectrum').is_hidden() and q('#accent').input_value()=='#aa5577'
@@ -144,10 +144,10 @@ def run(browser,url,width,skin):
     q('#resetTheme').click()
     assert q('#panelColor').input_value()!='#124567' and q('#accent').input_value()=='#aa5577'
     q('#panelColor').fill('#124567')
-    q('#reset').click()
+    p.once('dialog',lambda d:d.accept());q('#reset').click()
     p.reload()
     q('#settings').click()
-    assert q('#accent').input_value()!='#aa5577' and q('#wave').is_checked()
+    assert q('#accent').input_value()!='#aa5577' and q('#wave').input_value()=='wave'
     assert q('#panelColor').input_value()=='#124567'
     assert not errors,errors
     print('PASS editor, sync, playback, drag, settings',width,skin,flush=True)

@@ -5,7 +5,7 @@ import { queue, clock } from './queue.js?v=L021'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
 import { icon, button } from './icons.js?v=L021'
-import { appearance } from './appearance.js?v=L023'
+import { appearance } from './appearance.js?v=L024'
 import { movableDeck } from './window-position.js?v=L022'
 const $ = (id) => document.getElementById(id)
 // ToolskinIcons data-icon contract. Settings use the bundled FA font.

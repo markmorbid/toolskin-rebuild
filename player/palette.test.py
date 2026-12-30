@@ -34,7 +34,7 @@ def test(browser,url,width,theme):
     assert q('.strength').is_hidden()
     q('#fieldStyle').select_option('dim')
     assert q('.field-style .strength').is_visible()
-    q('#globalControls .color-row button').click()
+    q('#globalControls .color-row button:first-of-type').click()
     def pick(key):
         q(f'#swatches button[title="--ts-{key}"]').click()
     def opacity(percent):
@@ -76,7 +76,7 @@ def test(browser,url,width,theme):
     assert q('#colors').evaluate("e=>e.scrollWidth<=e.clientWidth && e.querySelector('.ts-modal__body').scrollWidth<=e.querySelector('.ts-modal__body').clientWidth+1")
     shot('accent')
     q('#applyColor').click()
-    assert 'linear-gradient' in q('#reset').evaluate("e=>getComputedStyle(e).backgroundImage")
+    assert 'linear-gradient' in q('#globalControls summary').evaluate("e=>getComputedStyle(e).backgroundImage")
     q('#themeAppearance summary').click()
     q('#panelColor + button').click()
     pick('surface-3')
@@ -122,7 +122,7 @@ def test(browser,url,width,theme):
         CSS.supports('color',getComputedStyle(document.documentElement).getPropertyValue('--ts-text-'+key)))''')
     q('#resetTheme').click()
     assert p.evaluate("document.documentElement.hasAttribute('data-accent-gradient')")
-    q('#reset').click()
+    p.once('dialog',lambda d:d.accept());q('#reset').click()
     assert not p.evaluate("document.documentElement.hasAttribute('data-accent-gradient')")
     assert not errors,errors
     print('PASS',width,theme,flush=True)

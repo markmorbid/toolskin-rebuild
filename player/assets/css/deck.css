@@ -598,11 +598,8 @@ textarea,
 }
 .setting-control:has(#coverView) { gap: var(--ts-sp-3); }
 #coverView { flex: none; }
-.setting-control.field-style { flex-direction: column; }
-.field-style .choice, .strength { inline-size: 100%; }
-.strength { display: flex; }
 .setting-control { justify-content: flex-end; gap: var(--ts-sp-2); }
-.setting-control:has(> .ts-range), .strength {
+.setting-control:has(> .ts-range) {
   flex-direction: column;
   justify-content: center;
   gap: 0;
@@ -635,7 +632,7 @@ textarea,
   .setting { grid-template-columns: minmax(0,1fr); }
   .setting > label { border: none; padding-block-end: 0; }
   .setting-control { justify-content: flex-start; }
-  .setting-control:has(> .ts-range), .strength {
+  .setting-control:has(> .ts-range) {
     flex-direction: row-reverse;
     gap: var(--ts-sp-3);
     padding-block: 0 var(--ts-sp-1);
@@ -649,7 +646,7 @@ textarea,
   }
 }
 #appearance input[type='color'] {
-  width: calc(var(--ts-input-h) * 2);
+  flex: 1 1 auto; min-inline-size: var(--ts-input-h); inline-size: 0;
   padding: 0;
   height: var(--ts-input-h);
   cursor: pointer;
@@ -933,7 +930,8 @@ body:has(#drawer:modal) {
   max-height: var(--deck-queue);
 }
 .row {
-  min-height: max(3.25rem, var(--deck-row));
+  block-size: var(--deck-row);
+  min-block-size: calc(2 * var(--ts-lh) * var(--ts-btn-fs));
   border-top: 1px solid var(--ts-this-bg-border);
   padding: 0 var(--pad);
   gap: var(--ts-sp-2);
@@ -961,9 +959,7 @@ body:has(#drawer:modal) {
   font-size: 0.88em;
   line-height: var(--ts-lh);
 }
-#drawer .row {
-  min-height: max(var(--ts-input-h), var(--deck-row));
-}
+.row > .ts-btn[data-icon=heart] { max-block-size: calc(var(--deck-row) - var(--ts-sp-px)); }
 #drawer .name {
   white-space: nowrap;
   overflow: hidden;
@@ -1017,12 +1013,29 @@ body:has(#drawer:modal) {
 #appearance .choice select { width: 100%; min-width: 0; padding-inline-start: var(--ts-input-pad-x); field-sizing: fixed; }
 #metadata { margin: 0; }
 
-#metadata p, #metadataStatus { color: var(--ts-text-secondary); font-size: var(--ts-fs-md); line-height: var(--ts-lh); }
-#metadata .ts-disclosure-body { padding-inline: 0; }
-#metadata :is(p, #metadataStatus, #prefetch) { margin-inline: var(--setting-pad); }
-#metadata p { margin-block-start: 0; }
-#metadataStatus { display: block; margin-top: var(--ts-sp-2); }
-#apiKey { width: 100%; }
+#metadata p, #metadataStatus, #coverHelp {
+  color: var(--ts-text-secondary);
+  font-size: max(9px, var(--ts-fs-xs));
+  line-height: var(--ts-lh);
+}
+#metadata .ts-disclosure-body { padding: 0; }
+#metadata p, #metadataStatus:not(:empty), .metadata-actions {
+  display: flex;
+  padding: var(--ts-sp-3) var(--setting-pad);
+  margin: 0;
+}
+#metadata p { display: block; }
+#metadata a { color: var(--ts-text-primary); text-decoration: underline; }
+.metadata-actions {
+  flex-wrap: wrap;
+  gap: var(--ts-sp-2);
+  align-items: center;
+  border-block-start: var(--ts-sp-px) solid var(--ts-border-1);
+}
+.metadata-actions .search { flex: 1 1 18em; }
+#prefetch { flex: 1 0 auto; }
+#apiKey { min-inline-size: 0; }
+
 
 /* Wide console: information and artwork are one display; the bottom rail is
    transport + playlist. Keep mobile and the cover-first layout intact. */
@@ -1197,7 +1210,9 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
 }
 #appearance .ts-settings-group:last-child { border-block-end-width: 0; }
 #appearance .ts-settings-group > summary {
-  --ts-accordion-header-bg: transparent;
+  --ts-this-bg-grad-bright-pct: calc(var(--ts-mix-perc) * .28);
+  --ts-accordion-header-bg: var(--ts-this-bg-bright);
+  --ts-accordion-header-color: var(--ts-settings-idle);
   gap: var(--ts-modal-pad);
   padding-inline-end: 0;
   min-inline-size: 0;
@@ -1208,21 +1223,26 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
   flex: 0 0 var(--ts-accordion-h);
 }
 #appearance .ts-modal__title { padding-inline-start: var(--setting-pad); }
-#appearance .ts-settings-group > summary:hover { --ts-accordion-header-bg: var(--ts-accordion-header-bg-hover); }
+#appearance .ts-settings-group:not([open]) > summary:is(:hover,:focus-visible) {
+  --ts-accordion-header-bg: var(--ts-this-bg);
+  --ts-accordion-header-color: var(--ts-text-primary);
+}
+#appearance summary > .ts-icon { color: inherit; }
 #appearance .ts-settings-group[open] > summary,
 #advanced[open] > summary {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
   --ts-accordion-header-bg: var(--ts-accordion-header-bg-active);
+  --ts-accordion-header-color: var(--ts-on-accent);
 }
 #appearance .ts-settings-group > summary > span {
   min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 #appearance .ts-settings-fields { padding: 0; }
 #appearance .setting:last-child { border-block-end: 0; }
-.ts-disclosure[open] > summary > .ts-icon:first-child {
-  --_ts-alpha-perc: 40%;
+#appearance .ts-disclosure > summary > .ts-icon:first-child {
+  --_ts-alpha-perc: var(--ts-mix-perc);
   border-inline-end-color: var(--ts-this-color-border);
 }
 #appearance .ts-settings-reset { padding: var(--ts-sp-2) var(--ts-modal-pad); }
@@ -1350,4 +1370,142 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
 :root[data-soft-accent] :is(.primary, #queuePlay, #lock, .ts-settings-group > summary, #video, #play) {
   --ts-on-accent: var(--ts-text-primary);
   --ts-btn-color-active: var(--ts-text-primary);
+}
+
+/* Controles y listas. The modal body supplies the available inline size. */
+#globalControls .setting, .setting:has(.color-row) {
+  --divider: var(--ts-border-1);
+  --ts-this-bg-grad-bright-pct: calc(var(--ts-mix-perc) * .16);
+  --cell-bg: var(--ts-this-bg-bright);
+  display: flex;
+  flex-wrap: wrap;
+  min-block-size: calc(var(--ts-input-h) + var(--ts-sp-6));
+  background: var(--cell-bg);
+  border: 0;
+  &:not(:last-child) { border-block-end: var(--ts-sp-px) solid var(--divider); }
+  & > label {
+    padding-block-end: var(--label-end,var(--ts-sp-2));
+    position: relative;
+    color: var(--ts-text-secondary);
+    flex: 0 0 41%;
+    border: none;
+  }
+  & > label::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    border-left: var(--cell-divider,var(--ts-sp-px) solid var(--divider));
+  }
+  & .setting-title { min-inline-size: calc(1.15em * var(--ts-label-icon-size-ratio)); }
+  & .setting-title .ts-icon { color: inherit; }
+  & .setting-control {
+    padding-block-start: var(--control-start,var(--ts-sp-2));
+    flex: 1 1 var(--cell-basis,0);
+    align-items: center;
+    gap: var(--ts-sp-1);
+  }
+  & :is(.choice, .ts-input, .ts-btn) { --ts-this-bg: var(--cell-bg); }
+}
+#appearance .field-style .choice { flex: 1 1 0; inline-size: auto; }
+#appearance .strength {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: ns-resize;
+  flex: 0 0 5em;
+  padding-inline: var(--ts-sp-1);
+  font-variant-numeric: tabular-nums;
+}
+#strength {
+  appearance: textfield;
+  min-width: 1ch;
+  max-width: 3ch;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  border: none;
+  text-align: end;
+  cursor: inherit;
+}
+#strength::-webkit-inner-spin-button, #strength::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.strength > span:first-child { margin-inline-end: var(--ts-sp-1); }
+#appearance .color-row .ts-btn {
+  flex: none;
+  inline-size: var(--ts-input-h);
+  min-inline-size: var(--ts-input-h);
+  max-inline-size: var(--ts-input-h);
+  block-size: var(--ts-input-h);
+  aspect-ratio: 1;
+}
+#appearance :is(.color-reset,#reset,#resetTheme) {
+  --ts-accent: var(--ts-danger);
+  background-image: none;
+}
+#appearance .color-reset {
+  --ts-btn-color-rest: var(--ts-danger);
+  --ts-btn-border-rest: var(--ts-danger-border);
+  --ts-btn-bg-rest: var(--ts-accent-dim);
+  --ts-btn-bg-hover: var(--ts-danger);
+  --ts-btn-color-hover: var(--ts-on-accent);
+}
+#globalControls .list-size .setting-control {
+  position: relative;
+  flex-direction: column;
+  gap: 0;
+  --ts-range-track: calc(var(--ts-input-h) * .3);
+}
+.item-caption { display: flex; width: 100%; align-items: center; gap: var(--ts-sp-1); }
+#itemHelp { --ts-btn-pad-x-ratio: 0; block-size: 2em; color: var(--ts-text-secondary); font: inherit; min-inline-size: 1.7em; justify-content: center; }
+#itemTip {
+  position: absolute;
+  inset-inline: var(--ts-sp-2);
+  inset-block-end: 95%;
+  padding: var(--ts-sp-3);
+  background: var(--ts-bg-0);
+  border: var(--ts-sp-px) solid var(--ts-border-2);
+  border-radius: var(--ts-input-radius);
+  z-index: 2;
+  font-size: max(9px,var(--ts-fs-xs));
+}
+#itemScaleValue { margin-inline-start: auto; }
+#appearance #itemScaleValue::after {
+  inset: 100% var(--ts-sp-2) auto auto;
+  transform: none;
+  border-color: var(--ts-range-value-bg) transparent transparent;
+}
+/* Retain the label until the select, number and paddings compete for space. */
+@container ts-modal-body (29em <= width < 36em) {
+  #globalControls .setting:has(.field-style) > label { flex-basis: 31%; }
+}
+@container ts-modal-body (25em <= width < 29em) {
+  #globalControls .setting:has(.field-style) > label { flex-basis: auto; }
+  #globalControls .setting:has(.field-style) .setting-title > span:not(.ts-icon) { position: absolute; clip-path: inset(50%); inline-size: 1px; }
+}
+@container ts-modal-body (19em <= width < 26em) {
+  .setting:has(.color-row) > label, #globalControls .setting:not(:has(.field-style)) > label { flex-basis: auto; }
+  .setting:has(.color-row) .setting-title > span:not(.ts-icon),
+  #globalControls .setting:not(:has(.field-style)) .setting-title > span:not(.ts-icon) {
+    position: absolute; clip-path: inset(50%); inline-size: 1px;
+  }
+}
+@container ts-modal-body (width < 25em) {
+  #globalControls .setting:has(.field-style) { --cell-basis: 100%; --cell-divider: none; --label-end: 0; --control-start: var(--ts-sp-1); --divider: var(--ts-border-0); }
+  #globalControls .setting:has(.field-style) > label { flex-basis: 100%; }
+  #appearance .ts-settings-group > summary { gap: var(--ts-sp-1); }
+  #appearance .ts-settings-group > summary > span { white-space: normal; overflow-wrap: anywhere; padding-block: var(--ts-sp-1); }
+}
+@container ts-modal-body (width < 19em) {
+  .setting:has(.color-row), #globalControls .setting { --cell-basis: 100%; --cell-divider: none; --label-end: 0; --control-start: var(--ts-sp-1); --divider: var(--ts-border-0); }
+  #appearance .setting:has(.color-row) > label, #globalControls .setting > label { flex-basis: 100%; }
+  #appearance .setting-control { padding-inline: var(--ts-sp-2); }
+}
+@container ts-modal-body (width < 23em) {
+  #appearance .field-style select { --ts-input-pad-x: var(--ts-sp-2); }
+  #appearance .metadata-actions .search { padding-inline: var(--ts-sp-2); }
+}
+@container ts-modal-header (width < 16em) {
+  #appearance .ts-modal__title { padding-inline: var(--ts-sp-2); font-size: var(--ts-fs-md); }
 }

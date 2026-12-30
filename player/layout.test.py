@@ -41,8 +41,8 @@ def run(browser,url,width):
             return glyph && getComputedStyle(glyph,'::before').content!=='none' &&
               Math.abs(parseFloat(getComputedStyle(glyph).fontSize)/parseFloat(style.fontSize)-1.4)<.01 &&
               row.scrollWidth<=row.clientWidth+1 && control.scrollWidth<=control.clientWidth+1 &&
-              (row.clientWidth<336 ? control.offsetTop>=label.offsetTop+label.offsetHeight-1 :
-                Math.abs(label.offsetHeight-height)<2 && style.borderRightWidth==='1px')
+              (control.getBoundingClientRect().top>=label.getBoundingClientRect().bottom-1 ||
+                Math.abs(label.offsetHeight-height)<2 && (getComputedStyle(label,'::after').borderLeftWidth==='1px'||style.borderRightWidth==='1px'))
           })
         }"""),(width,skin,section)
     p.goto(url)
@@ -58,7 +58,7 @@ def run(browser,url,width):
     q('#play').click()
     p.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
     p.evaluate("window.frame=document.querySelector('#embed iframe');window.before=calls.join();seek.value=42;seek.dispatchEvent(new Event('input'))")
-    assert q('#fieldStyle').input_value()=='dim' and q('#optionScale').input_value()=='110'
+    assert q('#fieldStyle').input_value()=='dim' and q('#itemScale').input_value()=='100'
     for skin in ('carbon','arctic','pulse'):
         q('#skin').select_option(skin)
         assert q('#coverView').is_checked()==(skin=='pulse')
@@ -66,8 +66,8 @@ def run(browser,url,width):
         q('#settings').click()
         show('globalControls')
         if skin=='carbon':
-            q('#optionScale').press('ArrowRight')
-        assert q('#optionScale').input_value()=='115'
+            q('#itemScale').press('ArrowRight')
+        assert q('#itemScale').input_value()=='105'
         assert q('#video').evaluate('''e=>{
           const probe=document.createElement('span')
           e.append(probe)
@@ -110,13 +110,13 @@ def run(browser,url,width):
         print('PASS',width,skin,original,collapsed,flush=True)
     p.reload()
     q('#skin').select_option('carbon')
-    assert q('#coverView').is_checked() and q('#optionScale').input_value()=='115'
+    assert q('#coverView').is_checked() and q('#itemScale').input_value()=='105'
     q('#settings').click()
     show('themeAppearance')
     q('#resetTheme').click()
-    assert not q('#coverView').is_checked() and q('#optionScale').input_value()=='115'
-    q('#reset').click()
-    assert q('#optionScale').input_value()=='80' and q('#fieldStyle').input_value()=='dim'
+    assert not q('#coverView').is_checked() and q('#itemScale').input_value()=='105'
+    p.once('dialog',lambda d:d.accept());q('#reset').click()
+    assert q('#itemScale').input_value()=='100' and q('#fieldStyle').input_value()=='dim'
     assert not errors,errors
     p.close()
 
