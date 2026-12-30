@@ -98,3 +98,5 @@ Compartir un multiplicador entre tipos de ítems sin igualar sus alturas base. V
 En un mismo grupo de preferencias, conservar la misma superficie, columna de títulos, tono de icono y arranque del control para colores, rangos y casillas. Mantener el nombre accesible al truncar o mostrar solo el icono. Apilar cuando las dos celdas ya no entren. Medir el texto con las fuentes cargadas y la ayuda en un máximo de dos líneas en las vistas de referencia.
 
 Resolver en la cabecera un único separador con el fondo y la tinta del estado actual. Aplicarlo a ambos ejes sin sumar un borde del contenedor. Comparar grosor y color calculados en reposo, hover, foco de teclado y apertura. Para reinicios de tema y global usar la variante local de peligro con lectura sobre su propio fondo. Ni la transparencia ni el degradado del acento general deben alterar las acciones. Validar con advanced.test.py y fine.test.py. L025 en revisión.
+
+En la paleta, indicar hover y foco con el color del borde. Una transformación que achica el botón puede alternar la detección del puntero cerca de sus extremos. Comprobar que el rectángulo de la muestra permanezca estable en palette.test.py.

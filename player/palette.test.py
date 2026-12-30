@@ -35,6 +35,12 @@ def test(browser,url,width,theme):
     q('#fieldStyle').select_option('dim')
     assert q('.field-style .strength').is_visible()
     q('#globalControls .color-row button:first-of-type').click()
+    if width>=700:
+        swatch=q('#swatches button').first
+        p.mouse.move(0,0)
+        bounds=swatch.bounding_box()
+        swatch.hover()
+        assert swatch.bounding_box()==bounds
     def pick(key):
         q(f'#swatches button[title="--ts-{key}"]').click()
     def opacity(percent):

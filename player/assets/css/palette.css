@@ -57,6 +57,7 @@
   background: var(--sample);
   border: var(--ts-sp-px) solid var(--ts-border-3);
 }
+#colors #swatches button:is(:hover,:focus-visible) { border-color: var(--ts-text-primary); }
 #colors #swatches button[aria-pressed=true]::after {
   background: oklch(from var(--sample) clamp(.05, (.65 - l) * 999, 1) 0 0 / 1);
 }

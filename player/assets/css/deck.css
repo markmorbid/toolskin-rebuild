@@ -1342,7 +1342,6 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   --ts-btn-border: var(--ts-border-3);
   min-block-size: var(--deck-touch);
 }
-#swatches button:is(:hover,:focus-visible) { transform: scale(.88); }
 #swatches button[aria-pressed=true]::after {
   content: "";
   width: var(--ts-btn-icon-size);
