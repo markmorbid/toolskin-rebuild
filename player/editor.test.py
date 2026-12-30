@@ -101,6 +101,9 @@ def run(browser,url,width,skin):
     assert p.get_by_role('slider',name='Tamaño de controles').count()==1
     assert q('#appearance input[type=range]').evaluate_all('els=>els.every(e=>e.labels.length>=1)')
     if width==320:
+        # Compact icon rows fit at 800px. Exercise vertical touch in a shorter viewport.
+        p.set_viewport_size(dict(width=width,height=640))
+        assert q(body).evaluate('e=>e.scrollHeight>e.clientHeight')
         client=p.context.new_cdp_session(p)
         def touch(kind,x,y):
             client.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if kind=='touchEnd' else [{'x':x,'y':y}]})
@@ -115,6 +118,7 @@ def run(browser,url,width,skin):
         touch('touchEnd',x,y)
         p.wait_for_function("document.querySelector('#appearance .ts-modal__body').scrollTop>0")
         q(body).evaluate('e=>e.scrollTop=0')
+        p.set_viewport_size(dict(width=width,height=800))
     q('#uiScale').focus()
     p.keyboard.press('ArrowRight')
     assert q('#uiScale').input_value()=='105'
