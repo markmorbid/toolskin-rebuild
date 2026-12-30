@@ -7,10 +7,10 @@
     <title>Waveline · Toolskin</title>
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=L024" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=L024" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L024" />
-    <link rel="stylesheet" href="assets/css/palette.css?v=L024" />
+    <link rel="stylesheet" href="assets/css/themes.css?v=L025" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=L025" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L025" />
+    <link rel="stylesheet" href="assets/css/palette.css?v=L025" />
     <script type="module" src="assets/js/deck.js?v=L024"></script>
   </head>
   <body>
@@ -375,7 +375,7 @@
         <div class="ts-disclosure-body ts-settings-fields">
           <div class="setting">
             <label for="coverView"><span class="setting-title" data-icon="fa:fa-solid fa-image"><span>Modo portada</span></span></label>
-            <div class="setting-control"><small id="coverHelp">Usa la portada de fondo y abre el video en una ventana flotante.</small><input class="ts-checkbox" id="coverView" type="checkbox" aria-describedby="coverHelp" /></div>
+            <div class="setting-control"><small id="coverHelp">Fondo con video flotante.</small><input class="ts-checkbox" id="coverView" type="checkbox" aria-describedby="coverHelp" /></div>
           </div>
           <div class="setting">
             <label for="panelColor"><span class="setting-title" data-icon="fa:fa-solid fa-fill-drip"><span>Fondo del panel</span></span></label>
@@ -401,7 +401,7 @@
             <label for="thumbnail"><span class="setting-title" data-icon="fa:fa-solid fa-images"><span>Miniaturas</span></span></label>
             <div class="setting-control"><output class="ts-range-value" for="thumbnail" id="thumbnailValue"></output><input class="ts-range" id="thumbnail" type="range" min="45" max="95" step="1" /></div>
           </div>
-          <div class="ts-settings-reset"><button class="ts-btn ts-btn--primary primary" id="resetTheme" type="button"><i data-icon="reset"></i>Restablecer tema</button></div>
+          <div class="ts-settings-reset"><button class="ts-btn ts-btn--primary primary ts-btn--danger" id="resetTheme" type="button"><i data-icon="reset"></i>Restablecer tema</button></div>
         </div>
       </details>
       <details id="metadata" name="appearance-settings" class="ts-disclosure ts-settings-group">
@@ -420,7 +420,7 @@
       </details>
       </div>
       <footer class="ts-modal__footer">
-        <button class="ts-btn ts-btn--primary primary" id="reset"><i data-icon="reset"></i>Restablecer ajustes globales</button>
+        <button class="ts-btn ts-btn--primary primary ts-btn--danger" id="reset"><i data-icon="reset"></i>Restablecer ajustes globales</button>
       </footer>
     </dialog>
     <dialog id="colors" class="ts-modal" aria-labelledby="colorTitle">

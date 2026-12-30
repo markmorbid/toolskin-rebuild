@@ -567,39 +567,59 @@ textarea,
   --ts-range-handle: calc(var(--ts-range-track) * 1.2);
   --ts-range-hit: max(var(--deck-touch), var(--ts-input-h));
 }
+/* All preferences share a single surface, label column and cell rhythm. */
 .setting {
-  display: grid;
-  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
-  color: var(--ts-text-primary);
+  --divider: var(--ts-border-1);
+  --ts-this-bg-grad-bright-pct: calc(var(--ts-mix-perc) * .16);
+  --cell-bg: var(--ts-this-bg-bright);
+  display: flex;
+  flex-wrap: wrap;
+  min-block-size: calc(var(--ts-input-h) + var(--ts-sp-6));
+  background: var(--cell-bg);
+  color: var(--ts-text-secondary);
   font-size: var(--ts-fs-md);
   line-height: var(--ts-lh);
-  border-block-end: var(--ts-sp-px) solid var(--ts-border-1);
+  &:not(:last-child) { border-block-end: var(--ts-sp-px) solid var(--divider); }
+  & > label, & > .setting-control {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    padding: var(--ts-sp-2) var(--setting-pad);
+  }
+  & > label {
+    position: relative;
+    flex: 0 0 var(--label-width,41%);
+    padding-block-end: var(--label-end,var(--ts-sp-2));
+  }
+  & > label::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    border-left: var(--cell-divider,var(--ts-sp-px) solid var(--divider));
+  }
+  & > .setting-control {
+    flex: 1 1 var(--cell-basis,0);
+    padding-block-start: var(--control-start,var(--ts-sp-2));
+    justify-content: flex-end;
+    gap: var(--ts-sp-1);
+  }
+  & :is(.choice, .ts-input, .ts-btn) { --ts-this-bg: var(--cell-bg); }
 }
-.setting > label, .setting-control {
-  display: flex;
-  align-items: center;
-  min-inline-size: 0;
-  padding: var(--ts-sp-2) var(--setting-pad);
-}
-.setting > label { border-inline-end: var(--ts-sp-px) solid var(--ts-border-1); }
 .setting-title {
   display: flex;
   align-items: center;
   gap: .5em;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
+  min-inline-size: calc(1.15em * var(--ts-label-icon-size-ratio));
 }
-.setting-title .ts-icon { color: var(--ts-text-secondary); }
-#coverHelp {
-  font: inherit;
-  font-size: .9em;
-  text-wrap: pretty;
-  color: var(--ts-text-secondary);
+.setting-title > span:not(.ts-icon) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.setting-control:has(#coverView) { gap: var(--ts-sp-3); }
+.setting-title .ts-icon { color: inherit; }
+#coverHelp { flex: 1; text-wrap: pretty; }
 #coverView { flex: none; }
-.setting-control { justify-content: flex-end; gap: var(--ts-sp-2); }
-.setting-control:has(> .ts-range) {
+.setting > .setting-control:has(> .ts-range) {
   flex-direction: column;
   justify-content: center;
   gap: 0;
@@ -627,23 +647,6 @@ textarea,
   height: var(--ts-range-hit);
   border-radius: 0;
   background: var(--handle-paint);
-}
-@container ts-modal-body (width < 21rem) {
-  .setting { grid-template-columns: minmax(0,1fr); }
-  .setting > label { border: none; padding-block-end: 0; }
-  .setting-control { justify-content: flex-start; }
-  .setting-control:has(> .ts-range) {
-    flex-direction: row-reverse;
-    gap: var(--ts-sp-3);
-    padding-block: 0 var(--ts-sp-1);
-  }
-  #appearance .ts-range { margin-block: 0; }
-  #appearance .ts-range-value { align-self: center; }
-  #appearance .ts-range-value::after {
-    inset: 50% 100% auto auto;
-    transform: translateY(-50%);
-    border-color: transparent var(--ts-range-value-bg) transparent transparent;
-  }
 }
 #appearance input[type='color'] {
   flex: 1 1 auto; min-inline-size: var(--ts-input-h); inline-size: 0;
@@ -1206,12 +1209,16 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
   overflow: visible;
   --ts-accordion-toggle-rad: 0px;
   --ts-accordion-h: calc(var(--ts-btn-h) * 1.14);
-  border-width: 0 0 var(--ts-sp-px);
+  border-width: 0;
 }
-#appearance .ts-settings-group:last-child { border-block-end-width: 0; }
+#appearance .ts-settings-group[open]:not(:last-child) > .ts-disclosure-body {
+  border-block-end: var(--ts-sp-px) solid var(--ts-border-1);
+}
+#appearance:has(.ts-settings-group:last-child:not([open])) > .ts-modal__footer { border-block-start: 0; }
 #appearance .ts-settings-group > summary {
   --ts-this-bg-grad-bright-pct: calc(var(--ts-mix-perc) * .28);
   --ts-accordion-header-bg: var(--ts-this-bg-bright);
+  border-block-end: var(--ts-accordion-separator);
   --ts-accordion-header-color: var(--ts-settings-idle);
   gap: var(--ts-modal-pad);
   padding-inline-end: 0;
@@ -1242,8 +1249,7 @@ main > header #settings { --ts-btn-icon-ratio: 1.55; }
 #appearance .ts-settings-fields { padding: 0; }
 #appearance .setting:last-child { border-block-end: 0; }
 #appearance .ts-disclosure > summary > .ts-icon:first-child {
-  --_ts-alpha-perc: var(--ts-mix-perc);
-  border-inline-end-color: var(--ts-this-color-border);
+  border-inline-end: var(--ts-accordion-separator);
 }
 #appearance .ts-settings-reset { padding: var(--ts-sp-2) var(--ts-modal-pad); }
 #appearance .primary { --ts-btn-gap: var(--ts-sp-2); }
@@ -1367,45 +1373,11 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   .row[aria-current=true] .name, .row[aria-current=true] .number, #openQueue, #openQueue .icon-list) {
   color: var(--ts-text-primary);
 }
-:root[data-soft-accent] :is(.primary, #queuePlay, #lock, .ts-settings-group > summary, #video, #play) {
+:root[data-soft-accent] :is(.primary:not(.ts-btn--danger), #queuePlay, #lock, .ts-settings-group > summary, #video, #play) {
   --ts-on-accent: var(--ts-text-primary);
   --ts-btn-color-active: var(--ts-text-primary);
 }
 
-/* Controles y listas. The modal body supplies the available inline size. */
-#globalControls .setting, .setting:has(.color-row) {
-  --divider: var(--ts-border-1);
-  --ts-this-bg-grad-bright-pct: calc(var(--ts-mix-perc) * .16);
-  --cell-bg: var(--ts-this-bg-bright);
-  display: flex;
-  flex-wrap: wrap;
-  min-block-size: calc(var(--ts-input-h) + var(--ts-sp-6));
-  background: var(--cell-bg);
-  border: 0;
-  &:not(:last-child) { border-block-end: var(--ts-sp-px) solid var(--divider); }
-  & > label {
-    padding-block-end: var(--label-end,var(--ts-sp-2));
-    position: relative;
-    color: var(--ts-text-secondary);
-    flex: 0 0 41%;
-    border: none;
-  }
-  & > label::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 0 auto;
-    border-left: var(--cell-divider,var(--ts-sp-px) solid var(--divider));
-  }
-  & .setting-title { min-inline-size: calc(1.15em * var(--ts-label-icon-size-ratio)); }
-  & .setting-title .ts-icon { color: inherit; }
-  & .setting-control {
-    padding-block-start: var(--control-start,var(--ts-sp-2));
-    flex: 1 1 var(--cell-basis,0);
-    align-items: center;
-    gap: var(--ts-sp-1);
-  }
-  & :is(.choice, .ts-input, .ts-btn) { --ts-this-bg: var(--cell-bg); }
-}
 #appearance .field-style .choice { flex: 1 1 0; inline-size: auto; }
 #appearance .strength {
   display: flex;
@@ -1440,7 +1412,7 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   block-size: var(--ts-input-h);
   aspect-ratio: 1;
 }
-#appearance :is(.color-reset,#reset,#resetTheme) {
+.ts-btn.ts-btn--danger, .ts-btn.color-reset {
   --ts-accent: var(--ts-danger);
   background-image: none;
 }
@@ -1476,31 +1448,48 @@ body:has(#drawer[data-locked]) { gap: var(--pad); }
   transform: none;
   border-color: var(--ts-range-value-bg) transparent transparent;
 }
-/* Retain the label until the select, number and paddings compete for space. */
-@container ts-modal-body (29em <= width < 36em) {
-  #globalControls .setting:has(.field-style) > label { flex-basis: 31%; }
+/* Column budget includes the icon, the longest label and three color targets. */
+@container ts-modal-body (width < 36em) {
+  .setting { --setting-pad: var(--ts-sp-3); --label-width: 50%; }
+  .setting > label { padding-inline-end: var(--ts-sp-2); }
+  .setting:has(.field-style) { --label-width: 32%; }
 }
 @container ts-modal-body (25em <= width < 29em) {
-  #globalControls .setting:has(.field-style) > label { flex-basis: auto; }
-  #globalControls .setting:has(.field-style) .setting-title > span:not(.ts-icon) { position: absolute; clip-path: inset(50%); inline-size: 1px; }
+  .setting:has(.field-style) { --label-width: auto; }
+  .setting:has(.field-style) .setting-title > span:not(.ts-icon) {
+    position: absolute; clip-path: inset(50%); inline-size: 1px;
+  }
 }
 @container ts-modal-body (19em <= width < 26em) {
-  .setting:has(.color-row) > label, #globalControls .setting:not(:has(.field-style)) > label { flex-basis: auto; }
-  .setting:has(.color-row) .setting-title > span:not(.ts-icon),
-  #globalControls .setting:not(:has(.field-style)) .setting-title > span:not(.ts-icon) {
+  .setting:not(:has(.field-style)) { --label-width: auto; }
+  .setting:not(:has(.field-style)) .setting-title > span:not(.ts-icon) {
     position: absolute; clip-path: inset(50%); inline-size: 1px;
   }
 }
 @container ts-modal-body (width < 25em) {
-  #globalControls .setting:has(.field-style) { --cell-basis: 100%; --cell-divider: none; --label-end: 0; --control-start: var(--ts-sp-1); --divider: var(--ts-border-0); }
-  #globalControls .setting:has(.field-style) > label { flex-basis: 100%; }
+  .setting:has(.field-style) { --cell-basis: 100%; --cell-divider: none; --label-end: 0; --control-start: var(--ts-sp-1); --divider: var(--ts-border-0); }
   #appearance .ts-settings-group > summary { gap: var(--ts-sp-1); }
   #appearance .ts-settings-group > summary > span { white-space: normal; overflow-wrap: anywhere; padding-block: var(--ts-sp-1); }
 }
+@container ts-modal-body (width < 21rem) {
+  #globalAppearance .setting-control:has(> .ts-range) {
+    flex-direction: row-reverse;
+    gap: var(--ts-sp-2);
+    padding: var(--ts-sp-2);
+  }
+  #appearance #globalAppearance .ts-range { margin-block: 0; }
+  #globalAppearance .ts-range-value { align-self: center; }
+  #globalAppearance .ts-range-value::after {
+    inset: 50% 100% auto auto;
+    transform: translateY(-50%);
+    border-color: transparent var(--ts-range-value-bg) transparent transparent;
+  }
+}
 @container ts-modal-body (width < 19em) {
-  .setting:has(.color-row), #globalControls .setting { --cell-basis: 100%; --cell-divider: none; --label-end: 0; --control-start: var(--ts-sp-1); --divider: var(--ts-border-0); }
-  #appearance .setting:has(.color-row) > label, #globalControls .setting > label { flex-basis: 100%; }
-  #appearance .setting-control { padding-inline: var(--ts-sp-2); }
+  .setting, .setting:has(.field-style) {
+    --cell-basis: 100%; --cell-divider: none; --label-end: 0; --control-start: var(--ts-sp-1);
+    --divider: var(--ts-border-0); --label-width: 100%; --setting-pad: var(--ts-sp-2);
+  }
 }
 @container ts-modal-body (width < 23em) {
   #appearance .field-style select { --ts-input-pad-x: var(--ts-sp-2); }

@@ -92,3 +92,9 @@ En Waveline, intensidad pertenece a la celda de botones y campos y conserva su p
 Atenuar las cabeceras cerradas con derivados locales de superficie y lectura. Recuperar contraste al enfocar o pasar el puntero. Conservar acento, inversión y un único separador derivado de currentColor al abrir. Medir por grupo el ancho útil y los mínimos de sus hijos. Ocultar primero el texto visible, conservar el nombre accesible y el icono, luego apilar la fila y quitar el divisor vertical. El padding pertenece a las celdas. Verificar estas tres disposiciones con el viewport fijo.
 
 Compartir un multiplicador entre tipos de ítems sin igualar sus alturas base. Validar las medidas reales con fine.test.py. Usar el wrapper de entrada con icono y el nombre accesible explícito. Diferenciar el reinicio de un color del reinicio de tema y del global mediante alcance y confirmación. Mantener el acento de peligro limitado al botón. L023 aprobado como punto de partida. L024 en revisión.
+
+### L025 · Filas, cabeceras y acciones de restablecimiento
+
+En un mismo grupo de preferencias, conservar la misma superficie, columna de títulos, tono de icono y arranque del control para colores, rangos y casillas. Mantener el nombre accesible al truncar o mostrar solo el icono. Apilar cuando las dos celdas ya no entren. Medir el texto con las fuentes cargadas y la ayuda en un máximo de dos líneas en las vistas de referencia.
+
+Resolver en la cabecera un único separador con el fondo y la tinta del estado actual. Aplicarlo a ambos ejes sin sumar un borde del contenedor. Comparar grosor y color calculados en reposo, hover, foco de teclado y apertura. Para reinicios de tema y global usar la variante local de peligro con lectura sobre su propio fondo. Ni la transparencia ni el degradado del acento general deben alterar las acciones. Validar con advanced.test.py y fine.test.py. L025 en revisión.

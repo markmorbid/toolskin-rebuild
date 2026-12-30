@@ -93,6 +93,7 @@
   --ts-this-bg-bright: color-mix(in srgb,var(--ts-this-bg),white var(--ts-this-bg-grad-bright-pct));
 }
 :where(#appearance summary) {
+  --ts-accordion-separator: var(--ts-sp-px) solid color-mix(in srgb, var(--ts-accordion-header-bg), var(--ts-accordion-header-color) var(--ts-mix-perc));
   --ts-settings-idle: color-mix(in srgb,var(--ts-text-secondary) 86%,transparent);
 }
 :where(.color-reset) {
