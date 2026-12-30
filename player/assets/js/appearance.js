@@ -1,4 +1,5 @@
-import { applyColors, valid as validRecipe, validHex } from './colors.js?v=L027'
+import { fitActions, icon } from './icons.js?v=L028'
+import { applyColors, valid as validRecipe, validHex } from './colors.js?v=L028'
 const $ = (id) => document.getElementById(id)
 const root = document.documentElement
 const globalDefaults = {
@@ -44,7 +45,13 @@ function accepts(key,value) {
   const input=$(key)
   return value>=+input.min && value<=+input.max && (value-input.min)%(+input.step||1)===0
 }
-function bindTransfer(scope,current,commit) {
+// Export state is per scope. Never include it in user files or the library.
+const exported = new Map()
+const imported = new Map()
+function bindTransfer(scope,current,commit,save) {
+  const id=scope==='Theme' ? $('skin').value : scope
+  const download=$('save'+scope)
+  const upload=$('import'+scope)
   const keys=scope==='Theme' ? themeKeys : globalKeys
   const status=$('transferStatus')
   const undo=$('undoSettings')
@@ -55,17 +62,37 @@ function bindTransfer(scope,current,commit) {
   }))
   const valid=data=>exact(data,['version','scope','settings']) && data.version===1 && data.scope===scope &&
     exact(data.settings,keys) && keys.every(key=>accepts(key,data.settings[key]))
-  $('save'+scope).onclick=()=>{
+  const defaults=scope==='Global' ? {...globalDefaults,accent:null,density:50,optionScale:80} : {}
+  const signature=data=>JSON.stringify(keys.map(key=>data[key]))
+  function update() {
+    const settings=snapshot()
+    const changed=keys.some(key=>settings[key] !== (defaults[key] ?? null))
+    const state=signature(settings)
+    const loaded=imported.get(id)===state
+    download.disabled=!changed || loaded || exported.get(id)===state
+    if (loaded!==upload.classList.contains('ts-btn-primary')) {
+      upload.classList.toggle('ts-btn-primary',loaded)
+      upload.classList.toggle('ts-btn-secondary',!loaded)
+      upload.dataset.icon=loaded?'check':'upload'
+      upload.querySelector('svg').outerHTML=icon(upload.dataset.icon)
+      fitActions(upload.parentElement)
+    }
+  }
+  download.onclick=()=>{
     const data={version:1,scope,settings:snapshot()}
     if (!valid(data)) { status.value='Revisá los ajustes.'; return }
+    if (!save()) { status.value='No se pudo guardar en el navegador.'; return }
     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
     const link=document.createElement('a')
     link.href=url
     link.download='waveline-'+scope.toLowerCase()+'.json'
     link.click()
+    exported.set(id,signature(data.settings))
+    update()
+    status.value='Ajustes guardados en el navegador. Podés importar el archivo descargado cuando quieras.'
     setTimeout(()=>URL.revokeObjectURL(url),1000)
   }
-  $('import'+scope).onclick=()=>file.click()
+  upload.onclick=()=>file.click()
   file.onchange=async function read() {
     const selected=file.files[0]
     file.value=''
@@ -77,11 +104,27 @@ function bindTransfer(scope,current,commit) {
     if (file.onchange!==read) return
     if (!valid(data)) { status.value='Archivo inválido para estos ajustes.'; return }
     const before=snapshot()
-    if (!commit(data.settings)) return
+    const previous=imported.get(id)
+    imported.set(id,signature(data.settings))
+    if (!commit(data.settings)) {
+      imported.set(id,previous)
+      return
+    }
     status.value=scope==='Theme' ? 'Tema importado.' : 'Ajustes importados.'
     undo.hidden=false
-    undo.onclick=()=>{ if (commit(before)) status.value='Importación deshecha.' }
+    undo.onclick=()=>{
+      const loaded=imported.get(id)
+      imported.set(id,previous)
+      if (commit(before)) status.value='Importación deshecha.'
+      else imported.set(id,loaded)
+    }
   }
+  update()
+  return update
+}
+
+function fitBoth() {
+  document.querySelectorAll('.settings-actions').forEach(fitActions)
 }
 
 export function appearance(styles, save, refreshView) {
@@ -116,8 +159,9 @@ export function appearance(styles, save, refreshView) {
     $('transferStatus').value = ''
   }
   clearTransfer()
+  const updates=[]
   for (const [scope,current,key] of [['Global',global,'global'],['Theme',settings,skin]]) {
-    bindTransfer(scope,current,values=>{
+    updates.push(bindTransfer(scope,current,values=>{
       const previous = styles[key]
       const next = {...current,...values}
       if (scope==='Theme') for (const name of themeKeys) if (next[name]===null) delete next[name]
@@ -129,7 +173,7 @@ export function appearance(styles, save, refreshView) {
       }
       appearance(styles,save,refreshView)
       return true
-    })
+    },save))
   }
   function apply() {
     for (const [id,[token]] of Object.entries(ratios)) {
@@ -175,7 +219,11 @@ export function appearance(styles, save, refreshView) {
     $('spectrum').hidden = $('wave').value!=='wave'
   }
   apply()
-  $('settings').onclick = () => $('appearance').showModal()
+  if ($('appearance').open) fitBoth()
+  $('settings').onclick = () => {
+    $('appearance').showModal()
+    fitBoth()
+  }
   $('done').onclick = () => $('appearance').close()
   $('appearance').oninput = event => {
     const {target} = event
@@ -193,8 +241,10 @@ export function appearance(styles, save, refreshView) {
       global[target.id] = target.id==='wave' ? target.value==='wave' : target.value
     } else return
     clearTransfer()
+    updates.forEach(update=>update())
     if (target.type==='color') applyColors(global,settings)
     apply()
+    if (['uiScale','fontScale','spacing'].includes(target.id)) fitBoth()
     // Keep the drag synchronous without serializing the whole library on every move.
     if (target.type !== 'range') save()
   }

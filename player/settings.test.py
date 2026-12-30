@@ -52,7 +52,7 @@ try:
      for action in ('resetTheme','reset'):
       reset=pg.locator('#'+action)
       assert reset.locator('svg.icon-reset[aria-hidden=true]').count()==1
-      assert reset.evaluate("""e=>e.matches('.ts-btn.ts-btn--primary.primary') &&
+      assert reset.evaluate("""e=>e.matches('.ts-btn.ts-btn-danger') &&
         getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)' && e.scrollWidth<=e.clientWidth+1"""),action
      show('metadata');assert pg.locator('#apiKey').is_visible()
      show('globalAppearance')

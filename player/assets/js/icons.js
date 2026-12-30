@@ -1,4 +1,7 @@
 const paths = {
+  save: "M4 3h13l4 4v14H3V3h1Zm3 0v6h9V3M7 21v-8h10v8",
+  upload: "M12 16V3m-5 5 5-5 5 5M3 15v6h18v-6",
+  check: "m4 12 5 5L20 6",
   up: 'M5 15l7-7 7 7',
   resize: 'M4 10V4h6M4 4l7 7M20 14v6h-6m6 0-7-7',
   settings: 'M10 2h4l.5 2.7 2 .8 2.3-1.5 2.8 2.8-1.5 2.3.8 2L23 12l-2.1.9-.8 2 1.5 2.3-2.8 2.8-2.3-1.5-2 .8L14 22h-4l-.5-2.7-2-.8L5.2 20l-2.8-2.8 1.5-2.3-.8-2L1 12l2.1-.9.8-2-1.5-2.3L5.2 4l2.3 1.5 2-.8L10 2ZM15.5 12a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0Z',
@@ -40,4 +43,106 @@ export function button(el, key, title) {
   el.innerHTML = icon(key)
   el.title = title
   el.setAttribute('aria-label', title)
+}
+
+function prepareButton(el) {
+  for (const node of [...el.childNodes]) {
+    if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue
+    const span = document.createElement('span')
+    span.className = 'ts-btn-text'
+    span.textContent = node.textContent.trim()
+    node.replaceWith(span)
+  }
+  const text = el.querySelector(':scope > .ts-btn-text')
+  if (el.dataset.icon && !el.querySelector('svg')) {
+    el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon))
+  }
+  if (!text && el.title && !el.hasAttribute('aria-label')) el.setAttribute('aria-label',el.title)
+  if (text && el.querySelector('svg')) {
+    el.dataset.tooltip ||= el.getAttribute('aria-label') || text.textContent
+    if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label',text.textContent)
+  }
+}
+
+// Measure intrinsic text instead of assuming a viewport size or a font.
+export function fitActions(group) {
+  if (!group.clientWidth) return
+  const actions = [...group.querySelectorAll('button')]
+  for (const el of actions) el.classList.remove('ts-btn--icon')
+  const style = getComputedStyle(group)
+  const room = group.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd)
+  for (const el of [...actions].reverse()) {
+    const used = actions.reduce((w,b)=>w+b.getBoundingClientRect().width,0)
+    if (used + (actions.length-1)*parseFloat(style.columnGap) <= room) break
+    el.classList.add('ts-btn--icon')
+  }
+}
+
+export function prepareButtons() {
+  const selector = 'button.ts-btn'
+  document.querySelectorAll(selector).forEach(prepareButton)
+  new MutationObserver(records=>{
+    for (const record of records) {
+      if (record.target.matches?.(selector)) prepareButton(record.target)
+      for (const node of record.addedNodes) {
+        if (node.nodeType!==Node.ELEMENT_NODE) continue
+        if (node.matches(selector)) prepareButton(node)
+        node.querySelectorAll(selector).forEach(prepareButton)
+      }
+    }
+  }).observe(document.body,{subtree:true,childList:true})
+  const observer = new ResizeObserver(entries=>entries.forEach(entry=>fitActions(entry.target)))
+  document.querySelectorAll('.settings-actions').forEach(group=>observer.observe(group))
+  document.fonts.ready.then(()=>document.querySelectorAll('.settings-actions').forEach(fitActions))
+  for (const label of document.querySelectorAll('.setting > label')) {
+    label.dataset.tooltip = label.textContent.trim()
+  }
+  bindTips()
+}
+
+function bindTips() {
+  const tip = document.createElement('div')
+  tip.className = 'ts-tooltip'
+  tip.setAttribute('role','tooltip')
+  tip.hidden = true
+  let owner, timer
+  function hide() {
+    tip.hidden = true
+    owner = null
+    clearTimeout(timer)
+  }
+  function show(event) {
+    const el = event.target.closest('[data-tooltip]')
+    if (!el || el===owner) return
+    if (el.matches('label') && el.querySelector('.setting-title > span:last-child')?.offsetWidth>1) return
+    const text = el.querySelector('.ts-btn-text')
+    if (text?.offsetWidth) return
+    hide()
+    owner = el
+    ;(el.closest('dialog') || document.body).append(tip)
+    tip.textContent = el.dataset.tooltip
+    tip.hidden = false
+    const box = el.getBoundingClientRect()
+    const beside = el.matches('label') && box.right+tip.offsetWidth<=innerWidth
+    const left = beside ? box.right : box.left+(box.width-tip.offsetWidth)/2
+    const top = beside ? box.top+(box.height-tip.offsetHeight)/2 : box.top>=tip.offsetHeight ? box.top-tip.offsetHeight : box.bottom
+    tip.style.left = Math.max(0, Math.min(innerWidth-tip.offsetWidth,left))+'px'
+    tip.style.top = Math.max(0, Math.min(innerHeight-tip.offsetHeight,top))+'px'
+    timer = setTimeout(hide,3000)
+  }
+  document.addEventListener('pointerover',e=>{ if (e.pointerType==='mouse') show(e) })
+  document.addEventListener('pointerout',e=>{ if (owner && e.pointerType==='mouse' && !owner.contains(e.relatedTarget)) hide() })
+  document.addEventListener('focusin',show)
+  document.addEventListener('focusout',e=>{ if (owner===e.target) hide() })
+  document.addEventListener('pointerdown',e=>{ hide(); show(e) })
+  document.addEventListener('click',e=>{
+    if (e.target.closest('label[data-tooltip]')) {
+      show(e)
+      if (owner?.matches('label')) e.preventDefault()
+    }
+  })
+  document.addEventListener('scroll',hide,true)
+  document.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && owner) { e.preventDefault(); hide() }
+  })
 }

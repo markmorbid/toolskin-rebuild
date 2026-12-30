@@ -29,7 +29,17 @@ try:
     if group.get_attribute("open") is None: group.locator("summary").click()
     wave=pg.locator("#coverView"); size=wave.evaluate("e=>{const s=getComputedStyle(e);return {w:e.offsetWidth,h:e.offsetHeight,a:s.appearance,mark:e.nextElementSibling.className}}")
     check(size['w']>=20 and size['h']>=20 and size['a']=='none' and size['mark']=='ts-toggle__knob',"real checkbox custom size")
-    old=wave.is_checked();pg.locator("label[for=coverView]").click();check(wave.is_checked()!=old,"label hit");pg.locator("label[for=coverView]").click()
+    old=wave.is_checked()
+    label=pg.locator("label[for=coverView]")
+    label.click()
+    if label.locator('.setting-title span:last-child').evaluate("e=>e.offsetWidth<=1"):
+     check(wave.is_checked()==old and pg.locator('.ts-tooltip').inner_text()=='Modo portada',"compact label explains without toggling")
+     wave.click()
+     check(wave.is_checked()!=old,"direct switch hit")
+     wave.click()
+    else:
+     check(wave.is_checked()!=old,"label hit")
+     label.click()
     pg.wait_for_timeout(260); pg.mouse.move(1,1); wave.evaluate("e=>e.blur()")
     if dest: pg.screenshot(path=str(dest/f"{width}-{skin}-appearance.png"))
     pg.locator("#done").click()

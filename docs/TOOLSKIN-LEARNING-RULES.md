@@ -114,3 +114,11 @@ Solo una elección explícita solicita reproducción. Restaurar datos, importar 
 La ubicación de un control y el ámbito que guarda su valor son independientes. Al mover filas, conservar identidad, ayuda, estados y fuente de datos. En Waveline la portada y miniaturas pertenecen al tema, el acento es global. Al exportar preferencias antiguas completar los campos ausentes con los mismos valores que muestra la interfaz. Validar claves y tipos por ámbito, incluidas las recetas de color. Verificar rechazo atómico y reversión con datos ficticios.
 
 Para un interruptor nativo conservar el área interactiva estable y medir la pista desde el tamaño del control local. En Waveline la proporción es 52/32. El knob ocupa 16/32, 24/32 y 28/32 del alto en reposo, activo y pulsado. Comprobar marca, foco de teclado, estado deshabilitado, movimiento reducido y estabilidad al cambiar escala. La prueba del consumidor no modifica los valores predeterminados de Core.
+
+### L028 · Acciones y etiquetas compactas
+
+Compartir --ts-accordion-h entre la cabecera y los límites mínimo y máximo de la columna de íconos. Centrar el glifo y mantener el nombre accesible. Con texto contraído, mostrar data-tooltip al tocar o pasar el puntero sin modificar la preferencia. El control permanece operativo en su celda.
+
+Usar ts-btn con ts-btn-primary, ts-btn-secondary, ts-btn-success, ts-btn-danger o ts-btn-outline según el propósito. Resolver el fondo con --ts-btn-bg y la tinta con --ts-on-accent o inversión sobre la pintura efectiva, con umbral 0.6. Ajustar proporciones desde los ratios. Envolver texto directo una sola vez en ts-btn-text. El ícono de data-icon queda fuera. Usar ts-btn--icon para ocultar el texto visualmente, conservar el nombre y medir un cuadrado. Mantener la fila sin saltos, con tamaños intrínsecos y margen automático antes de restablecer. Compactar solo las acciones que no entran.
+
+Verificar los dos extremos del arrastre. Una ayuda colocada encima del riel puede capturar el inicio aunque no cubra el dibujo. Probar acciones habilitadas y deshabilitadas, cambios de escala y archivos de ambos ámbitos.
