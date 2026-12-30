@@ -89,7 +89,8 @@ export function movableDeck(main) {
       videoMinH=Math.ceil(202 + chrome.getBoundingClientRect().height + grip.getBoundingClientRect().height +
         parseFloat(getComputedStyle(main.querySelector('#screen')).marginBottom))
     }
-    const fits=dock.w<=bounds.w-2*inset && dock.h<=bounds.h-2*inset
+    const locked=drawer.hasAttribute('data-locked')
+    const fits=!locked && dock.w<=bounds.w-2*inset && dock.h<=bounds.h-2*inset
     if (main.hasAttribute('data-movable')!==fits) {
       main.toggleAttribute('data-movable',fits)
       if (fits) {
@@ -111,7 +112,10 @@ export function movableDeck(main) {
     if (video) videoPosition(video.x,video.y)
     // The mobile browser's visible viewport can be smaller than 100dvh
     // (desktop site mode, browser toolbar or virtual keyboard).
-    if (drawer.open) {
+    if (locked) {
+      for (const key of ['height','maxHeight','top','left','right','width']) setStyle(drawer,key,'')
+      drawer.style.removeProperty('--ts-modal-visible-w')
+    } else if (drawer.open) {
       const visibleWidth=Math.floor(bounds.w)+"px"
       if (drawer.style.getPropertyValue("--ts-modal-visible-w")!==visibleWidth) drawer.style.setProperty("--ts-modal-visible-w",visibleWidth)
       setStyle(drawer,'height',Math.floor(bounds.h)+'px')
@@ -219,7 +223,7 @@ export function movableDeck(main) {
   const layout=new MutationObserver(measure)
   layout.observe(main.querySelector('#video'),{attributes:true,attributeFilter:['aria-pressed']})
   layout.observe(main.querySelector('#embed'),{attributes:true,attributeFilter:['hidden']})
-  layout.observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-floating']})
-  layout.observe(drawer,{attributes:true,attributeFilter:['open']})
+  layout.observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-cover','data-floating']})
+  layout.observe(drawer,{attributes:true,attributeFilter:['open','data-locked']})
   measure()
 }

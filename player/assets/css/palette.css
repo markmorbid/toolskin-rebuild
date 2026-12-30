@@ -1,0 +1,76 @@
+/* Toolskin Core primitives absent from the portable player snapshot. */
+:root {
+  --ts-light-bg-body: #f7f8f9;
+  --ts-light-bg-0: #ffffff;
+  --ts-light-bg-1: #f4f5f6;
+  --ts-light-bg-2: #ecedef;
+  --ts-light-bg-3: #e1e3e6;
+  --ts-light-bg-4: #d4d7db;
+  --ts-light-bg-5: #c5c9ce;
+  --ts-light-text-primary: #0f1012;
+  --ts-light-text-secondary: #404347;
+  --ts-light-text-muted: #5f6266;
+  --ts-dark-bg-body: #0c0d0f;
+  --ts-dark-bg-0: #111214;
+  --ts-dark-bg-1: #17181b;
+  --ts-dark-bg-2: #1f2024;
+  --ts-dark-bg-3: #28292e;
+  --ts-dark-bg-4: #323439;
+  --ts-dark-bg-5: #3e4045;
+  --ts-dark-text-primary: #e8e9ea;
+  --ts-dark-text-secondary: #9ea0a5;
+  --ts-dark-text-muted: #6d6f74;
+  --ts-danger: oklch(60% .2 25);
+  --ts-info: oklch(62% .15 245);
+  --ts-surface-1: var(--ts-bg-1);
+  --ts-surface-2: var(--ts-bg-2);
+  --ts-surface-3: var(--ts-bg-3);
+  --ts-surface-4: var(--ts-bg-4);
+  --ts-surface-5: var(--ts-bg-5);
+  --ts-surface-6: var(--ts-bg-body);
+  --ts-warning: oklch(75% .15 75);
+  --ts-error: var(--ts-danger);
+}
+:root:not([data-skin=arctic]) {
+  --ts-bg-3: var(--ts-dark-bg-3);
+  --ts-bg-4: var(--ts-dark-bg-4);
+  --ts-bg-5: var(--ts-dark-bg-5);
+}
+/* Images never replace a color token used by text, borders or contrast. */
+:root[data-panel-gradient] main:is(.ts-ui-panel), :root[data-panel-gradient] main .console {
+  background-image: var(--panelColor-image);
+}
+:root[data-inner-gradient]:not([data-cover]) main #player-info {
+  background-image: var(--surfaceColor-image);
+}
+:root[data-accent-gradient] .ts-btn.primary:not(.ts-btn--danger),
+:root[data-accent-gradient] #appearance details[open] > summary {
+  background-image: var(--accent-image);
+}
+#colors .ts-modal__body { gap: var(--ts-sp-3); }
+#colors .color-entry::before { width: var(--ts-input-h); border: var(--ts-sp-px) solid var(--ts-border-2); }
+#colors .paint-controls { display: flex; gap: var(--ts-sp-2); flex-wrap: wrap; }
+#colors .paint-controls .choice { flex: 1 1 10em; min-width: 0; }
+#colors .paint-controls select { width: 100%; max-width: none; }
+#colors #sampleName { font-size: var(--ts-fs); }
+#colors #swatches button {
+  background: var(--sample);
+  border: var(--ts-sp-px) solid var(--ts-border-3);
+}
+#colors #swatches button:is(:hover,:focus-visible) { border-color: var(--ts-text-primary); }
+#colors #swatches button[aria-pressed=true]::after {
+  background: oklch(from var(--sample) clamp(.05, (.65 - l) * 999, 1) 0 0 / 1);
+}
+#colors #swatches strong { color: var(--ts-text-secondary); font-size: var(--ts-fs-md); }
+#colors #swatches { padding-block-end: var(--ts-sp-3); }
+#colors footer { display: flex; align-items: center; gap: var(--ts-sp-3); }
+#resultColor {
+  inline-size: calc(1.6 * var(--ts-input-h));
+  block-size: var(--ts-input-h);
+  background: var(--sample);
+  border-radius: var(--ts-input-radius);
+  border: var(--ts-sp-px) solid var(--ts-border-2);
+}
+:root[data-inner-gradient][data-cover] main #player-info {
+  background-blend-mode: normal, soft-light, normal;
+}

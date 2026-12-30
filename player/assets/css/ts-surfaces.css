@@ -86,3 +86,16 @@
   --ts-this-bg-border: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) calc(var(--ts-mix-perc-hover) * .5));
   --ts-this-bg-border-hover: color-mix(in srgb, var(--ts-this-bg), var(--ts-text-primary) calc(var(--ts-mix-perc-hover) * .75));
 }
+
+/* Re-anchor only the settings surfaces, leaving the theme and sibling groups intact. */
+:where(#appearance .setting) {
+  --ts-this-bg: var(--ts-bg-1);
+  --ts-this-bg-bright: color-mix(in srgb,var(--ts-this-bg),white var(--ts-this-bg-grad-bright-pct));
+}
+:where(#appearance summary) {
+  --ts-accordion-separator: var(--ts-sp-px) solid color-mix(in srgb, var(--ts-accordion-header-bg), var(--ts-accordion-header-color) var(--ts-mix-perc));
+  --ts-settings-idle: color-mix(in srgb,var(--ts-text-secondary) 86%,transparent);
+}
+:where(.color-reset) {
+  --ts-danger-border: color-mix(in srgb,var(--ts-danger) 40%,transparent);
+}

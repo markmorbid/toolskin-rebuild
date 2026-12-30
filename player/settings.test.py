@@ -66,7 +66,7 @@ try:
      assert pg.locator('#uiScale').input_value()=='110'
      assert pg.locator('#preset').input_value()=='minimal'
      pg.locator('#skin').select_option(theme);assert pg.locator('#accent').input_value()=='#e26b32'
-     pg.locator('#settings').click();pg.locator('#reset').click();assert pg.locator('#accent').input_value()!='#e26b32' and pg.locator('#uiScale').input_value()=='100' and pg.locator('#panelColor').input_value()=='#414159'
+     pg.locator('#settings').click();pg.once('dialog',lambda d:d.accept());pg.locator('#reset').click();assert pg.locator('#accent').input_value()!='#e26b32' and pg.locator('#uiScale').input_value()=='100' and pg.locator('#panelColor').input_value()=='#414159'
      show('themeAppearance');pg.locator('#resetTheme').click();assert pg.locator('#panelColor').input_value()!='#414159'
      pg.locator('#done').click()
      pg.locator('#openQueue').click();idle(pg.locator('#dismiss'));idle(pg.locator('#dock'));pg.locator('#dismiss').click()

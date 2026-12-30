@@ -99,11 +99,15 @@ def run(browser,url,width,skin):
     fit(body)
     shot('ajustes')
     assert p.get_by_role('slider',name='Tamaño de controles').count()==1
-    assert q('#appearance input[type=range]').evaluate_all('els=>els.every(e=>e.labels.length===1)')
+    assert q('#appearance input[type=range]').evaluate_all('els=>els.every(e=>e.labels.length>=1)')
     if width==320:
+        # Compact icon rows fit at 800px. Exercise vertical touch in a shorter viewport.
+        p.set_viewport_size(dict(width=width,height=640))
+        assert q(body).evaluate('e=>e.scrollHeight>e.clientHeight')
         client=p.context.new_cdp_session(p)
         def touch(kind,x,y):
             client.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if kind=='touchEnd' else [{'x':x,'y':y}]})
+        q('#radius').scroll_into_view_if_needed()
         rail=q('#radius').bounding_box()
         x,y=rail['x']+8,rail['y']+rail['height']/2
         touch('touchStart',x,y)
@@ -115,6 +119,7 @@ def run(browser,url,width,skin):
         touch('touchEnd',x,y)
         p.wait_for_function("document.querySelector('#appearance .ts-modal__body').scrollTop>0")
         q(body).evaluate('e=>e.scrollTop=0')
+        p.set_viewport_size(dict(width=width,height=800))
     q('#uiScale').focus()
     p.keyboard.press('ArrowRight')
     assert q('#uiScale').input_value()=='105'
@@ -125,14 +130,15 @@ def run(browser,url,width,skin):
     p.mouse.move(x+r['width']*.5,y,steps=5)
     p.mouse.up()
     assert q('#uiScale').input_value()=='115'
-    q(body).evaluate('e=>e.scrollTop=100')
-    if q(body).evaluate('e=>e.scrollTop>0'):
+    offset=q('#globalAppearance').bounding_box()['y']-q(body).bounding_box()['y']+q(body).evaluate('e=>e.scrollTop')
+    q(body).evaluate('(e,y)=>e.scrollTop=y',offset+100)
+    if q(body).evaluate('e=>e.scrollTop')>=offset:
         assert abs(q('#globalAppearance summary').bounding_box()['y']-q(body).bounding_box()['y'])<1
     q('#globalAppearance summary').click()
     assert not q('#uiScale').is_visible()
     q('#globalControls summary').click()
     q('#accent').fill('#aa5577')
-    q('#wave').uncheck()
+    q('#wave').select_option('simple')
     q('#done').click()
     q('#skin').select_option('arctic' if skin!='arctic' else 'pulse')
     assert q('#spectrum').is_hidden() and q('#accent').input_value()=='#aa5577'
@@ -144,10 +150,10 @@ def run(browser,url,width,skin):
     q('#resetTheme').click()
     assert q('#panelColor').input_value()!='#124567' and q('#accent').input_value()=='#aa5577'
     q('#panelColor').fill('#124567')
-    q('#reset').click()
+    p.once('dialog',lambda d:d.accept());q('#reset').click()
     p.reload()
     q('#settings').click()
-    assert q('#accent').input_value()!='#aa5577' and q('#wave').is_checked()
+    assert q('#accent').input_value()!='#aa5577' and q('#wave').input_value()=='wave'
     assert q('#panelColor').input_value()=='#124567'
     assert not errors,errors
     print('PASS editor, sync, playback, drag, settings',width,skin,flush=True)
@@ -187,7 +193,7 @@ def roundtrip(browser,url):
         q('#rows .row .name').nth(1).click()
         p.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
         p.evaluate("window.frame=document.querySelector('#embed iframe');window.before=calls.join();seek.value=42;seek.dispatchEvent(new Event('input'))")
-        q('#openQueue').click()
+        assert q('#drawer').is_visible()
     def restore():
         q('#files').click()
         q('#upload').set_input_files({'name':'copia.json','mimeType':'application/json','buffer':backup})

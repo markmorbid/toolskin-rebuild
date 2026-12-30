@@ -69,16 +69,21 @@ def range_badges(page):
         # Stress the longest label without persisting settings in the next scenario.
         group.locator('label > span').evaluate_all("els=>els.forEach(e=>e.style.fontSize='1.5em')")
     metrics=group.locator('input[type=range]').evaluate_all("""inputs=>inputs.map(input=>{
-      const row=input.closest('label')
+      const row=input.closest('.setting')
       const badge=row.querySelector('output')
       const slider=input.getBoundingClientRect(), value=badge.getBoundingClientRect()
       return {id:input.id, height:slider.height, end:slider.right-value.right,
+        side:value.left-slider.right, centered:Math.abs(slider.top+slider.height/2-value.top-value.height/2),
         gap:slider.top+slider.height/2-value.bottom, top:value.top-row.getBoundingClientRect().top,
         arrow:parseFloat(getComputedStyle(badge,'::after').borderTopWidth)}
     })""")
     assert metrics
     for m in metrics:
-        assert m['height']>=44 and abs(m['end'])<1 and m['top']>=8,m
+        assert m['height']>=44 and m['top']>=8,m
+        if page.viewport_size['width']==320:
+            assert m['side']>m['arrow']>0 and m['centered']<1,m
+            continue
+        assert abs(m['end'])<1,m
         assert 0<m['arrow']<m['gap']<=19,m
     if page.viewport_size['width']==320:
         group.locator('label > span').evaluate_all("els=>els.forEach(e=>e.style.removeProperty('font-size'))")

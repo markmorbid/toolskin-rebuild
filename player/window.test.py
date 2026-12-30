@@ -36,10 +36,18 @@ def test(browser,url,width,height,touch=None):
     p.wait_for_timeout(240)
     def footer():
         return p.evaluate("""()=>{const f=document.querySelector('#drawer footer').getBoundingClientRect(),h=document.querySelector('#drawer header').getBoundingClientRect(),v=visualViewport;return {bottom:f.bottom,top:f.top,head:h.top,vBottom:v.offsetTop+v.height,inner:document.querySelector('.drawer-content').clientHeight}}""")
-    ratios=get('add').evaluate("e=>{const s=getComputedStyle(e);return {h:parseFloat(s.height),px:parseFloat(s.paddingLeft),py:parseFloat(s.paddingTop),fs:parseFloat(s.fontSize),rx:Number(s.getPropertyValue('--ts-btn-pad-x-ratio')),ry:Number(s.getPropertyValue('--ts-btn-pad-y-ratio')),rf:Number(s.getPropertyValue('--ts-btn-fs-ratio'))}}")
+    # At compact widths the list action is square. Check the text contract
+    # on the adjacent browser's labeled action, not on an invisible caption.
+    compact=get('add').locator('.ts-btn-text').is_hidden()
+    if compact:
+        assert get('add').evaluate("e=>Math.abs(e.offsetWidth-e.offsetHeight)<=1 && getComputedStyle(e).paddingLeft==='0px' && e.getAttribute('aria-label')")
+        get('browse').click()
+    action=get('back' if compact else 'add')
+    ratios=action.evaluate("e=>{const s=getComputedStyle(e);return {h:parseFloat(s.height),px:parseFloat(s.paddingLeft),py:parseFloat(s.paddingTop),fs:parseFloat(s.fontSize),rx:Number(s.getPropertyValue('--ts-btn-pad-x-ratio')),ry:Number(s.getPropertyValue('--ts-btn-pad-y-ratio')),rf:Number(s.getPropertyValue('--ts-btn-fs-ratio'))}}")
     assert .38<=ratios['rx']<=.45 and abs(ratios['px']-ratios['h']*ratios['rx'])<.5 and abs(ratios['py']-ratios['px']*ratios['ry'])<.5 and abs(ratios['fs']-ratios['h']*ratios['rf'])<.5,ratios
-    scoped=get('add').evaluate("e=>{const n=e.parentElement;n.style.setProperty('--ts-btn-h-ratio','.8');const s=getComputedStyle(e);const result={h:parseFloat(s.height),px:parseFloat(s.paddingLeft),py:parseFloat(s.paddingTop),fs:parseFloat(s.fontSize)};n.style.removeProperty('--ts-btn-h-ratio');return result}")
+    scoped=action.evaluate("e=>{const n=e.parentElement;n.style.setProperty('--ts-btn-h-ratio','.8');const s=getComputedStyle(e);const result={h:parseFloat(s.height),px:parseFloat(s.paddingLeft),py:parseFloat(s.paddingTop),fs:parseFloat(s.fontSize)};n.style.removeProperty('--ts-btn-h-ratio');return result}")
     assert abs(scoped['h']-ratios['h']*.8)<.5 and abs(scoped['px']-ratios['px']*.8)<.5 and abs(scoped['py']-ratios['py']*.8)<.5 and abs(scoped['fs']-ratios['fs']*.8)<.5,(ratios,scoped)
+    if compact: action.click()
     field=get('lists').evaluate("e=>{const n=e.closest('.choice');const read=()=>{const s=getComputedStyle(n);return {h:parseFloat(s.height),py:parseFloat(getComputedStyle(e).paddingTop),f:parseFloat(s.fontSize)}};const before=read();n.style.setProperty('--ts-input-h-ratio','.8');const after=read();n.style.removeProperty('--ts-input-h-ratio');return {before,after}}")
     assert abs(field['after']['h']-field['before']['h']*.8)<.5 and abs(field['after']['f']-field['before']['f']*.8)<.5 and abs(field['after']['py']-field['before']['py']*.8)<.5,(field,)
     first=footer()

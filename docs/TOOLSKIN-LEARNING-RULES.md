@@ -66,3 +66,51 @@ Editar en un borrador separado de la reproducción. Mantener el origen, identida
 El acento elegido y la onda son globales. Los ajustes avanzados de paleta, contraste y proporciones tienen ámbito de tema. El menú se adapta al espacio salvo elección explícita. El resumen abierto se fija al área desplazable. En filas de rango, usar una columna común de etiquetas y otra para el badge y la pista. Asociar la etiqueta explícitamente al input cuando hay un output. Derivar el thumb de la pista y conservar un área táctil mínima de 44 px. Probar desplazamiento vertical y arrastre horizontal.
 
 En Rebuild ejecutar groups.test.py, editor.test.py, geometry.test.py, settings.test.py y sources.test.mjs junto a las regresiones de L019. El 37 % de columna, el 24 % de altura relativa de pista y el 120 % de thumb son propuestas de Waveline sujetas a revisión visual.
+
+### L021 · Interacción táctil, superficies y panel persistente
+
+En la interfaz de Waveline, evitar el resaltado táctil y la selección accidental manteniendo los campos editables. El foco de teclado debe seguir siendo perceptible mediante texto, icono o superficie. No pintar el contorno de botones internos transparentes. Conservar separadores y bordes estructurales. No trasladar una supresión de foco global al Core.
+
+Separar el área nativa de interacción de la marca del range. Probar arrastre desde el borde antes de soltar y desplazamiento vertical. El valor nunca intercepta el puntero. El separador ocupa toda la celda de etiqueta. Con poco espacio, apilar la etiqueta y mover valor y flecha al costado de la pista. Comprobar el tamaño de lectura del diálogo por separado en escritorio.
+
+Aplicar las variantes de reposo en el nodo que pinta el grupo mediante las derivaciones de superficie existentes. Preservar los estados semánticos. Resolver muestras de la instancia activa, comprobar alfa y persistencia. El transporte no decide si cerrar una lista. Al anclar, retirar offsets flotantes y verificar recarga, ausencia de superposición y continuidad del iframe. Ver interaction.test.py y regresiones L020. Alcance experimental de Waveline, pendiente de aprobación.
+
+### L022 · Editor adaptable y preferencias de vista de Waveline
+
+Usar la misma división en todas las filas de ajuste. El label enlazado al control contiene un span con data-icon y otro span de texto. Inyectar una sola vez el icono decorativo con alternativa por defecto. Tamaño 1.4em y separación .5em. Cada celda aporta su padding y el borde ocupa la altura completa. Si el contenedor obliga a apilar, pasar el valor al costado del range. En el summary activo derivar el separador del color de lectura mediante --ts-this-color-border.
+
+En Waveline, Atenuado sustituye al antiguo Auto de L021. Retirar acabados sin efecto verificable. Compartir el alto de opciones y guardar la portada con ventana flotante por tema. Contraer debe recuperar espacio. Verificar migración, persistencia, ambos resets, geometría y continuidad del iframe con layout.test.py. Esta validación simulada no acredita audio real. Pendiente de aprobación.
+
+### L023 · Componer color, modo y opacidad
+
+Guardar por destino la base original, el modo, la variante y la opacidad. Una referencia de token conserva su nombre. No reconstruir su identidad comparando colores ni guardar el hexadecimal de la vista previa. El selector ofrece primitivas, semánticos y superficies separados de los modos Directo, This BG y Accent. Evitar muestras dim de opacidad fija y estados de interacción. Al elegir otra base volver a 100 %. Al mover el rango conservar la base y el modo. Derivar los tonos antes de mezclar con transparente mediante --ts-this-bg-mix-perc local. En degradados hacerlo por parada y reservar un color sólido para texto y contraste. Una autorreferencia usa la base original del tema. Probar mutación de tokens, ciclos, recarga, opacidades independientes y reset de tema frente al global en palette.test.py.
+
+En Waveline, intensidad pertenece a la celda de botones y campos y conserva su propia etiqueta. Ocultarla con Contorno. El selector del header queda transparente en reposo y Video tiene estado neutro. En ancho angosto ubicar los tiempos en extremos bajo la onda. En escritorio distribuir el transporte clásico de lado a lado. Ver layout.test.py, editor.test.py, ui.test.py e interaction.test.py. Cambios en revisión.
+
+### L024 · Ajuste fino por espacio y por función
+
+Atenuar las cabeceras cerradas con derivados locales de superficie y lectura. Recuperar contraste al enfocar o pasar el puntero. Conservar acento, inversión y un único separador derivado de currentColor al abrir. Medir por grupo el ancho útil y los mínimos de sus hijos. Ocultar primero el texto visible, conservar el nombre accesible y el icono, luego apilar la fila y quitar el divisor vertical. El padding pertenece a las celdas. Verificar estas tres disposiciones con el viewport fijo.
+
+Compartir un multiplicador entre tipos de ítems sin igualar sus alturas base. Validar las medidas reales con fine.test.py. Usar el wrapper de entrada con icono y el nombre accesible explícito. Diferenciar el reinicio de un color del reinicio de tema y del global mediante alcance y confirmación. Mantener el acento de peligro limitado al botón. L023 aprobado como punto de partida. L024 en revisión.
+
+### L025 · Filas, cabeceras y acciones de restablecimiento
+
+En un mismo grupo de preferencias, conservar la misma superficie, columna de títulos, tono de icono y arranque del control para colores, rangos y casillas. Mantener el nombre accesible al truncar o mostrar solo el icono. Apilar cuando las dos celdas ya no entren. Medir el texto con las fuentes cargadas y la ayuda en un máximo de dos líneas en las vistas de referencia.
+
+Resolver en la cabecera un único separador con el fondo y la tinta del estado actual. Aplicarlo a ambos ejes sin sumar un borde del contenedor. Comparar grosor y color calculados en reposo, hover, foco de teclado y apertura. Para reinicios de tema y global usar la variante local de peligro con lectura sobre su propio fondo. Ni la transparencia ni el degradado del acento general deben alterar las acciones. Validar con advanced.test.py y fine.test.py. L025 en revisión.
+
+En la paleta, indicar hover y foco con el color del borde. Una transformación que achica el botón puede alternar la detección del puntero cerca de sus extremos. Comprobar que el rectángulo de la muestra permanezca estable en palette.test.py.
+
+### L026 · Herramientas de playlist y reproducción
+
+Agrupar selector y exploración, acciones y búsqueda con conteo. Conservar el nombre accesible y el título en el botón. Si falta ancho de contenedor ocultar solo .ts-btn-text y reservar un cuadrado con la altura real del control. Medir también la acción condicional de sincronización y el escalado máximo. Usar los iconos existentes. El acceso a Favoritos permanece en Explorar y en cada tema.
+
+Distinguir lista compacta, panel modal y panel anclado. Al entrar en el diseño anclado estrecho plegar las herramientas sin reservar su altura y conservar la preferencia del panel normal. Un solo desplazamiento nativo abarca herramientas y filas. Mantener el foco de búsqueda al ampliar. Al plegar, trasladar el foco que quedaría oculto al botón de herramientas y dejar el panel visible. Verificar también cambios de orientación sin reiniciar el iframe.
+
+Solo una elección explícita solicita reproducción. Restaurar datos, importar y sincronizar no son gestos de reproducción. Ante errores de un ID, conservar el contenido de la lista y acotar la búsqueda de alternativas por sesión. Una espera por gesto requiere al usuario y el estado del proveedor confirma la reproducción. Derivar la cuadrícula del lienzo de WebDeck v3 bajo la luz radial. Liberar la carga por el estado de la aplicación, sin demoras artificiales ni dependencia de medios. Ver playlist.test.py, availability.test.py y startup.test.py. L026 en revisión.
+
+### L027 · Personalizar y controles binarios
+
+La ubicación de un control y el ámbito que guarda su valor son independientes. Al mover filas, conservar identidad, ayuda, estados y fuente de datos. En Waveline la portada y miniaturas pertenecen al tema, el acento es global. Al exportar preferencias antiguas completar los campos ausentes con los mismos valores que muestra la interfaz. Validar claves y tipos por ámbito, incluidas las recetas de color. Verificar rechazo atómico y reversión con datos ficticios.
+
+Para un interruptor nativo conservar el área interactiva estable y medir la pista desde el tamaño del control local. En Waveline la proporción es 52/32. El knob ocupa 16/32, 24/32 y 28/32 del alto en reposo, activo y pulsado. Comprobar marca, foco de teclado, estado deshabilitado, movimiento reducido y estabilidad al cambiar escala. La prueba del consumidor no modifica los valores predeterminados de Core.

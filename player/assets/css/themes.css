@@ -87,8 +87,7 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
 :root[data-controls='classic'] main .controls {
   --transport-gap: var(--ts-sp-1);
   justify-content: space-between;
-  max-inline-size: calc(var(--transport-height) * 11);
-  margin-inline: auto;
+  inline-size: 100%;
 }
 :root[data-controls='classic'] main .controls > * {
   flex: 0 1 var(--transport-height);
@@ -190,8 +189,8 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
   :root[data-controls='minimal'] body { padding-inline: var(--ts-sp-base); }
 }
 /* Give the artwork its own inset so the rail spans the panel without negative margins. */
-:root[data-controls='minimal'][data-skin='pulse'] main .console { padding: 0; }
-:root[data-controls='minimal'][data-skin='pulse'] main #player-info {
+:root[data-controls='minimal'][data-cover] main .console { padding: 0; }
+:root[data-controls='minimal'][data-cover] main #player-info {
   padding: var(--ts-sp-5);
   border: 0;
   border-block-end: var(--ts-sp-px) solid var(--ts-border-1);
@@ -200,10 +199,10 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
 :root[data-controls='minimal'] main #queue footer { border-color: var(--ts-border-1); }
 @container (max-width: 680px) {
   :root[data-controls='minimal'] main .console { padding: 0; }
-  :root[data-controls='minimal']:not([data-skin='pulse']) main .media {
+  :root[data-controls='minimal']:not([data-cover]) main .media {
     margin: var(--ts-nest-pad) var(--ts-nest-pad) 0;
   }
-  :root[data-controls='minimal']:not([data-skin='pulse']) main #player-info {
+  :root[data-controls='minimal']:not([data-cover]) main #player-info {
     padding: var(--ts-sp-2) var(--ts-sp-4) var(--ts-sp-3);
     border: 0;
     border-block: var(--ts-sp-px) solid var(--ts-border-1);
@@ -221,25 +220,31 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
     border-inline-start: var(--ts-sp-px) solid var(--ts-this-bg-border);
   }
 }
-/* Pulse is cover-first, with an optional video surface outside the console flow. */
-:root[data-skin='pulse'] body { align-items: start; }
-:root[data-skin='pulse'] .console {
+/* Cover-first layout, with an optional video surface outside the console flow. */
+:root[data-cover] body { align-items: start; }
+:root[data-cover] .console {
   grid-template-columns: minmax(0, 1fr);
 }
-:root[data-skin='pulse'] .media:has(#embed[hidden]) {
+:root[data-cover] .media:has(#embed[hidden]) {
   display: none;
 }
-:root[data-skin='pulse'] #player-info {
-  --pulse-info-height: clamp(17rem, 37svh, 23rem);
-  min-block-size: var(--pulse-info-height);
+:root[data-cover] #player-info {
+  --cover-info-height: clamp(17rem, 37svh, 23rem);
+  min-block-size: var(--cover-info-height);
   grid-template-rows: auto minmax(0, 1fr) auto;
   padding: var(--ts-sp-4);
   gap: var(--ts-sp-3);
   background:
     linear-gradient(180deg, var(--ts-this-bg-dim-2), var(--ts-this-bg-dim-2) 32%, var(--ts-this-bg-dim) 80%, var(--ts-this-bg)),
-    var(--cover, none) center / cover, var(--ts-bg-0);
+    var(--surfaceColor-image, none), var(--cover, none) center / cover, var(--ts-bg-0);
 }
-:root[data-skin='pulse'] #info-screen {
+:root[data-cover] #player-info:has(#info-screen[hidden]) {
+  min-block-size: 0;
+  grid-template-rows: auto auto;
+  padding-block: var(--ts-sp-2);
+  gap: var(--ts-sp-1);
+}
+:root[data-cover] #info-screen {
   align-self: end;
 }
 /* Mini mode keeps the same mounted iframe inside an independently movable
@@ -379,3 +384,38 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
   :root[data-floating] main .media { resize: none; }
   :root[data-floating] main .media :is(#video-resize, #video-grip) { display: none; }
 }
+
+/* WebDeck v3 canvas, using Toolskin's 10% ink over the body under the radial light. */
+body {
+  --ts-canvas-grid-size: calc(45 * var(--ts-sp-px));
+  --ts-canvas-grid-color: var(--ts-border-1);
+  --ts-bg-grid-pattern:
+    repeating-linear-gradient(0deg, transparent, transparent calc(var(--ts-canvas-grid-size) - var(--ts-sp-px)), var(--ts-canvas-grid-color) var(--ts-canvas-grid-size)),
+    repeating-linear-gradient(90deg, transparent, transparent calc(var(--ts-canvas-grid-size) - var(--ts-sp-px)), var(--ts-canvas-grid-color) var(--ts-canvas-grid-size));
+}
+
+/* The deck releases aria-busy after restoring the session and injecting controls. */
+main[aria-busy], main[aria-busy] ~ #drawer[data-locked] { visibility: hidden; }
+#startup, #no-script {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--ts-sp-2);
+}
+#startup:has(+ main:not([aria-busy])) { display: none; }
+#startup a { color: inherit; }
+#startup:has(a[hidden])::before {
+  content: "";
+  width: 1em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: calc(2 * var(--ts-sp-px)) solid var(--ts-border-2);
+  border-block-start-color: var(--ts-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #startup::before { animation: startup-turn .85s linear infinite; }
+}
+@keyframes startup-turn { to { transform: rotate(1turn); } }
+@media (scripting: none) { #startup { display: none; } }

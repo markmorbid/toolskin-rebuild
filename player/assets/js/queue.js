@@ -1,5 +1,5 @@
 import { loadCover } from './metadata.js'
-import { icon, button } from './icons.js'
+import { icon, button } from './icons.js?v=L021'
 
 const $ = (id) => document.getElementById(id)
 const normalize = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
@@ -16,12 +16,43 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
   const drawer = $('drawer')
   const rows = $('rows')
   let pinned = false
+  const content = drawer.querySelector('.drawer-content')
+  const narrow = matchMedia('(width < 960px)')
+  const tools = $('toolsToggle')
+  const mobileLock = () => narrow.matches && drawer.hasAttribute('data-locked')
+  let expanded = true
+
+  function showTools(on) {
+    if (!$('browser').hidden) browse(false)
+    $('playlistTools').hidden = !on
+    tools.setAttribute('aria-expanded', on)
+    tools.title = on ? 'Ocultar herramientas' : 'Mostrar herramientas'
+    tools.setAttribute('aria-label', tools.title)
+    if (on) content.scrollTop = 0
+  }
+  tools.onclick = () => {
+    const on = tools.getAttribute('aria-expanded') !== 'true'
+    if (!mobileLock()) expanded = on
+    showTools(on)
+  }
+  narrow.onchange = () => {
+    if (!drawer.hasAttribute('data-locked')) return
+    const inside = drawer.contains(document.activeElement)
+    const show = !mobileLock() && expanded
+    if (!show && document.activeElement.closest('#playlistTools, #browser')) tools.focus({preventScroll:true})
+    if (!show || $('browser').hidden) showTools(show)
+    if (inside) requestAnimationFrame(() => {
+      if (mobileLock()) drawer.scrollIntoView({block:'nearest'})
+      else document.activeElement.scrollIntoView({block:'nearest'})
+    })
+  }
 
   function reveal() {
     const row = rows.querySelector('[aria-current=true]')
     if (!row || !rows.clientHeight) return
-    const top = row.getBoundingClientRect().top - rows.getBoundingClientRect().top
-    if (top < 0 || top + row.offsetHeight > rows.clientHeight) rows.scrollTop += top
+    const view = mobileLock() ? content : rows
+    const top = row.getBoundingClientRect().top - view.getBoundingClientRect().top
+    if (top < 0 || top + row.offsetHeight > view.clientHeight) view.scrollTop += top
   }
 
   function renderBrowser() {
@@ -51,7 +82,8 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
   }
 
   function browse(on) {
-    $('playlistTools').hidden = $('queueBody').hidden = on
+    $('playlistTools').hidden = on || tools.getAttribute('aria-expanded') === 'false'
+    $('queueBody').hidden = on
     $('browser').hidden = !on
     if (on) {
       $('findList').value = ''
@@ -62,16 +94,41 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
 
   function setPinned(on) {
     pinned = on
-    $('compact').hidden = $('undock').hidden = !on
+    $('compact').hidden = $('undock').hidden = !on || drawer.hasAttribute('data-locked')
     $('dock').setAttribute('aria-pressed', on)
     $('dock').lastElementChild.textContent = on ? 'Desfijar' : 'Fijar'
+    $('dock').title = on ? 'Desfijar del player' : 'Fijar en player'
     $('dock').setAttribute('aria-label', on ? 'Desfijar del player' : 'Fijar en player')
     const host = on && !drawer.open ? $('compact') : $('queueBody')
     if (rows.parentNode !== host) host.append(rows)
     reveal()
   }
 
+  // Keep the full queue in normal flow independently of the compact track list.
+  function setLocked(on) {
+    if (drawer.open) drawer.close()
+    drawer.toggleAttribute('data-locked',on)
+    showTools(!mobileLock() && expanded)
+    drawer.setAttribute('closedby',on ? 'none' : 'any')
+    $('lock').setAttribute('aria-pressed',on)
+    button($('lock'),on ? 'lock' : 'unlock',on ? 'Desanclar panel' : 'Anclar panel a la pantalla')
+    $('dismiss').hidden = $('dock').hidden = on
+    if (on) drawer.show()
+    else drawer.showModal()
+    $('openQueue').setAttribute('aria-expanded','true')
+    setPinned(pinned)
+    $('lock').focus({preventScroll:true})
+  }
+  $('lock').onclick = () => {
+    setLocked(!drawer.hasAttribute('data-locked'))
+    if (mobileLock()) drawer.scrollIntoView({block:'nearest'})
+    save()
+  }
   $('openQueue').onclick = () => {
+    if (drawer.hasAttribute('data-locked')) {
+      drawer.scrollIntoView({block:'nearest'})
+      return $('lock').focus({preventScroll:true})
+    }
     if (drawer.open) return drawer.close()
     drawer.showModal()
     $('openQueue').setAttribute('aria-expanded', 'true')
@@ -107,7 +164,8 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
   }
   $('findList').oninput = renderBrowser
   $('filter').oninput = () => {
-    rows.scrollTop = 0
+    if (mobileLock()) content.scrollTop = 0
+    else rows.scrollTop = 0
     render()
   }
   $('locate').onclick = () => {
@@ -197,5 +255,5 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
     }
     updateStatus(playing, $('state').textContent)
   }
-  return { render, reveal, setPinned, updateStatus, updateTime, get pinned() { return pinned } }
+  return { render, reveal, setPinned, setLocked, get locked() { return drawer.hasAttribute("data-locked") }, updateStatus, updateTime, get pinned() { return pinned } }
 }

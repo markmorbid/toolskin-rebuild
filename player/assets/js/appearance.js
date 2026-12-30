@@ -1,8 +1,10 @@
+import { applyColors, valid as validRecipe, validHex } from './colors.js?v=L027'
 const $ = (id) => document.getElementById(id)
 const root = document.documentElement
 const globalDefaults = {
   uiScale: 100, fontScale: 100, spacing: 100, radius: 100,
-  width: 940, density: 50, menuRows: 0, preset: 'classic', wave: true,
+  fieldStyle: 'dim', strength: 12, itemScale: 100,
+  width: 940, menuRows: 0, preset: 'classic', wave: true,
 }
 const palette = {
   panelColor: '--ts-bg-1', surfaceColor: '--ts-bg-0',
@@ -11,7 +13,6 @@ const palette = {
 const ratios = {
   contrast: ['--ts-mix-perc', 12],
   thumbnail: ['--deck-thumb', null],
-  optionScale: ['--ts-select-option-h-ratio',80],
 }
 const percentTokens = {
   uiScale: '--ts-ui-scale',
@@ -19,32 +20,118 @@ const percentTokens = {
   spacing: '--ts-sp-density',
   radius: '--ts-radius-scale',
 }
-export function appearance(styles, save) {
+const themeKeys = ['coverView',...Object.keys(palette),...Object.keys(ratios)]
+const globalKeys = [...Object.keys(globalDefaults),'accent','density','optionScale']
+const exact = (obj,keys) => obj && typeof obj==='object' && !Array.isArray(obj) &&
+  Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k))
+
+// The file boundary accepts only complete snapshots. Null restores a theme default.
+function accepts(key,value) {
+  if (value===null) return themeKeys.includes(key) || key==='accent'
+  if (key==='accent' || Object.hasOwn(palette,key)) {
+    if (typeof value==='string') return validHex(value)
+    return exact(value,['base','mode','variant','opacity']) && typeof value.base==='string' &&
+      typeof value.variant==='string' && validRecipe(value,key) &&
+      (value.mode!=='direct' || value.variant==='base') &&
+      (value.variant!=='muted' || value.mode==='accent') &&
+      (value.variant!=='bright-1' || value.mode==='this-bg')
+  }
+  if (key==='wave' || key==='coverView') return typeof value==='boolean'
+  if (key==='preset' || key==='fieldStyle') return Array.from($(key).options).some(o=>o.value===value)
+  if (!Number.isInteger(value)) return false
+  if (key==='density') return value>=44 && value<=96 && value%2===0
+  if (key==='optionScale') return value>=75 && value<=140 && value%5===0
+  const input=$(key)
+  return value>=+input.min && value<=+input.max && (value-input.min)%(+input.step||1)===0
+}
+function bindTransfer(scope,current,commit) {
+  const keys=scope==='Theme' ? themeKeys : globalKeys
+  const status=$('transferStatus')
+  const undo=$('undoSettings')
+  const file=$('file'+scope)
+  const snapshot=()=>Object.fromEntries(keys.map(key=>{
+    const value=current[key] ?? globalDefaults[key] ?? null
+    return [key, typeof value==='string' && /^\d+$/.test(value) ? Number(value) : value]
+  }))
+  const valid=data=>exact(data,['version','scope','settings']) && data.version===1 && data.scope===scope &&
+    exact(data.settings,keys) && keys.every(key=>accepts(key,data.settings[key]))
+  $('save'+scope).onclick=()=>{
+    const data={version:1,scope,settings:snapshot()}
+    if (!valid(data)) { status.value='Revisá los ajustes.'; return }
+    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+    const link=document.createElement('a')
+    link.href=url
+    link.download='waveline-'+scope.toLowerCase()+'.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }
+  $('import'+scope).onclick=()=>file.click()
+  file.onchange=async function read() {
+    const selected=file.files[0]
+    file.value=''
+    if (!selected) return
+    let data
+    try {
+      if (selected.size<=16384) data=JSON.parse(await selected.text())
+    } catch { /* Never expose file contents or parser diagnostics. */ }
+    if (file.onchange!==read) return
+    if (!valid(data)) { status.value='Archivo inválido para estos ajustes.'; return }
+    const before=snapshot()
+    if (!commit(data.settings)) return
+    status.value=scope==='Theme' ? 'Tema importado.' : 'Ajustes importados.'
+    undo.hidden=false
+    undo.onclick=()=>{ if (commit(before)) status.value='Importación deshecha.' }
+  }
+}
+
+export function appearance(styles, save, refreshView) {
   const skin = $('skin').value
   root.dataset.skin = skin
+  $('themePicker').value = skin
   const settings = styles[skin] ?? {}
   // Migrate the active theme's old common settings only once. Keep its saved
   // original fields and the other themes intact for backward compatibility.
   const global = styles.global ??= Object.fromEntries(
     Object.entries(globalDefaults).map(([key, fallback]) => [key, settings[key] ?? fallback])
   )
+  // Historical per-type preferences remain the base for the shared multiplier.
+  global.optionScale ??= settings.optionScale ?? 80
+  global.density ??= settings.density ?? 50
+  if (global.fieldStyle === 'auto') global.fieldStyle = 'dim'
+  delete global.gradient
+  $('coverView').checked = settings.coverView ?? (skin === 'pulse')
   for (const [key, fallback] of Object.entries(globalDefaults)) {
-    if ($(key).type === 'checkbox') $(key).checked = global[key] ?? fallback
+    if (key==='wave') $('wave').value = (global.wave ?? true) ? 'wave' : 'simple'
     else $(key).value = global[key] ?? fallback
   }
   if (!Object.hasOwn(global,'accent')) global.accent = settings.accent || null
-  for (const [id,token] of Object.entries({...palette,accent:'--ts-accent'})) {
-    root.style.removeProperty(token)
-    $(id).value = (id==='accent' ? global.accent : settings[id]) || getComputedStyle(root).getPropertyValue(token).trim()
-  }
+  applyColors(global,settings)
   for (const [id,[,fallback]] of Object.entries(ratios)) {
     $(id).value = settings[id] ?? fallback ?? (matchMedia('(max-width: 400px)').matches ? 60 : 68)
   }
   $('themeAppearance').querySelector('summary span').textContent =
-    'Avanzado · ' + $('skin').selectedOptions[0].textContent
+    'Colores · ' + $('skin').selectedOptions[0].textContent
+  function clearTransfer() {
+    $('undoSettings').hidden = true
+    $('transferStatus').value = ''
+  }
+  clearTransfer()
+  for (const [scope,current,key] of [['Global',global,'global'],['Theme',settings,skin]]) {
+    bindTransfer(scope,current,values=>{
+      const previous = styles[key]
+      const next = {...current,...values}
+      if (scope==='Theme') for (const name of themeKeys) if (next[name]===null) delete next[name]
+      styles[key] = next
+      if (!save()) {
+        styles[key] = previous
+        $('transferStatus').value = 'No se pudo guardar.'
+        return false
+      }
+      appearance(styles,save,refreshView)
+      return true
+    })
+  }
   function apply() {
-    root.style.setProperty('--ts-accent',global.accent || '')
-    for (const [id,token] of Object.entries(palette)) root.style.setProperty(token,settings[id] || '')
     for (const [id,[token]] of Object.entries(ratios)) {
       const value = $(id).value
       root.style.setProperty(token,settings[id]==null ? '' : id==='contrast' ? value+'%' : value/100)
@@ -56,49 +143,124 @@ export function appearance(styles, save) {
       $(id + 'Value').textContent = $(id).value + '%'
       $(id).setAttribute('aria-valuetext', $(id + 'Value').textContent)
     }
-    for (const [id, token] of [['width', '--deck-width'], ['density', '--deck-row']]) {
-      $(id + 'Value').textContent = $(id).value + ' px'
-      $(id).setAttribute('aria-valuetext', $(id + 'Value').textContent)
-      root.style.setProperty(token, $(id).value + 'px')
-    }
+    $('widthValue').value = $('width').value + ' px'
+    $('width').setAttribute('aria-valuetext',$('widthValue').value)
+    root.style.setProperty('--deck-width',$('width').value+'px')
+    const scale = $('itemScale').value/100
+    root.style.setProperty('--deck-row',global.density*scale+'px')
+    root.style.setProperty('--ts-select-option-h-ratio',global.optionScale/100*scale)
+    $('itemScaleValue').value = $('itemScale').value+'%'
+    $('itemScale').setAttribute('aria-valuetext',$('itemScaleValue').value)
     const rows = $('menuRows').value
     root.style.setProperty('--ts-playlist-max', +rows
       ? 'calc(var(--ts-select-option-h) * '+rows+' + 2 * var(--ts-sp-px))' : '')
     $('menuSize').textContent = +rows ? rows + ' filas' : 'Auto'
     $('menuRows').setAttribute('aria-valuetext', $('menuSize').textContent)
     root.dataset.controls = $('preset').value
+    root.dataset.fields = $('fieldStyle').value
+    if (root.hasAttribute('data-cover') !== $('coverView').checked) {
+      root.toggleAttribute('data-cover',$('coverView').checked)
+      refreshView()
+    }
+    const strength = $('strength').value+'%'
+    root.style.setProperty('--field-strength',strength)
+    root.style.setProperty('--field-factor',$('strength').value/100)
+    $('strength').style.width = $('strength').value.length+'ch'
+    $('strength').setAttribute('aria-valuetext',strength)
+    $('strength').closest('.strength').hidden = root.dataset.fields==='outline'
     for (const range of $('appearance').querySelectorAll('[type=range]')) {
       const ratio = (range.value - range.min) / (range.max - range.min)
       range.style.setProperty('--fill', ratio * 100 + '%')
     }
-    $('spectrum').hidden = !$('wave').checked
+    $('spectrum').hidden = $('wave').value!=='wave'
   }
   apply()
   $('settings').onclick = () => $('appearance').showModal()
   $('done').onclick = () => $('appearance').close()
-  $('appearance').oninput = ({ target }) => {
+  $('appearance').oninput = event => {
+    const {target} = event
+    if (target.id==='strength' && (!target.value || !target.validity.valid)) return
+    const value = event instanceof CustomEvent ? event.detail : target.value
     if (target.id === 'accent') {
-      global.accent = target.value
+      global.accent = value
+    } else if (target.id==='coverView') {
+      settings.coverView = target.checked
+      styles[skin] = settings
     } else if (Object.hasOwn(palette,target.id) || Object.hasOwn(ratios,target.id)) {
-      settings[target.id] = target.value
+      settings[target.id] = value
       styles[skin] = settings
     } else if (Object.hasOwn(globalDefaults, target.id)) {
-      global[target.id] = target.type === 'checkbox' ? target.checked : target.value
+      global[target.id] = target.id==='wave' ? target.value==='wave' : target.value
     } else return
+    clearTransfer()
+    if (target.type==='color') applyColors(global,settings)
     apply()
-    save()
+    // Keep the drag synchronous without serializing the whole library on every move.
+    if (target.type !== 'range') save()
   }
   $('appearance').onchange = ({target}) => {
-    if (target.id === 'accent' || Object.hasOwn(globalDefaults, target.id)) save()
+    if (target.id==='strength') {
+      target.value = Math.round(Math.max(0,Math.min(100,Number(target.value || global.strength))))
+      target.dispatchEvent(new Event('input',{bubbles:true}))
+    }
+    if (target.type === 'range') save()
   }
   $('reset').onclick = () => {
-    styles.global = { ...globalDefaults, accent:null }
-    appearance(styles, save)
+    if (!confirm('¿Restablecer los ajustes globales y el acento? Se conservan las listas y los ajustes propios de cada tema.')) return
+    styles.global = { ...globalDefaults, accent:null, density:50, optionScale:80 }
+    appearance(styles, save, refreshView)
     save()
   }
   $('resetTheme').onclick = () => {
-    for (const key of [...Object.keys(palette),...Object.keys(ratios)]) delete settings[key]
-    appearance(styles, save)
+    for (const key of themeKeys) delete settings[key]
+    appearance(styles, save, refreshView)
     save()
   }
+}
+
+// Let a tap edit the number. Capture a vertical drag without scrolling the dialog.
+const strength = $('strength')
+const handle = strength.closest('.strength')
+let drag
+handle.onpointerdown = e => {
+  if (e.button!==0 || !e.isPrimary) return
+  drag = {id:e.pointerId, y:e.clientY, value:+strength.value, unit:handle.clientHeight/16}
+  e.target.setPointerCapture(e.pointerId)
+}
+handle.onpointermove = e => {
+  if (drag?.id!==e.pointerId) return
+  const steps = Math.trunc((drag.y-e.clientY)/drag.unit)
+  if (!steps && !drag.moved) return
+  drag.moved = true
+  const next = Math.min(100,Math.max(0,drag.value+steps))
+  if (+strength.value===next) return
+  strength.value = next
+  strength.dispatchEvent(new Event('input',{bubbles:true}))
+}
+handle.onlostpointercapture = () => { drag = null }
+strength.onblur = () => {
+  if (!strength.value || !strength.validity.valid) strength.dispatchEvent(new Event('change',{bubbles:true}))
+}
+
+const help = $('itemHelp')
+function tooltip(open) {
+  $('itemTip').hidden = !open
+  help.setAttribute('aria-expanded',open)
+}
+help.onfocus = help.onclick = () => tooltip(true)
+help.onpointerenter = e => { if (e.pointerType==='mouse') tooltip(true) }
+help.onpointerdown = e => { if (e.pointerType!=='mouse') tooltip(true) }
+help.onpointerleave = e => { if (e.pointerType==='mouse' && document.activeElement!==help) tooltip(false) }
+help.onblur = () => tooltip(false)
+document.addEventListener('pointerdown',e=>{ if (!help.contains(e.target)) tooltip(false) })
+$('appearance').addEventListener('keydown',e=>{
+  if (e.key==='Escape' && !$('itemTip').hidden) {
+    e.preventDefault()
+    tooltip(false)
+  }
+})
+
+$('themePicker').onchange = () => {
+  $('skin').value = $('themePicker').value
+  $('skin').dispatchEvent(new Event('change', {bubbles:true}))
 }
