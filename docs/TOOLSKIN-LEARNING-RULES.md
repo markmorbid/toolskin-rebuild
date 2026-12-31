@@ -122,3 +122,13 @@ Compartir --ts-accordion-h entre la cabecera y los límites mínimo y máximo de
 Usar ts-btn con ts-btn-primary, ts-btn-secondary, ts-btn-success, ts-btn-danger o ts-btn-outline según el propósito. Resolver el fondo con --ts-btn-bg y la tinta con --ts-on-accent o inversión sobre la pintura efectiva, con umbral 0.6. Ajustar proporciones desde los ratios. Envolver texto directo una sola vez en ts-btn-text. El ícono de data-icon queda fuera. Usar ts-btn--icon para ocultar el texto visualmente, conservar el nombre y medir un cuadrado. Mantener la fila sin saltos, con tamaños intrínsecos y margen automático antes de restablecer. Compactar solo las acciones que no entran.
 
 Verificar los dos extremos del arrastre. Una ayuda colocada encima del riel puede capturar el inicio aunque no cubra el dibujo. Probar acciones habilitadas y deshabilitadas, cambios de escala y archivos de ambos ámbitos.
+
+## L029 · Prioridad, contraste y edición sin efectos de transporte
+
+Medir cada fila de acciones con su tipografía, alto, padding y separación efectivos. En una fila horizontal con espacio limitado, contraer primero Guardar e Importar y conservar Restablecer mientras quepa. Recuperar los textos al crecer. Mantener el nombre y el ámbito accesibles. Inicializar también botones insertados después del montaje. No reemplazar semántica nativa de envío, teclado o deshabilitado. Probar a ambos lados del ancho intrínseco.
+
+La decisión de tinta de L029 toma la luminosidad HSL del color local en sRGB. Blanco por debajo de 0,60 y negro desde ese punto. Medir aparte el contraste WCAG sobre la superficie pintada. Derivar un relleno legible conservando el token de origen, la receta y la muestra. Comprobar los estados y las fronteras con colores reales.
+
+Unificar el divisor de las filas del mismo grupo. En Layout, usar el ancho del icono de summary y colocar el nombre junto a la ayuda encima del riel. El PiP flotante cede la interacción a dialog:modal sin desmontar su contenido. Una cola anclada permanece disponible. Probar también al cambiar de modo dentro del modal.
+
+Separar consulta, borrador y confirmación. Validar la identidad de la copia o pedir credenciales temporales en el flujo de edición. Conservar enlace y cambios manuales. Permitir cancelar, reintentar y revisar las filas antes de guardar. No usar el reproductor para obtener datos ni guardar claves en la biblioteca.

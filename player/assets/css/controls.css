@@ -1,4 +1,4 @@
-@import url("ts-surfaces.css?v=L025") layer(ts.surface);
+@import url("ts-surfaces.css?v=L029") layer(ts.surface);
 /* Waveline instance settings. Shared component paint rules live in toolskin.css. */
 :root {
   --ts-on-surface-threshold: .6;
@@ -27,14 +27,8 @@
 :where(.ts-btn, .ts-ui-select_css option:checked, .ts-settings-group > summary, .ts-input, .ts-textarea, .ts-ui-select_css, .choice, .search, .ts-file) {
   --ts-on-surface: oklch(from var(--ts-this-paint) clamp(.05, (var(--ts-on-surface-threshold) - l) * 999, var(--ts-on-surface-max, .95)) 0 0 / 1);
 }
-.ts-settings-group > summary {
-  --ts-this-paint: var(--ts-accordion-header-bg-active);
-  --ts-on-surface-max: 1;
-  --ts-on-accent: var(--ts-on-surface);
-}
 :where(.ts-btn) {
   --ts-this-paint: var(--ts-btn-bg);
-  --ts-btn-color-active: var(--ts-on-surface);
 }
 .ts-btn > svg, .ts-btn > i > svg { color: inherit; inline-size: var(--ts-btn-icon-size); block-size: var(--ts-btn-icon-size); }
 :where(.choice, .search) i svg { inline-size: var(--ts-input-icon-size); block-size: var(--ts-input-icon-size); }
@@ -186,12 +180,4 @@ button.ts-btn { white-space: nowrap; flex-wrap: nowrap; }
   & .ts-btn-text { display: none; }
 }
 .ts-btn-success:enabled { --ts-accent: var(--ts-success); }
-.ts-btn:is(.ts-btn-primary,.ts-btn-success:enabled,.ts-btn-danger) {
-  --ts-btn-color-rest: var(--ts-on-surface);
-  --ts-btn-color-hover: var(--ts-on-surface);
-  --ts-btn-color-active: var(--ts-on-surface);
-}
-.ts-btn:is(.ts-btn-primary,.ts-btn-success:enabled,.ts-btn-danger):active {
-  --ts-btn-bg-active: var(--ts-accent);
-}
 .ts-modal__footer > .ts-btn-primary { margin-inline-start: auto; }

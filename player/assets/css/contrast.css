@@ -1,0 +1,66 @@
+/* The source lives in the scope of each swap. HSL L is on a 0–100 scale.
+   Carry a binary flag in alpha between relative colours, never to the canvas.
+   The epsilon absorbs conversion noise at exactly 60%. */
+:root, :where(.ts-btn, .ts-disclosure > summary, .ts-ui-select_css option:checked,
+              .ts-toggle, input[type=checkbox]) {
+  --ts-accent-source: var(--ts-accent);
+  --_ts-light-ink: clamp(0, round(up, var(--ts-on-surface-threshold) * 100 - l - .0001, 1), 1);
+  --ts-polarity: hsl(from var(--ts-accent-source) h s l / var(--_ts-light-ink));
+  --ts-on-accent: hsl(from var(--ts-polarity) 0 0 calc(100 * alpha) / 1);
+
+  /* WCAG uses linear sRGB, independently of the preference above. At Y=.18
+     both inks exceed 4.5:1. Move just far enough toward black or white.
+     Keep the original accent, samples, waveform and recipe opacity intact. */
+  --_ts-y: (.2126 * r + .7152 * g + .0722 * b);
+  --_ts-shade: calc(alpha * max(0, 1 - .18 / max(.0001, var(--_ts-y))));
+  --_ts-tint: calc((1 - alpha) * max(0, (.18 - var(--_ts-y)) / max(.0001, 1 - var(--_ts-y))));
+  --ts-accent-fill: color(from var(--ts-polarity) srgb-linear
+    calc(r * (1 - var(--_ts-shade)) + (1 - r) * var(--_ts-tint))
+    calc(g * (1 - var(--_ts-shade)) + (1 - g) * var(--_ts-tint))
+    calc(b * (1 - var(--_ts-shade)) + (1 - b) * var(--_ts-tint)) / 1);
+}
+
+/* Ordinary actions keep their local active overrides (ghost, Minimal, heart). */
+:where(.ts-btn) {
+  --ts-btn-bg-active: var(--ts-accent-fill);
+  --ts-btn-color-active: hsl(from var(--ts-btn-bg-active) 0 0 calc(100 * var(--_ts-light-ink)) / 1);
+}
+:is(.ts-btn-primary, .ts-btn-danger, .ts-btn-success:enabled), #queuePlay {
+  --ts-btn-bg-active: var(--ts-accent);
+  --_ts-hover-end: hsl(from var(--ts-accent) 0 0 calc(100 * (1 - var(--_ts-light-ink))) / 1);
+  --ts-btn-bg-hover: color-mix(in srgb, var(--ts-accent), var(--_ts-hover-end) var(--ts-mix-perc-hover));
+  --ts-btn-color-active: var(--ts-on-accent);
+  --ts-accent-source: var(--ts-btn-bg);
+  background-color: var(--ts-accent-fill);
+}
+#appearance .color-reset:is(:hover,:focus-visible) {
+  background-color: var(--ts-accent-fill);
+}
+.ts-disclosure:not([open]) > summary:not(:hover,:focus-visible) {
+  --ts-accordion-header-color: var(--ts-settings-idle);
+}
+.ts-disclosure[open] > summary {
+  --ts-accent-source: var(--ts-accordion-header-bg-active);
+  background-color: var(--ts-accent-fill);
+}
+@supports (appearance: base-select) {
+  .ts-ui-select_css option:checked {
+    --ts-accent-source: var(--ts-option-bg);
+    --ts-option-color: var(--ts-on-accent);
+    background-color: var(--ts-accent-fill);
+  }
+}
+.ts-toggle { --ts-toggle-bg-active: var(--ts-accent-fill); }
+input[type=checkbox]:not([data-ts-unstyled]) { --ts-checkbox-bg-active: var(--ts-accent-fill); }
+#swatches button[aria-pressed=true] {
+  --ts-accent-source: var(--sample);
+  --ts-on-surface: var(--ts-on-accent);
+}
+
+/* A single foreground must cover every stop. Limit the brightest possible
+   white-backed stop to .45 sRGB or the darkest black-backed one to .55. */
+:root[data-accent-gradient] .ts-btn.ts-btn-primary,
+:root[data-accent-gradient] #appearance details[open] > summary {
+  --_ts-veil: hsl(from var(--ts-on-accent) 0 0 calc(100 - l) / .55);
+  background-image: linear-gradient(var(--_ts-veil), var(--_ts-veil)), var(--accent-image);
+}

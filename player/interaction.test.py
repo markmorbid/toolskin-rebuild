@@ -38,7 +38,7 @@ def test(browser,url,width,theme):
     assert q('#appearance .ts-range').first.evaluate("""e=>{
       const s=getComputedStyle(e)
       return e.offsetHeight>=44 && s.webkitTapHighlightColor==='rgba(0, 0, 0, 0)' &&
-        s.userSelect==='none' && getComputedStyle(e.previousElementSibling).pointerEvents==='none'
+        s.userSelect==='none' && getComputedStyle(e.parentElement.querySelector('output')).pointerEvents==='none'
     }""")
     q('#radius').scroll_into_view_if_needed()
     rail=q('#radius').bounding_box()

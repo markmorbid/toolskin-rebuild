@@ -311,7 +311,7 @@ def run(browser, url, width, height):
             page.mouse.move(1,1)
             get('play').evaluate("e=>e.blur()")
             page.wait_for_timeout(250)
-            assert get('play').evaluate("e=>{const s=getComputedStyle(e);const p=document.createElement('i');p.style.backgroundColor='var(--ts-accent)';e.append(p);const c=getComputedStyle(p).backgroundColor;p.remove();return s.backgroundImage==='none' && (e.classList.contains('playing') ? (document.documentElement.dataset.controls==='minimal' ? s.color===c && s.backgroundColor!==c : s.backgroundColor===c) : s.backgroundColor!==c)}"),(theme,preset)
+            assert get('play').evaluate("e=>{const s=getComputedStyle(e);const p=document.createElement('i');p.style.backgroundColor=document.documentElement.dataset.controls==='minimal'?'var(--ts-accent)':'var(--ts-accent-fill)';e.append(p);const c=getComputedStyle(p).backgroundColor;p.remove();return s.backgroundImage==='none' && (e.classList.contains('playing') ? (document.documentElement.dataset.controls==='minimal' ? s.color===c && s.backgroundColor!==c : s.backgroundColor===c) : s.backgroundColor!==c)}"),(theme,preset)
             shot(page,width,theme+'-'+preset)
             # Real play/pause state changes, with no accent on the idle key.
             get('play').click()

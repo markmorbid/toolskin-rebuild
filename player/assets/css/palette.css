@@ -43,10 +43,6 @@
 :root[data-inner-gradient]:not([data-cover]) main #player-info {
   background-image: var(--surfaceColor-image);
 }
-:root[data-accent-gradient] .ts-btn.ts-btn-primary,
-:root[data-accent-gradient] #appearance details[open] > summary {
-  background-image: var(--accent-image);
-}
 #colors .ts-modal__body { gap: var(--ts-sp-3); }
 #colors .color-entry::before { width: var(--ts-input-h); border: var(--ts-sp-px) solid var(--ts-border-2); }
 #colors .paint-controls { display: flex; gap: var(--ts-sp-2); flex-wrap: wrap; }
@@ -58,9 +54,6 @@
   border: var(--ts-sp-px) solid var(--ts-border-3);
 }
 #colors #swatches button:is(:hover,:focus-visible) { border-color: var(--ts-text-primary); }
-#colors #swatches button[aria-pressed=true]::after {
-  background: oklch(from var(--sample) clamp(.05, (.65 - l) * 999, 1) 0 0 / 1);
-}
 #colors #swatches strong { color: var(--ts-text-secondary); font-size: var(--ts-fs-md); }
 #colors #swatches { padding-block-end: var(--ts-sp-3); }
 #colors footer { display: flex; align-items: center; gap: var(--ts-sp-3); }

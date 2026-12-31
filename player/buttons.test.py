@@ -85,6 +85,22 @@ def run(browser,url,w,theme):
       document.body.append(b)}""")
     assert q('#probe > .ts-btn-text').count()==1 and q('#probe > svg').count()==1
     assert q('#probe').get_attribute('data-tooltip')=='Prueba'
+    if w==320 and theme=='carbon':
+        p.evaluate("""()=>{
+          const form=document.createElement('form')
+          form.className='ts-btn-group'
+          form.id='dynamic'
+          form.style.width='290px'
+          form.innerHTML='<button class="ts-btn" data-icon="save">Guardar</button><button class="ts-btn" data-icon="upload">Importar</button><button class="ts-btn ts-btn-danger" data-icon="reset" type="reset">Restablecer</button>'
+          document.body.append(form)
+        }""")
+        p.wait_for_function("document.querySelectorAll('#dynamic .ts-btn--icon').length===2")
+        assert q('#dynamic .ts-btn-danger .ts-btn-text').is_visible()
+        q('#dynamic .ts-btn-text').first.evaluate("e=>e.textContent='Aplicar'")
+        assert q('#dynamic button').first.get_attribute('aria-label')=='Aplicar'
+        q('#dynamic').evaluate("e=>e.style.width='620px'")
+        p.wait_for_function("!document.querySelector('#dynamic .ts-btn--icon')")
+        assert q('#dynamic svg').count()==q('#dynamic .ts-btn-text').count()==3
     p.close()
 
 if __name__=='__main__':

@@ -92,9 +92,12 @@
   --ts-this-bg: var(--ts-bg-1);
   --ts-this-bg-bright: color-mix(in srgb,var(--ts-this-bg),white var(--ts-this-bg-grad-bright-pct));
 }
-:where(#appearance summary) {
+:where(.ts-disclosure > summary) {
   --ts-accordion-separator: var(--ts-sp-px) solid color-mix(in srgb, var(--ts-accordion-header-bg), var(--ts-accordion-header-color) var(--ts-mix-perc));
-  --ts-settings-idle: color-mix(in srgb,var(--ts-text-secondary) 86%,transparent);
+  --ts-settings-idle: light-dark(
+    color-mix(in srgb,var(--ts-text-secondary) 88%,transparent),
+    color-mix(in srgb,var(--ts-text-secondary) 84%,transparent)
+  );
 }
 :where(.color-reset) {
   --ts-danger-border: color-mix(in srgb,var(--ts-danger) 40%,transparent);

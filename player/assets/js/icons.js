@@ -1,4 +1,8 @@
 const paths = {
+  listAdd: 'M3 5h17M3 11h10M3 17h7M18 12v10m-5-5h10',
+  noteAdd: 'M12 16V4l9-2v5l-9 2M12 16a5 4 0 1 1-10 0 5 4 0 1 1 10 0M19 12v9m-4.5-4.5h9',
+  catalog: 'M3 4h4v16H3zM10 4h3v16h-3zM15 5l3-1 4 15-3 1z',
+  code: 'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
   save: "M4 3h13l4 4v14H3V3h1Zm3 0v6h9V3M7 21v-8h10v8",
   upload: "M12 16V3m-5 5 5-5 5 5M3 15v6h18v-6",
   check: "m4 12 5 5L20 6",
@@ -45,6 +49,7 @@ export function button(el, key, title) {
   el.setAttribute('aria-label', title)
 }
 
+const autoNames = new WeakMap()
 function prepareButton(el) {
   for (const node of [...el.childNodes]) {
     if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue
@@ -54,46 +59,68 @@ function prepareButton(el) {
     node.replaceWith(span)
   }
   const text = el.querySelector(':scope > .ts-btn-text')
-  if (el.dataset.icon && !el.querySelector('svg')) {
+  if (Object.hasOwn(paths,el.dataset.icon) && !el.querySelector('svg')) {
     el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon))
   }
   if (!text && el.title && !el.hasAttribute('aria-label')) el.setAttribute('aria-label',el.title)
   if (text && el.querySelector('svg')) {
-    el.dataset.tooltip ||= el.getAttribute('aria-label') || text.textContent
-    if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label',text.textContent)
+    const previous = autoNames.get(el)
+    if (!el.hasAttribute('aria-label') || el.getAttribute('aria-label')===previous) {
+      el.setAttribute('aria-label',text.textContent)
+      autoNames.set(el,text.textContent)
+    }
+    if (!el.dataset.tooltip || el.dataset.tooltip===previous) el.dataset.tooltip = el.getAttribute('aria-label')
   }
 }
 
 // Measure intrinsic text instead of assuming a viewport size or a font.
+const actionGroups = '.settings-actions, .ts-btn-group'
+const compacted = new WeakSet()
 export function fitActions(group) {
   if (!group.clientWidth) return
-  const actions = [...group.querySelectorAll('button')]
-  for (const el of actions) el.classList.remove('ts-btn--icon')
+  const items = [...group.children].filter(el=>el.offsetWidth)
+  const actions = items.filter(el=>el.matches('.ts-btn:has(.ts-btn-text):has(svg)') &&
+    (!el.matches('.ts-btn--icon') || compacted.has(el)))
+  for (const el of actions) {
+    el.classList.remove('ts-btn--icon')
+    compacted.delete(el)
+  }
   const style = getComputedStyle(group)
   const room = group.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd)
-  for (const el of [...actions].reverse()) {
-    const used = actions.reduce((w,b)=>w+b.getBoundingClientRect().width,0)
-    if (used + (actions.length-1)*parseFloat(style.columnGap) <= room) break
+  const gap = parseFloat(style.columnGap) || 0
+  const priority = el=>Number(el.dataset.priority ?? (el.matches('.ts-btn-danger') ? 100 : 0))
+  for (const el of actions.sort((a,b)=>priority(a)-priority(b))) {
+    const used = items.reduce((w,b)=>w+Math.max(b.scrollWidth,b.getBoundingClientRect().width),0)
+    if (used + (items.length-1)*gap <= room) break
     el.classList.add('ts-btn--icon')
+    compacted.add(el)
   }
 }
 
 export function prepareButtons() {
   const selector = 'button.ts-btn'
-  document.querySelectorAll(selector).forEach(prepareButton)
-  new MutationObserver(records=>{
-    for (const record of records) {
-      if (record.target.matches?.(selector)) prepareButton(record.target)
-      for (const node of record.addedNodes) {
-        if (node.nodeType!==Node.ELEMENT_NODE) continue
-        if (node.matches(selector)) prepareButton(node)
-        node.querySelectorAll(selector).forEach(prepareButton)
-      }
-    }
-  }).observe(document.body,{subtree:true,childList:true})
   const observer = new ResizeObserver(entries=>entries.forEach(entry=>fitActions(entry.target)))
-  document.querySelectorAll('.settings-actions').forEach(group=>observer.observe(group))
-  document.fonts.ready.then(()=>document.querySelectorAll('.settings-actions').forEach(fitActions))
+  function init(node) {
+    if (node.matches(selector)) prepareButton(node)
+    node.querySelectorAll(selector).forEach(prepareButton)
+    if (node.matches(actionGroups)) observer.observe(node)
+    node.querySelectorAll(actionGroups).forEach(group=>observer.observe(group))
+  }
+  init(document.body)
+  new MutationObserver(records=>{
+    const groups = new Set()
+    for (const record of records) {
+      const el = record.target.parentElement
+      const target = record.target.nodeType===Node.ELEMENT_NODE ? record.target : el
+      const button = target?.closest(selector)
+      if (button) prepareButton(button)
+      const group = target?.closest(actionGroups)
+      if (group) groups.add(group)
+      for (const node of record.addedNodes) if (node.nodeType===Node.ELEMENT_NODE) init(node)
+    }
+    groups.forEach(fitActions)
+  }).observe(document.body,{subtree:true,childList:true,characterData:true})
+  document.fonts.ready.then(()=>document.querySelectorAll(actionGroups).forEach(fitActions))
   for (const label of document.querySelectorAll('.setting > label')) {
     label.dataset.tooltip = label.textContent.trim()
   }
@@ -116,7 +143,7 @@ function bindTips() {
     if (!el || el===owner) return
     if (el.matches('label') && el.querySelector('.setting-title > span:last-child')?.offsetWidth>1) return
     const text = el.querySelector('.ts-btn-text')
-    if (text?.offsetWidth) return
+    if (text?.offsetWidth && !el.matches('.ts-btn-danger')) return
     hide()
     owner = el
     ;(el.closest('dialog') || document.body).append(tip)
@@ -128,7 +155,7 @@ function bindTips() {
     const top = beside ? box.top+(box.height-tip.offsetHeight)/2 : box.top>=tip.offsetHeight ? box.top-tip.offsetHeight : box.bottom
     tip.style.left = Math.max(0, Math.min(innerWidth-tip.offsetWidth,left))+'px'
     tip.style.top = Math.max(0, Math.min(innerHeight-tip.offsetHeight,top))+'px'
-    timer = setTimeout(hide,3000)
+    if (event.pointerType==='touch') timer = setTimeout(hide,6500)
   }
   document.addEventListener('pointerover',e=>{ if (e.pointerType==='mouse') show(e) })
   document.addEventListener('pointerout',e=>{ if (owner && e.pointerType==='mouse' && !owner.contains(e.relatedTarget)) hide() })
