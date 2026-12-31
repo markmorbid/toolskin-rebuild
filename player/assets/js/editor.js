@@ -1,16 +1,45 @@
 import { parse, mergeRemote } from './sources.js?v=L020b'
 import { fetchTrackTitles, fetchDurations } from './metadata.js?v=L020'
 import { clock } from './queue.js?v=L020'
-import { icon } from './icons.js?v=L019'
+import { icon } from './icons.js?v=L029'
 
 const $ = id => document.getElementById(id)
 
 export function bindEditor({ current, parts, readRemote, commit }) {
   const dialog = $('editor'), form = $('playlist-form'), bulk = $('bulk')
-  let draft, original, request, known
+  // Reuse the hydrated metadata field, never its value or a persistent credential.
+  const actions = $('prefetch').parentElement.cloneNode(true)
+  const key = actions.querySelector('input'), consult = actions.querySelector('button')
+  key.id = 'draftKey'
+  consult.id = 'consult'
+  consult.type = 'button'
+  consult.textContent = 'Consultar'
+  $('keyPrompt').append(actions)
+  const save = document.querySelector('[form="playlist-form"]')
+  let draft, original, request, known, pending, importedName, importedRows
+  function importing(id) {
+    pending?.controller.abort()
+    pending = id ? {id, controller:new AbortController()} : null
+    $('importPanel').hidden = !pending
+    $('keyPrompt').hidden = true
+    $('entry').readOnly = !!pending
+    $('advanced').inert = save.disabled = $('addTrack').disabled = !!pending
+    key.value = ''
+  }
+  $('cancelImport').onclick = () => {
+    importing(null)
+    $('error').textContent = ''
+    $('entry').focus()
+  }
+  consult.onclick = () => key.value.trim() ? populate(pending,key.value.trim()) : key.focus()
+  key.onkeydown = e => {
+    if (e.key==='Enter') { e.preventDefault(); consult.click() }
+  }
   function open(edit) {
     form.reset()
+    importing(null)
     known = new Set()
+    importedName = importedRows = null
     request = new AbortController()
     original = edit ? current() : null
     draft = original ? structuredClone(original) : {tracks:[]}
@@ -21,7 +50,7 @@ export function bindEditor({ current, parts, readRemote, commit }) {
       $('tracksEdit').hidden = $('advanced').open
       if ($('advanced').open && !bulk.dataset.dirty) serialize()
       if (!$('advanced').open && bulk.dataset.dirty) {
-        try { insert(bulk.value,true); $('error').textContent = '' }
+        try { $('error').textContent = ''; insert(bulk.value,true) }
         catch (e) { $('advanced').open=true; $('error').textContent=e.message }
       }
     }
@@ -31,20 +60,43 @@ export function bindEditor({ current, parts, readRemote, commit }) {
     draw()
     dialog.showModal()
     form.scrollTop = 0
-    if (draft.listId && !draft.tracks.length) populate(draft)
+    if (draft.listId && !draft.tracks.length) startImport(draft.listId)
   }
-  async function populate(list) {
-    const signal = AbortSignal.any([request.signal,AbortSignal.timeout(18000)])
+  function startImport(id) {
+    importing(id)
+    $('advanced').open = false
+    bulk.dataset.dirty = ''
+    populate(pending,$('apiKey').value.trim())
+  }
+  async function populate(job, credential) {
+    const signal = AbortSignal.any([request.signal,job.controller.signal,AbortSignal.timeout(18000)])
+    consult.disabled = true
     $('error').textContent = 'Buscando temas de la playlist…'
     try {
-      const source = await readRemote(list.listId,$('apiKey').value.trim(),signal)
-      if (draft!==list || !dialog.open || bulk.dataset.dirty) return
-      mergeRemote(list,source.tracks)
-      for (const item of list.tracks) known.add(item.id)
+      const source = await readRemote(job.id,credential,signal)
+      if (pending!==job || !dialog.open) return
+      signal.throwIfAborted()
+      draft.listId = job.id
+      mergeRemote(draft,source.tracks)
+      for (const item of draft.tracks) known.add(item.id)
+      importedName = source.name
+      importedRows = JSON.stringify(draft.tracks)
+      if (!$('name').value.trim() || $('name').value==='YouTube · '+job.id.slice(-6)) {
+        $('name').value = source.name
+      }
+      $('entry').value = ''
+      importing(null)
       draw()
-      $('error').textContent = ''
-    } catch {
-      if (draft===list && dialog.open) $('error').textContent = 'No se pudieron consultar los temas. Sincronizá la lista o agregá un video por enlace.'
+      $('error').textContent = credential ? 'Temas importados. Revisalos antes de guardar.' : 'Copia local cargada. Revisala antes de guardar.'
+      $('entry').focus({preventScroll:true})
+    } catch (error) {
+      if (pending!==job || !dialog.open || request.signal.aborted) return
+      $('keyPrompt').hidden = false
+      consult.disabled = false
+      $('error').textContent = signal.aborted ? 'La consulta tardó demasiado. Volvé a intentar.'
+        : !credential ? 'No hay una copia local válida. Ingresá una clave para consultar la lista.'
+        : error.message==='Playlist no disponible.' ? error.message : 'Revisá la clave, la conexión y el acceso a la playlist.'
+      key.focus()
     }
   }
   function serialize() {
@@ -60,7 +112,7 @@ export function bindEditor({ current, parts, readRemote, commit }) {
       const row = $('trackTemplate').content.firstElementChild.cloneNode(true)
       const [title, artist] = parts(t)
       row.querySelector('small').textContent = i+1
-      row.querySelector('time').textContent = t.duration ? clock(t.duration) : '—'
+      row.querySelector('time').textContent = t.duration ? clock(t.duration) : '--:--'
       const [name,channel] = row.querySelectorAll('input')
       name.value = t.title ? title : ''
       name.placeholder = t.id
@@ -97,8 +149,9 @@ export function bindEditor({ current, parts, readRemote, commit }) {
     }
     if (next.listId) {
       if (original || draft.tracks.length || draft.listId) throw Error('Para importar otra playlist, creá una lista nueva.')
-      draft.listId = next.listId
-      $('name').value ||= next.name
+      $('entry').value = source.trim()
+      startImport(next.listId)
+      return []
     } else if (replace) {
       const old = new Map(draft.tracks.map(t=>[t.id,t]))
       draft.tracks = next.tracks.map(t=>({...old.get(t.id),...t}))
@@ -112,13 +165,11 @@ export function bindEditor({ current, parts, readRemote, commit }) {
   async function add() {
     $('error').textContent=''
     try {
-      if (bulk.dataset.dirty) insert(bulk.value,true)
+      if (pending) return
+      if (bulk.dataset.dirty && !insert(bulk.value,true).length) return
       const items = insert($('entry').value,false)
+      if (!items.length) return
       $('entry').value=''
-      if (!items.length) {
-        $('error').textContent='Guardá la lista para importar sus temas.'
-        return
-      }
       $('tracksEdit').lastElementChild.scrollIntoView({block:'nearest'})
       const list = draft
       const key = $('apiKey').value.trim()
@@ -157,24 +208,34 @@ export function bindEditor({ current, parts, readRemote, commit }) {
   dialog.addEventListener('beforetoggle',e=>{
     if (e.newState==='closed') request?.abort()
   })
-  dialog.addEventListener('close',()=>request?.abort())
+  dialog.addEventListener('close',()=>{
+    if (dialog.open) return
+    request?.abort()
+    importing(null)
+  })
   $('addTrack').onclick = add
   $('entry').onkeydown = e=>{ if(e.key==='Enter'){e.preventDefault();add()} }
   bulk.oninput = ()=>bulk.dataset.dirty='yes'
   form.onsubmit = e=>{
     e.preventDefault()
     try {
-      if (bulk.dataset.dirty) insert(bulk.value,true)
-      if ($('entry').value.trim()) insert($('entry').value,false)
-      if (!draft.tracks.length && !draft.listId) throw Error('Agregá al menos un tema.')
+      if (pending) return
+      if (bulk.dataset.dirty && !insert(bulk.value,true).length) return
+      if ($('entry').value.trim() && !insert($('entry').value,false).length) return
+      if (!draft.tracks.length && !known.size && !original?.tracks.length) throw Error('Agregá al menos un tema.')
       if ((original?.tracks.length || known.size) && !draft.tracks.length) throw Error('Conservá al menos un tema o eliminá la lista desde Playlists.')
-      if (original && draft.listId) {
+      if (draft.listId) {
         const kept = new Set(draft.tracks.map(t=>t.id))
-        draft.removed = [...new Set([...(original.removed || []),...original.tracks.map(t=>t.id),...known])].filter(id=>!kept.has(id))
+        draft.removed = [...new Set([...(original?.removed || []),...(original?.tracks || []).map(t=>t.id),...known])].filter(id=>!kept.has(id))
       }
       draft.name = $('name').value.trim() || original?.name || 'Mis videos'
-      commit(draft,original)
+      const edited = importedRows && (draft.name!==importedName ||
+        JSON.stringify(draft.tracks.filter(t=>known.has(t.id)))!==importedRows)
+      commit(draft,original,known,edited)
       dialog.close()
-    } catch (err) { $('error').textContent = err.message }
+    } catch (err) {
+      $('error').textContent = err.message
+      $('error').scrollIntoView({block:'nearest'})
+    }
   }
 }

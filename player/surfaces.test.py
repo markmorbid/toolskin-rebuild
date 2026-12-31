@@ -179,7 +179,7 @@ try:
                 page.locator('#skin').click()
                 assert page.locator('#skin option:checked').evaluate("""e=>{
                     const s=getComputedStyle(e),probe=document.createElement('i')
-                    probe.style.background='var(--ts-this-bg-dark)'; e.append(probe)
+                    probe.style.background='var(--ts-accent-fill)'; e.append(probe)
                     const ok=s.backgroundColor===getComputedStyle(probe).backgroundColor && s.fontWeight==='700'
                       && Math.abs(e.getBoundingClientRect().height-e.parentElement.getBoundingClientRect().height*.8)<1
                       && Number(s.getPropertyValue('--ts-on-surface-threshold'))===.6

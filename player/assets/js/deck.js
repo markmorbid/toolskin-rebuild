@@ -1,11 +1,11 @@
 import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=L020'
 import { mergeRemote, restoreBackup, validate } from './sources.js?v=L020b'
-import { bindEditor } from './editor.js?v=L020b'
+import { bindEditor } from './editor.js?v=L029'
 import { queue, clock } from './queue.js?v=L026'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
-import { icon, button, prepareButtons } from './icons.js?v=L028'
-import { appearance } from './appearance.js?v=L028'
+import { icon, button, prepareButtons } from './icons.js?v=L029'
+import { appearance } from './appearance.js?v=L029'
 import { movableDeck } from './window-position.js?v=L022'
 const $ = (id) => document.getElementById(id)
 // ToolskinIcons data-icon contract. Settings use the bundled FA font.
@@ -130,13 +130,15 @@ function artwork(id = '') {
 let durationRequest, listRequest
 const titleRequests = new WeakMap()
 let snapshots
-async function snapshot(id) {
-  snapshots ||= fetch('playlist-snapshots.json?v=20261225-2332').then(r => {
-    if (!r.ok) throw Error('No disponible')
-    return r.json()
-  }).catch(() => [])
-  const items = await snapshots
-  return items.find(list => list.listId === id)
+async function snapshot(id, signal) {
+  if (!snapshots) {
+    const response = await fetch('playlist-snapshots.json?v=20261225-2332', {signal})
+    if (!response.ok) return null
+    const items = await response.json()
+    if (!Array.isArray(items)) return null
+    snapshots = items
+  }
+  return snapshots.find(list => list?.listId === id)
 }
 function applyRemoteName(list, name) {
   if (name && list.name === 'YouTube · ' + list.listId.slice(-6)) {
@@ -300,7 +302,7 @@ $('delete').onclick = () => {
   }
 }
 async function readRemote(listId, key, signal) {
-  const source = key ? await fetchPlaylistDetails(listId,key,signal) : await snapshot(listId)
+  const source = key ? await fetchPlaylistDetails(listId,key,signal) : await snapshot(listId,signal)
   if (!source?.tracks?.length) throw Error('No hay una copia disponible.')
   return validate([{...source,listId}])[0]
 }
@@ -315,7 +317,7 @@ function reconcileSelection(active) {
   checkpoint(true)
   prefetch()
 }
-bindEditor({current, parts, readRemote, commit(list, original) {
+bindEditor({current, parts, readRemote, commit(list, original, imported, edited) {
   if (original) {
     const active = track()
     lists[selected] = list
@@ -323,19 +325,23 @@ bindEditor({current, parts, readRemote, commit(list, original) {
   } else {
     const same = list.listId ? lists.findIndex(l=>l.listId===list.listId) : -1
     if (same >= 0) {
+      if (edited) throw Error('La playlist ya existe. Usá Editar lista para cambiar su nombre o sus temas.')
       const target = lists[same]
-      const restored = new Set(list.tracks.map(t=>t.id))
-      target.removed = (target.removed || []).filter(id=>!restored.has(id))
+      // Preserve local deletions and append manual additions before incoming rows.
+      mergeRemote(target,list.tracks.filter(t=>!imported.has(t.id)))
       mergeRemote(target,list.tracks)
       enrichTitles(target)
-      if (favorites || same !== selected) select(same)
-      else { save(); render() }
-      syncList(true)
+      updatePickers()
+      save()
+      render()
       return
     }
     lists.push(list)
-    select(lists.length-1)
-    if (list.listId) syncList(true)
+    if (list.listId && (player || resumePosition || favorites)) {
+      updatePickers()
+      save()
+      render()
+    } else select(lists.length-1)
   }
   enrichTitles(list)
 }})
@@ -655,7 +661,7 @@ async function start(i, refresh = false, allowSnapshot = true) {
   try {
     if (loadList) {
       const list = current()
-      const cached = allowSnapshot ? await snapshot(list.listId) : null
+      const cached = allowSnapshot ? await snapshot(list.listId).catch(()=>null) : null
       if (attempt !== version) return
       if (cached?.tracks?.length) {
         const [clean] = validate([cached])

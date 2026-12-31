@@ -40,7 +40,7 @@ try:
     if dest: pg.screenshot(path=str(dest/f"{width}-{skin}-settings-closed.png"))
     summary.focus();pg.keyboard.press("Enter");assert detail.get_attribute("open") is not None
     pg.mouse.move(0,0);pg.wait_for_timeout(240)
-    res=summary.evaluate("""e=>{const s=getComputedStyle(e), p=document.createElement('i');p.style.backgroundColor='var(--ts-accent)';p.style.color='var(--ts-on-accent)'; e.append(p);const v={bg:s.backgroundColor,expected:getComputedStyle(p).backgroundColor,fg:s.color,expectedFg:getComputedStyle(p).color};p.remove();return v}""")
+    res=summary.evaluate("""e=>{const s=getComputedStyle(e), p=document.createElement('i');p.style.backgroundColor='var(--ts-accent-fill)';p.style.color='var(--ts-on-accent)'; e.append(p);const v={bg:s.backgroundColor,expected:getComputedStyle(p).backgroundColor,fg:s.color,expectedFg:getComputedStyle(p).color};p.remove();return v}""")
     assert res["bg"]==res["expected"] and res["fg"]==res["expectedFg"],res
     contrast=summary.evaluate("""e=>{
       const ctx=document.createElement('canvas').getContext('2d')
@@ -67,7 +67,7 @@ try:
       await new Promise(r=>setTimeout(r,260))
       return colors
     }""")
-    assert changed==['oklch(0.05 0 0)','oklch(1 0 0)'],changed
+    assert changed==['color(srgb 0 0 0)','color(srgb 1 1 1)'],changed
     # Isolated accent must recompute locally without changing header/global accent.
     v=summary.evaluate("""async e=>{const old=getComputedStyle(document.documentElement).getPropertyValue('--ts-accent').trim();const before=getComputedStyle(e).backgroundColor;
       e.parentElement.style.setProperty('--ts-accent','hsl(240 65% 50%)');await new Promise(r=>setTimeout(r,260));const after=getComputedStyle(e).backgroundColor;

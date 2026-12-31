@@ -80,9 +80,6 @@ def range_badges(page):
     assert metrics
     for m in metrics:
         assert m['height']>=44 and m['top']>=8,m
-        if page.viewport_size['width']==320:
-            assert m['side']>m['arrow']>0 and m['centered']<1,m
-            continue
         assert abs(m['end'])<1,m
         assert 0<m['arrow']<m['gap']<=19,m
     if page.viewport_size['width']==320:

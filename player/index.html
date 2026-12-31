@@ -9,10 +9,11 @@
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
     <link rel="stylesheet" href="assets/css/themes.css?v=L026" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=L028" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L028" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=L029" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L029" />
     <link rel="stylesheet" href="assets/css/toggle.css?v=L027" />
-    <link rel="stylesheet" href="assets/css/palette.css?v=L028" />
+    <link rel="stylesheet" href="assets/css/palette.css?v=L029" />
+    <link rel="stylesheet" href="assets/css/contrast.css?v=L029" />
     <script>
       // library.json has its own 10s recovery. Offer retry if the app itself fails.
       function startupFailure() {
@@ -23,7 +24,7 @@
       }
       setTimeout(startupFailure, 12000)
     </script>
-    <script type="module" onerror="startupFailure()" src="assets/js/deck.js?v=L028"></script>
+    <script type="module" onerror="startupFailure()" src="assets/js/deck.js?v=L029"></script>
   </head>
   <body>
     <noscript id="no-script">Activá JavaScript para usar Waveline.</noscript>
@@ -204,16 +205,16 @@
 
             </div>
             <button class="ts-btn ts-btn--ghost" id="browse" aria-controls="browser" aria-label="Explorar playlists" title="Explorar playlists">
-              <i data-icon="search"></i><span class="ts-btn-text">Explorar</span>
+              <i data-icon="catalog"></i><span class="ts-btn-text">Explorar</span>
             </button>
           </div>
           <nav aria-label="Gestionar playlist">
-            <button class="ts-btn ts-btn-outline" id="add" title="Agregar playlist" aria-label="Agregar playlist"><i data-icon="list"></i><span class="ts-btn-text">+ Lista</span></button>
+            <button class="ts-btn ts-btn-outline" id="add" title="Agregar playlist" aria-label="Agregar playlist"><i data-icon="listAdd"></i><span class="ts-btn-text">Lista</span></button>
             <button class="ts-btn ts-btn--ghost" id="edit" title="Editar lista" data-icon="edit"></button>
             <button class="ts-btn ts-btn--ghost" id="sync" title="Actualizar desde YouTube" data-icon="sync"></button>
             <button class="ts-btn ts-btn--ghost" id="files" title="Importar o exportar JSON" data-icon="files"></button>
             <button class="ts-btn ts-btn--ghost" id="delete" title="Eliminar playlist" data-icon="trash"></button>
-            <button type="button" class="ts-btn ts-btn--ghost" id="newTrack" title="Agregar tema" data-icon="plus"></button>
+            <button type="button" class="ts-btn ts-btn--ghost" id="newTrack" title="Agregar tema" data-tooltip="Agregar tema" data-icon="noteAdd"></button>
           </nav>
           <div class="filter-line">
             <label class="search">
@@ -263,6 +264,12 @@
             <button class="ts-btn ts-btn-outline" type="button" id="addTrack" aria-label="Agregar a la lista"><i data-icon="plus"></i>Agregar</button>
           </div>
           <div id="error" role="status"></div>
+          <div id="importPanel" hidden>
+            <div id="keyPrompt" hidden>
+              <p>Consultá los temas con una clave de YouTube Data API v3. Restringila a este sitio en <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Credenciales de Google Cloud</a>. Solo se usa en esta pestaña.</p>
+            </div>
+            <button type="button" id="cancelImport" class="ts-btn ts-btn-secondary">Cancelar importación</button>
+          </div>
           <div class="track-heading"><strong id="trackCount" aria-live="polite"></strong>
             <a id="origin" target="_blank" rel="noopener noreferrer" hidden>Ver en YouTube</a>
           </div>
@@ -274,7 +281,7 @@
             <time></time>
             <button type="button" class="ts-btn ts-btn--ghost"></button>
           </div></template>
-          <details id="advanced" class="ts-disclosure"><summary>Modo avanzado<i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
+          <details id="advanced" class="ts-disclosure"><summary><i class="ts-icon" data-icon="code" aria-hidden="true"></i><span>Modo avanzado</span><i class="fa-solid fa-chevron-right ts-icon" aria-hidden="true"></i></summary>
             <label>Una línea por tema (ID | título)<textarea id="bulk" class="ts-textarea ts-input" rows="5"></textarea></label>
           </details>
         </div>
@@ -345,14 +352,14 @@
           </div>
           <div class="setting">
             <label for="coverView"><span class="setting-title" data-icon="fa:fa-solid fa-image"><span>Modo portada</span></span></label>
-            <div class="setting-control"><small id="coverHelp">Video flotante.</small><span class="ts-toggle">
+            <div class="setting-control"><small id="coverHelp">Video flotante</small><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Cómo funciona el modo portada" data-tooltip="Usá la portada como fondo y abrí el video en una ventana flotante que podés mover y redimensionar. Desactivá este modo para volver al video integrado."></button><span class="ts-toggle">
               <input data-ts-unstyled id="coverView" type="checkbox" role="switch" aria-describedby="coverHelp" />
               <span class="ts-toggle__knob" aria-hidden="true"></span>
             </span></div>
           </div>
           <div class="setting">
             <label for="thumbnail"><span class="setting-title" data-icon="fa:fa-solid fa-images"><span>Miniaturas</span></span></label>
-            <div class="setting-control"><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Tamaño de la imagen en cada fila" data-tooltip="Tamaño de la imagen en cada fila"></button><output class="ts-range-value" for="thumbnail" id="thumbnailValue"></output><input class="ts-range" id="thumbnail" type="range" min="45" max="95" step="1" /></div>
+            <div class="setting-control"><div class="item-caption"><span class="range-name">Tamaño</span><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Subí el porcentaje para ampliar la miniatura dentro de cada fila de la playlist. Bajalo para dejar más espacio alrededor." data-tooltip="Subí el porcentaje para ampliar la miniatura dentro de cada fila de la playlist. Bajalo para dejar más espacio alrededor."></button><output class="ts-range-value" for="thumbnail" id="thumbnailValue"></output></div><input class="ts-range" id="thumbnail" type="range" min="45" max="95" step="1" /></div>
           </div>
         </div>
       </details>
@@ -377,7 +384,7 @@
           </div>
           <div class="setting">
             <label for="contrast"><span class="setting-title" data-icon="fa:fa-solid fa-circle-half-stroke"><span>Bordes</span></span></label>
-            <div class="setting-control"><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Contraste de los bordes" data-tooltip="Contraste de los bordes"></button><output class="ts-range-value" for="contrast" id="contrastValue"></output><input class="ts-range" id="contrast" type="range" min="6" max="30" /></div>
+            <div class="setting-control"><div class="item-caption"><span class="range-name">Contraste</span><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Subí el porcentaje para marcar los bordes del tema o bajalo para suavizarlos. Por defecto, 12 %." data-tooltip="Subí el porcentaje para marcar los bordes del tema o bajalo para suavizarlos. Por defecto, 12 %."></button><output class="ts-range-value" for="contrast" id="contrastValue"></output></div><input class="ts-range" id="contrast" type="range" min="6" max="30" /></div>
           </div>
           <div class="settings-actions" role="group" aria-label="Ajustes del tema">
             <button class="ts-btn ts-btn-success" id="saveTheme" data-icon="save" aria-label="Guardar tema">Guardar</button>
@@ -392,38 +399,38 @@
         <div class="ts-disclosure-body ts-settings-fields">
           <div class="setting">
             <label for="uiScale"><span class="setting-title" data-icon="fa:fa-solid fa-expand"><span>Controles</span></span></label>
-            <div class="setting-control"><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Tamaño de controles" data-tooltip="Tamaño de controles"></button><output class="ts-range-value" for="uiScale" id="uiScaleValue"></output><input class="ts-range" id="uiScale" aria-label="Tamaño de controles" type="range" min="90" max="115" step="5" value="100" /></div>
+            <div class="setting-control"><div class="item-caption"><span class="range-name">Controles</span><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Subí la escala para agrandar botones y campos o bajala para hacerlos más compactos. El tamaño original es 100 %." data-tooltip="Subí la escala para agrandar botones y campos o bajala para hacerlos más compactos. El tamaño original es 100 %."></button><output class="ts-range-value" for="uiScale" id="uiScaleValue"></output></div><input class="ts-range" id="uiScale" aria-label="Tamaño de controles" type="range" min="90" max="115" step="5" value="100" /></div>
           </div>
           <div class="setting">
             <label for="fontScale"><span class="setting-title" data-icon="fa:fa-solid fa-font"><span>Tipografía</span></span></label>
-            <div class="setting-control"><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Escala tipográfica" data-tooltip="Escala tipográfica"></button><output class="ts-range-value" for="fontScale" id="fontScaleValue"></output><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></div>
+            <div class="setting-control"><div class="item-caption"><span class="range-name">Tipografía</span><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Aumentá el porcentaje para leer textos más grandes o reducilo para ver más contenido. Normal, 100 %." data-tooltip="Aumentá el porcentaje para leer textos más grandes o reducilo para ver más contenido. Normal, 100 %."></button><output class="ts-range-value" for="fontScale" id="fontScaleValue"></output></div><input class="ts-range" id="fontScale" type="range" min="90" max="120" step="5" value="100" /></div>
           </div>
           <div class="setting">
             <label for="spacing"><span class="setting-title" data-icon="fa:fa-solid fa-arrows-left-right"><span>Espaciado</span></span></label>
-            <div class="setting-control"><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Distancia entre elementos" data-tooltip="Distancia entre elementos"></button><output class="ts-range-value" for="spacing" id="spacingValue"></output><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></div>
+            <div class="setting-control"><div class="item-caption"><span class="range-name">Espaciado</span><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Subí el porcentaje para separar los elementos o bajalo para acercarlos. Normal, 100 %." data-tooltip="Subí el porcentaje para separar los elementos o bajalo para acercarlos. Normal, 100 %."></button><output class="ts-range-value" for="spacing" id="spacingValue"></output></div><input class="ts-range" id="spacing" type="range" min="80" max="120" step="5" value="100" /></div>
           </div>
           <div class="setting list-size">
             <label for="itemScale"><span class="setting-title" data-icon="fa:fa-solid fa-list-ul"><span>Alto de ítems</span></span></label>
             <div class="setting-control">
               <div class="item-caption">
-                <button type="button" class="ts-btn ts-btn--ghost" id="itemHelp" data-icon="info" aria-label="Ayuda sobre el alto de ítems" aria-describedby="itemTip" aria-expanded="false"></button>
+                <span class="range-name">Alto de ítems</span><button type="button" class="ts-btn ts-btn--ghost" id="itemHelp" data-icon="info" aria-label="Ayuda sobre el alto de ítems" aria-describedby="itemTip" aria-expanded="false"></button>
                 <output class="ts-range-value" for="itemScale" id="itemScaleValue"></output>
               </div>
-              <span id="itemTip" role="tooltip" hidden>Ajusta la altura de las opciones de los selectores y de los ítems de las playlists entre el 80% y el 120%</span>
+              <span id="itemTip" role="tooltip" hidden>Ajusta la altura de las opciones de los selectores y de los ítems de las playlists entre el 80% y el 120%. Subí para darles más alto o bajá para ver más filas. Normal, 100 %.</span>
               <input class="ts-range" aria-describedby="itemTip" id="itemScale" type="range" min="80" max="120" step="5" />
             </div>
           </div>
           <div class="setting">
             <label for="radius"><span class="setting-title" data-icon="fa:fa-solid fa-square"><span>Redondeo</span></span></label>
-            <div class="setting-control"><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Radio de las esquinas" data-tooltip="Radio de las esquinas"></button><output class="ts-range-value" for="radius" id="radiusValue"></output><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></div>
+            <div class="setting-control"><div class="item-caption"><span class="range-name">Redondeo</span><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Aumentá el radio para redondear más las esquinas. Usá 0 % para esquinas rectas o 100 % para el radio original." data-tooltip="Aumentá el radio para redondear más las esquinas. Usá 0 % para esquinas rectas o 100 % para el radio original."></button><output class="ts-range-value" for="radius" id="radiusValue"></output></div><input class="ts-range" id="radius" type="range" min="0" max="150" step="25" value="100" /></div>
           </div>
           <div class="setting">
             <label for="width"><span class="setting-title" data-icon="fa:fa-solid fa-ruler-horizontal"><span>Ancho</span></span></label>
-            <div class="setting-control"><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Ancho máximo del reproductor" data-tooltip="Ancho máximo del reproductor"></button><output class="ts-range-value" for="width" id="widthValue"></output><input class="ts-range" id="width" type="range" min="560" max="1200" step="20" value="940" /></div>
+            <div class="setting-control"><div class="item-caption"><span class="range-name">Ancho</span><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Aumentá o reducí el ancho máximo del reproductor en píxeles. El valor inicial es 940 px y se limita al espacio disponible." data-tooltip="Aumentá o reducí el ancho máximo del reproductor en píxeles. El valor inicial es 940 px y se limita al espacio disponible."></button><output class="ts-range-value" for="width" id="widthValue"></output></div><input class="ts-range" id="width" type="range" min="560" max="1200" step="20" value="940" /></div>
           </div>
           <div class="setting">
             <label for="menuRows"><span class="setting-title" data-icon="fa:fa-solid fa-list"><span>Menú</span></span></label>
-            <div class="setting-control"><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Límite de filas visibles. Auto usa el espacio disponible." data-tooltip="Límite de filas visibles. Auto usa el espacio disponible."></button><output class="ts-range-value" for="menuRows" id="menuSize"></output> <input class="ts-range" id="menuRows" type="range" min="0" max="12" value="0" /></div>
+            <div class="setting-control"><div class="item-caption"><span class="range-name">Menú</span><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Aumentá el límite de filas para ver más opciones de playlist o bajalo para acortar el menú. Auto aprovecha el espacio disponible." data-tooltip="Aumentá el límite de filas para ver más opciones de playlist o bajalo para acortar el menú. Auto aprovecha el espacio disponible."></button><output class="ts-range-value" for="menuRows" id="menuSize"></output></div> <input class="ts-range" id="menuRows" type="range" min="0" max="12" value="0" /></div>
           </div>
         </div>
       </details>
@@ -434,7 +441,7 @@
           <div class="metadata-actions">
             <label class="search">
               <i class="setting-title" data-icon="fa:fa-solid fa-key"></i>
-              <input class="ts-input" id="apiKey" type="password" aria-label="Clave de YouTube Data API" placeholder="Clave de YouTube Data API" autocomplete="off" spellcheck="false">
+              <input class="ts-input" id="apiKey" type="password" aria-label="Clave de YouTube Data API" placeholder="Clave API" autocomplete="off" spellcheck="false">
             </label>
             <button class="ts-btn ts-btn-outline" id="prefetch">Consultar lista</button>
           </div>

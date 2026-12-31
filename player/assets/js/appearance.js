@@ -1,4 +1,4 @@
-import { fitActions, icon } from './icons.js?v=L028'
+import { fitActions, icon } from './icons.js?v=L029'
 import { applyColors, valid as validRecipe, validHex } from './colors.js?v=L028'
 const $ = (id) => document.getElementById(id)
 const root = document.documentElement

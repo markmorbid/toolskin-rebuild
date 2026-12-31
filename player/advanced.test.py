@@ -26,7 +26,7 @@ measure="""panel => {
     const bg=style(row).backgroundColor, ink=style(label).color
     return {id:label.htmlFor,bg,ink,icon:style(icon).color,divider:rect(label).right,
       control:rect(control).left+parseFloat(style(control).paddingLeft),
-      lines:Math.round(rect(caption).height/parseFloat(style(caption).lineHeight)),
+      collapsed:rect(caption).width<=1,lines:Math.round(rect(caption).height/parseFloat(style(caption).lineHeight)),
       overflow:control.scrollWidth-control.clientWidth,
       clipped:caption.scrollWidth-caption.clientWidth,iconWidth:rect(icon).width,
       contrast:contrast(ink,bg)}
@@ -36,10 +36,14 @@ measure="""panel => {
     const e=document.getElementById(id),s=style(e)
     const test=document.createElement('span')
     e.append(test)
+    test.style.color='var(--ts-accent-fill)'
+    const fill=style(test).color
     test.style.color='var(--ts-danger)'
     const danger=style(test).color
+    test.style.color='var(--ts-accent)'
+    const accent=style(test).color
     test.remove()
-    return {bg:s.backgroundColor,fg:s.color,danger,ratio:contrast(s.color,s.backgroundColor)}
+    return {bg:s.backgroundColor,fg:s.color,danger,accent,fill,ratio:contrast(s.color,s.backgroundColor)}
   })
   return {rows,help:Math.round(rect(help).height/parseFloat(style(help).lineHeight)),actions}
 }"""
@@ -66,10 +70,12 @@ def run(browser,url,width,theme,out,baseline=False):
         assert all(r['icon']==r['ink'] and r['iconWidth']>0 and r['overflow']<=1 and r['contrast']>=4.5 for r in rows)
         assert len(set(r['divider'] for r in rows))==len(set(r['control'] for r in rows))==1
         if width>=360:
-            assert data['help']<=2 and all(r['lines']==1 and r['clipped']<=1 for r in rows)
+            assert data['help']<=2 and all(r['collapsed'] or (r['lines']==1 and r['clipped']<=1) for r in rows)
+            if rows[0]['collapsed']:
+                assert all(r['collapsed'] for r in rows) and q('#themeAppearance label[data-tooltip]').count()==len(rows)
         for r in rows:
             assert q('#'+r['id']).evaluate("e=>!!e.labels[0].textContent.trim()")
-        assert all(a['ratio']>=4.5 and a['danger']==a['bg'] for a in data['actions']),data['actions']
+        assert all(a['ratio']>=4.5 and a['danger']==a['accent'] and a['fill']==a['bg'] for a in data['actions']),data['actions']
         q('#accent').evaluate("e=>{e.value='#0066ff';e.dispatchEvent(new Event('input',{bubbles:true}))}")
         p.wait_for_timeout(300)
         assert q('#themeAppearance').evaluate(measure)['actions']==data['actions']
