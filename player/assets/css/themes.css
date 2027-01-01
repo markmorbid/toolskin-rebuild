@@ -129,7 +129,7 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
   --transport-gap: 0;
   --transport-height: var(--ts-input-h);
   background: var(--ts-this-bg-dim);
-  border: 1px solid var(--ts-this-bg-border);
+  border: var(--ts-sp-px) solid var(--ts-this-bg-border);
   border-radius: var(--ts-input-radius);
 }
 :root[data-controls='compact'] main .controls .ts-btn {
@@ -144,10 +144,8 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
   border-start-end-radius: var(--ts-input-radius);
   border-end-end-radius: var(--ts-input-radius);
 }
-:root[data-controls='compact'] main .controls > #prev,
-:root[data-controls='compact'] main .controls > #stop,
-:root[data-controls='compact'] main .controls > .volume {
-  border-inline-start: 1px solid var(--ts-this-bg-border);
+:root[data-controls='compact'] main .controls > :is(.ts-btn, .volume) + :is(.ts-btn, .volume) {
+  border-inline-start: var(--ts-sp-px) solid var(--ts-this-bg-border);
 }
 /* Minimal: a single flush rail. Only the glyph takes the accent. */
 :root[data-controls='minimal'] main .controls {
@@ -216,9 +214,6 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
     --transport-height: var(--ts-input-h);
     --play-column: 1.1fr;
   }
-  :root[data-controls='compact'] main .controls > * + * {
-    border-inline-start: var(--ts-sp-px) solid var(--ts-this-bg-border);
-  }
 }
 /* Cover-first layout, with an optional video surface outside the console flow. */
 :root[data-cover] body { align-items: start; }
@@ -236,7 +231,14 @@ main .controls #play { --transport-icon-ratio: var(--play-icon-ratio, .55); }
   gap: var(--ts-sp-3);
   background:
     linear-gradient(180deg, var(--ts-this-bg-dim-2), var(--ts-this-bg-dim-2) 32%, var(--ts-this-bg-dim) 80%, var(--ts-this-bg)),
-    var(--surfaceColor-image, none), var(--cover, none) center / cover, var(--ts-bg-0);
+    var(--surfaceColor-image, none), var(--cover, none) center / var(--cover-size, cover), var(--ts-bg-0);
+}
+/* A 4:3 HQ thumbnail frames the central 16:9 image with bars. Crop artwork only. */
+:root[data-cover] main[data-letterbox] #player-info {
+  --cover-size: max(100%, calc(var(--cover-info-height) * 16 / 9)) auto;
+}
+:root[data-cover] body:has(#drawer[data-locked]) #player-info {
+  --cover-info-height: clamp(calc(4 * var(--ts-input-h)), 29svh, calc(6 * var(--ts-input-h)));
 }
 :root[data-cover] #player-info:has(#info-screen[hidden]) {
   min-block-size: 0;

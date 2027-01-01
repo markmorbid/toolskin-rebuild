@@ -16,6 +16,12 @@
   --ts-border-2: color-mix(in srgb, var(--ts-text-primary) 16%, transparent);
   --ts-border-3: color-mix(in srgb, var(--ts-text-primary) 20%, transparent);
   --ts-border-4: color-mix(in srgb, var(--ts-text-primary) 24%, transparent);
+  /* Keep the accent hue readable as small text on the selected surface. */
+  --ts-text-active: light-dark(
+    oklch(from var(--ts-accent) min(l, .46) c h / 1),
+    oklch(from var(--ts-accent) max(l, .76) c h / 1)
+  );
+  --ts-text-active-secondary: color-mix(in srgb, var(--ts-text-primary) 70%, var(--ts-accent));
   --ts-text-primary-dim: color-mix(in srgb, var(--ts-text-primary) 30%, transparent);
   --ts-text-secondary-dim: color-mix(in srgb, var(--ts-text-secondary) 30%, transparent);
   --ts-text-secondary-dim-2: color-mix(in srgb, var(--ts-text-secondary) 60%, transparent);

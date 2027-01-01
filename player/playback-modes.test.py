@@ -26,6 +26,7 @@ def check(browser, url, width, lab):
     page.wait_for_function("document.querySelector('#quickList').options.length >= 7")
     for theme in ('arctic', 'carbon', 'pulse'):
         page.locator('#skin').select_option(theme)
+        ui['set_cover'](page,theme=='pulse')
         rail = page.locator('.controls')
         before = rail.bounding_box()
         page.locator('#play').click()
@@ -72,6 +73,7 @@ def landscape(browser, url):
     page.wait_for_function("document.querySelector('#quickList').options.length >= 7")
     for theme in ('arctic','pulse'):
         page.locator('#skin').select_option(theme)
+        ui['set_cover'](page,theme=='pulse')
         page.locator('#video').tap()
         page.locator('#play').tap()
         page.wait_for_timeout(350)

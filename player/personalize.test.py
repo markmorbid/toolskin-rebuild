@@ -71,15 +71,17 @@ def run(browser,url,w,theme):
     q('#apiKey').fill(secret)
     def upload(scope,data):
         q('#file'+scope).set_input_files(dict(name='preferences.json',mimeType='application/json',buffer=json.dumps(data).encode()))
-    for scope,key in [('Global','width'),('Theme','contrast')]:
+    for scope,key in [('Global','width'),('Theme','mutedColor')]:
         q('#'+('globalAppearance' if scope=='Global' else 'themeAppearance')+' summary').click()
         field=q('#'+key)
-        field.fill('800' if scope=='Global' else '20')
+        if scope=='Global': field.fill('800')
+        else: field.evaluate("e=>{e.value='#202020';e.dispatchEvent(new Event('input',{bubbles:true}))}")
         with p.expect_download() as d: q('#save'+scope).click()
         raw=Path(d.value.path()).read_text()
         assert secret not in raw
         data=json.loads(raw)
-        field.fill('940' if scope=='Global' else '12')
+        if scope=='Global': field.fill('940')
+        else: field.evaluate("e=>{e.value='#121212';e.dispatchEvent(new Event('input',{bubbles:true}))}")
         before=field.input_value()
         recipe=dict(base='--ts-success',mode='accent',variant='base',opacity=75)
         color='accent' if scope=='Global' else 'panelColor'

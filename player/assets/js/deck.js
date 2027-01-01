@@ -1,11 +1,11 @@
 import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=L020'
 import { mergeRemote, restoreBackup, validate } from './sources.js?v=L020b'
 import { bindEditor } from './editor.js?v=L029'
-import { queue, clock } from './queue.js?v=L026'
+import { queue, clock } from './queue.js?v=L030'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
 import { icon, button, prepareButtons } from './icons.js?v=L029'
-import { appearance } from './appearance.js?v=L029'
+import { appearance, preferences } from './appearance.js?v=L030'
 import { movableDeck } from './window-position.js?v=L022'
 const $ = (id) => document.getElementById(id)
 // ToolskinIcons data-icon contract. Settings use the bundled FA font.
@@ -43,7 +43,8 @@ function waveform(id) {
 
 const lab = new URLSearchParams(location.search).get('lab') === '1'
 if (lab) document.title += ' · Simulación sin audio'
-let styles = {}
+let styles = preferences(null,$('skin').value)
+let migrationBlocked = false
 let videoViews = {}
 let lists = [],
   likes = [],
@@ -89,6 +90,7 @@ function checkpoint(force = false, readPlayer = true) {
   } catch {}
 }
 function save() {
+  if (migrationBlocked) return false
   try {
     localStorage.setItem(
       storageKey,
@@ -124,7 +126,9 @@ function artwork(id = '') {
   art.dataset.video = id
   waveform(id || 'empty')
   loadCover(art, id, 'hqdefault', (url) => {
-    document.querySelector('main').style.setProperty('--cover', 'url("' + url + '")')
+    const main = document.querySelector('main')
+    main.toggleAttribute('data-letterbox',art.naturalWidth * 3 === art.naturalHeight * 4)
+    main.style.setProperty('--cover', 'url("' + url + '")')
   })
 }
 let durationRequest, listRequest
@@ -869,12 +873,19 @@ async function init() {
       lists = saved.lists
       likes = saved.likes
       selected = saved.selected
-      $('skin').value = saved.skin
+      if (Array.from($('skin').options).some(o=>o.value===saved.skin)) $('skin').value = saved.skin
       $('volume').value = saved.volume
       // Preserve legacy preference for its current non-Pulse theme only.
       videoViews = saved.videoViews || (saved.videoExpanded && saved.skin !== 'pulse'
         ? { [saved.skin]: true } : {})
-      styles = saved.styles || {}
+      styles = preferences(saved.styles,$('skin').value,backup => {
+        try {
+          localStorage.setItem('waveline.preferences.v1',JSON.stringify(backup))
+        } catch {
+          migrationBlocked = true
+          $('storageWarning').hidden = false
+        }
+      })
       playlist.setPinned(saved.pinned === true)
       if (saved.locked) playlist.setLocked(true)
       const demos = await examples().catch(() => [])
