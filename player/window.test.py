@@ -23,6 +23,7 @@ def test(browser,url,width,height,touch=None):
     get=lambda id:p.locator('#'+id)
     for theme in ('carbon','arctic','pulse'):
         get('skin').select_option(theme)
+        m.set_cover(p,theme=='pulse')
         get('settings').click()
         if get('globalControls').get_attribute('open') is None: get('globalControls').locator('summary').click()
         get('preset').select_option('classic')
@@ -154,7 +155,9 @@ def test_touch(browser,url):
     context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
     p=context.new_page();m.open_lab(p,url)
     p.wait_for_function("document.querySelector('#quickList').options.length>=7")
-    p.locator('#skin').select_option('pulse');p.locator('#play').tap()
+    p.locator('#skin').select_option('pulse')
+    m.set_cover(p,True)
+    p.locator('#play').tap()
     p.wait_for_function("document.querySelector('#state').textContent==='Reproduciendo'")
     p.locator('#openQueue').tap();p.locator('#dock').tap();p.wait_for_timeout(250)
     main=p.locator('main');mb=main.bounding_box();p.locator('#video').tap();p.wait_for_timeout(120)

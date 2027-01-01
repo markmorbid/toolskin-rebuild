@@ -70,3 +70,21 @@ En ec4ea707 y d13dc0e, Firefox de Playwright reconoce el selector ::-webkit-scro
 La prueba de la variante mini descartada dio una columna de 200 px y controles de 140 px en Arctic a 390 px de viewport. La barra original tenía 348 px. El montaje del iframe activaba la división por presencia del nodo. El candidato conserva el ancho y la identidad del iframe al alternar la presentación. Repetir `python -B player/ui.test.py <directorio>` y `python -B player/window.test.py`. Comparar las capturas de cada preset en pausa y reproducción, con Video apagado. Comprobar el centro de Play, la fila única y el ancho antes y después de iniciar. No reincorporar el árbol de la variante mini.
 
 **Bloqueo histórico anterior a 6c79d01.** Con Video apagado, el candidato permite iniciar reproducción con el iframe oculto. Las [políticas de YouTube](https://developers.google.com/youtube/terms/developer-policies) excluyen un reproductor que reproduce estando oculto. La [referencia IFrame](https://developers.google.com/youtube/iframe_api_reference#Requirements) exige al menos 200 × 200 px visibles. Para una versión publicable, reservar la portada sola para reposo o pausa y mantener visible el reproductor durante playback de YouTube. Volver a validar con el proveedor y el propietario antes de integrar. El doble silencioso sólo acredita comportamiento local de UI.
+
+## L030 · Cómo comprobar preferencias y presentación
+
+La biblioteca mantiene su clave waveline.v1. Dentro de ella, styles.version pasa a 2. Cada tema admite panelColor, surfaceColor, inkColor y mutedColor. El resto de los ajustes del editor se comparte, incluidos portada, contraste y miniaturas. El acento sin personalizar sigue el color nativo del tema. La ventana de video tiene su propio estado.
+
+Al actualizar se prefiere cada valor global válido, luego el valor válido del tema seleccionado y por último el valor inicial. En el perfil antiguo de Pulse se conserva la portada implícita. Si había ajustes compartidos bajo los temas, se respaldan antes de guardar. Para recuperar una variante anterior, consultar en el almacenamiento local del mismo origen waveline.preferences.v1, buscar carbon, arctic o pulse y aplicar sus valores desde Personalizar. Esta copia no se importa al alternar temas. Si el respaldo falla, se avisa que los cambios son temporales. Liberar espacio y recargar vuelve a intentar la migración.
+
+Los JSON nuevos declaran versión 2 y ámbito. Al importar un tema de versión 1 se toma únicamente su paleta. Al importar ajustes globales de versión 1 se mantienen los tres campos ausentes. Probar con archivos separados, una clave temporal ficticia, cambios de tema y recarga.
+
+Ejecutar desde la raíz con Playwright y las dependencias del proyecto.
+
+```sh
+python -B player/preferences.test.py /tmp/preferences
+python -B player/personalize.test.py /tmp/personalize
+python -B player/audit.test.py /tmp/audit
+```
+
+El recorrido usa un doble de reproducción. Revisar la fila activa en las tres paletas, los seis separadores en Compactos, la vuelta desde el anclaje y el ajuste de Acabado en 360. Para quitar la lista compacta abrir Playlists y elegir Desfijar. Comprobar los dos estados del punto de Video sin cambiar el transporte. Comparar una miniatura HQ 4:3 con bandas con una imagen de proporción nativa. El recorte se limita a la portada de fondo.

@@ -66,7 +66,7 @@ def run(browser,url,w,theme):
     q('#globalControls summary').click()
     q('#strength').fill('40')
     q('#accent').fill('#9966dd')
-    q('#globalControls .color-reset').click()
+    q('#globalControls .color-reset[aria-label="Restablecer solo acento"]').click()
     assert q('#accent').input_value()!='#9966dd' and q('#strength').input_value()=='40'
     p.once('dialog',lambda d:d.dismiss())
     q('#reset').click()

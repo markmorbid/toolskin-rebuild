@@ -145,6 +145,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(ui['Handler'],directory=str(roo
                 page.add_style_tag(content=':root{--ts-dur-fast:0s;--ts-dur-base:0s}')
                 for theme in ('pulse','arctic','carbon'):
                     page.locator('#skin').select_option(theme)
+                    ui['set_cover'](page,theme=='pulse')
                     if width==390:
                         headers(page)
                     range_badges(page)

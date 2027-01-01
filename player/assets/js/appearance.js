@@ -6,23 +6,24 @@ const globalDefaults = {
   uiScale: 100, fontScale: 100, spacing: 100, radius: 100,
   fieldStyle: 'dim', strength: 12, itemScale: 100,
   width: 940, menuRows: 0, preset: 'classic', wave: true,
+  coverView: false, contrast: 12, thumbnail: matchMedia('(max-width: 400px)').matches ? 60 : 68,
+  accent: null, density: 50, optionScale: 80,
 }
 const palette = {
   panelColor: '--ts-bg-1', surfaceColor: '--ts-bg-0',
   inkColor: '--ts-text-primary', mutedColor: '--ts-text-secondary',
 }
-const ratios = {
-  contrast: ['--ts-mix-perc', 12],
-  thumbnail: ['--deck-thumb', null],
-}
+const ratios = {contrast:'--ts-mix-perc', thumbnail:'--deck-thumb'}
 const percentTokens = {
   uiScale: '--ts-ui-scale',
   fontScale: '--ts-font-scale',
   spacing: '--ts-sp-density',
   radius: '--ts-radius-scale',
 }
-const themeKeys = ['coverView',...Object.keys(palette),...Object.keys(ratios)]
-const globalKeys = [...Object.keys(globalDefaults),'accent','density','optionScale']
+const themeKeys = Object.keys(palette)
+const globalKeys = Object.keys(globalDefaults)
+const moved = ['coverView',...Object.keys(ratios)]
+const legacyGlobal = globalKeys.filter(key=>!moved.includes(key))
 const exact = (obj,keys) => obj && typeof obj==='object' && !Array.isArray(obj) &&
   Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k))
 
@@ -45,6 +46,41 @@ function accepts(key,value) {
   const input=$(key)
   return value>=+input.min && value<=+input.max && (value-input.min)%(+input.step||1)===0
 }
+// Normalize once on load. A theme switch must never rehydrate shared values.
+function normalized(source,keys) {
+  const result = {}
+  for (const key of keys) {
+    let value = source?.[key]
+    if (typeof value==='string' && /^\d+$/.test(value)) value = Number(value)
+    if (key==='fieldStyle' && value==='auto') value='dim'
+    if (accepts(key,value)) result[key] = value
+  }
+  return result
+}
+
+export function preferences(source,skin,archive) {
+  const styles = {version:2,global:{...globalDefaults}}
+  const legacy = source?.version!==2
+  const backup = {}
+  for (const option of $('skin').options) {
+    const id = option.value
+    styles[id] = normalized(source?.[id],themeKeys)
+    if (!legacy) continue
+    const common = normalized(source?.[id],globalKeys)
+    if (Object.keys(common).length) backup[id] = common
+  }
+  if (legacy) {
+    styles.global.coverView = skin==='pulse'
+    Object.assign(styles.global,backup[skin])
+    if (Object.keys(backup).length) {
+      // A failed archive must not allow the next automatic save to erase v1.
+      archive(backup)
+    }
+  }
+  Object.assign(styles.global,normalized(source?.global,globalKeys))
+  return styles
+}
+
 // Export state is per scope. Never include it in user files or the library.
 const exported = new Map()
 const imported = new Map()
@@ -60,9 +96,9 @@ function bindTransfer(scope,current,commit,save) {
     const value=current[key] ?? globalDefaults[key] ?? null
     return [key, typeof value==='string' && /^\d+$/.test(value) ? Number(value) : value]
   }))
-  const valid=data=>exact(data,['version','scope','settings']) && data.version===1 && data.scope===scope &&
+  const valid=data=>exact(data,['version','scope','settings']) && data.version===2 && data.scope===scope &&
     exact(data.settings,keys) && keys.every(key=>accepts(key,data.settings[key]))
-  const defaults=scope==='Global' ? {...globalDefaults,accent:null,density:50,optionScale:80} : {}
+  const defaults=scope==='Global' ? globalDefaults : {}
   const signature=data=>JSON.stringify(keys.map(key=>data[key]))
   function update() {
     const settings=snapshot()
@@ -79,7 +115,7 @@ function bindTransfer(scope,current,commit,save) {
     }
   }
   download.onclick=()=>{
-    const data={version:1,scope,settings:snapshot()}
+    const data={version:2,scope,settings:snapshot()}
     if (!valid(data)) { status.value='Revisá los ajustes.'; return }
     if (!save()) { status.value='No se pudo guardar en el navegador.'; return }
     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
@@ -102,6 +138,14 @@ function bindTransfer(scope,current,commit,save) {
       if (selected.size<=16384) data=JSON.parse(await selected.text())
     } catch { /* Never expose file contents or parser diagnostics. */ }
     if (file.onchange!==read) return
+    if (data?.version===1 && exact(data,['version','scope','settings']) && data.scope===scope) {
+      const oldKeys = scope==='Theme' ? [...themeKeys,...moved] : legacyGlobal
+      if (exact(data.settings,oldKeys) && oldKeys.every(k=>
+        (moved.includes(k) && data.settings[k]===null) || accepts(k,data.settings[k]))) {
+        // A v1 theme cannot change globals. Old global files lack the three new keys.
+        data={version:2,scope,settings:{...snapshot(),...normalized(data.settings,keys)}}
+      }
+    }
     if (!valid(data)) { status.value='Archivo inválido para estos ajustes.'; return }
     const before=snapshot()
     const previous=imported.get(id)
@@ -131,27 +175,15 @@ export function appearance(styles, save, refreshView) {
   const skin = $('skin').value
   root.dataset.skin = skin
   $('themePicker').value = skin
-  const settings = styles[skin] ?? {}
-  // Migrate the active theme's old common settings only once. Keep its saved
-  // original fields and the other themes intact for backward compatibility.
-  const global = styles.global ??= Object.fromEntries(
-    Object.entries(globalDefaults).map(([key, fallback]) => [key, settings[key] ?? fallback])
-  )
-  // Historical per-type preferences remain the base for the shared multiplier.
-  global.optionScale ??= settings.optionScale ?? 80
-  global.density ??= settings.density ?? 50
-  if (global.fieldStyle === 'auto') global.fieldStyle = 'dim'
-  delete global.gradient
-  $('coverView').checked = settings.coverView ?? (skin === 'pulse')
-  for (const [key, fallback] of Object.entries(globalDefaults)) {
-    if (key==='wave') $('wave').value = (global.wave ?? true) ? 'wave' : 'simple'
-    else $(key).value = global[key] ?? fallback
+  const settings = styles[skin]
+  const global = styles.global
+  $('coverView').checked = global.coverView
+  for (const key of [...Object.keys(percentTokens),'width','menuRows','fieldStyle','strength','itemScale','preset']) {
+    $(key).value = global[key]
   }
-  if (!Object.hasOwn(global,'accent')) global.accent = settings.accent || null
+  $('wave').value = global.wave ? 'wave' : 'simple'
   applyColors(global,settings)
-  for (const [id,[,fallback]] of Object.entries(ratios)) {
-    $(id).value = settings[id] ?? fallback ?? (matchMedia('(max-width: 400px)').matches ? 60 : 68)
-  }
+  for (const id of Object.keys(ratios)) $(id).value = global[id]
   $('themeAppearance').querySelector('summary span').textContent =
     'Colores · ' + $('skin').selectedOptions[0].textContent
   function clearTransfer() {
@@ -176,9 +208,9 @@ export function appearance(styles, save, refreshView) {
     },save))
   }
   function apply() {
-    for (const [id,[token]] of Object.entries(ratios)) {
+    for (const [id,token] of Object.entries(ratios)) {
       const value = $(id).value
-      root.style.setProperty(token,settings[id]==null ? '' : id==='contrast' ? value+'%' : value/100)
+      root.style.setProperty(token,id==='contrast' ? value+'%' : value/100)
       $(id+'Value').textContent = value+'%'
       $(id).setAttribute('aria-valuetext',value+'%')
     }
@@ -232,13 +264,12 @@ export function appearance(styles, save, refreshView) {
     if (target.id === 'accent') {
       global.accent = value
     } else if (target.id==='coverView') {
-      settings.coverView = target.checked
-      styles[skin] = settings
-    } else if (Object.hasOwn(palette,target.id) || Object.hasOwn(ratios,target.id)) {
+      global.coverView = target.checked
+    } else if (Object.hasOwn(palette,target.id)) {
       settings[target.id] = value
       styles[skin] = settings
     } else if (Object.hasOwn(globalDefaults, target.id)) {
-      global[target.id] = target.id==='wave' ? target.value==='wave' : target.value
+      global[target.id] = target.id==='wave' ? target.value==='wave' : target.type==='range' || target.type==='number' ? Number(target.value) : target.value
     } else return
     clearTransfer()
     updates.forEach(update=>update())
@@ -257,15 +288,18 @@ export function appearance(styles, save, refreshView) {
   }
   $('reset').onclick = () => {
     if (!confirm('¿Restablecer los ajustes globales y el acento? Se conservan las listas y los ajustes propios de cada tema.')) return
-    styles.global = { ...globalDefaults, accent:null, density:50, optionScale:80 }
-    appearance(styles, save, refreshView)
-    save()
+    resetScope('global',{...globalDefaults})
   }
-  $('resetTheme').onclick = () => {
-    for (const key of themeKeys) delete settings[key]
-    appearance(styles, save, refreshView)
-    save()
+  function resetScope(key,defaults) {
+    const before = styles[key]
+    styles[key] = defaults
+    if (save()) appearance(styles,save,refreshView)
+    else {
+      styles[key] = before
+      $('transferStatus').value = 'No se pudo guardar.'
+    }
   }
+  $('resetCurrent').onclick = $('resetTheme').onclick = () => resetScope(skin,{})
 }
 
 // Let a tap edit the number. Capture a vertical drag without scrolling the dialog.

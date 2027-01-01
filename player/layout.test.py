@@ -67,7 +67,7 @@ def run(browser,url,width):
     assert q('#fieldStyle').input_value()=='dim' and q('#itemScale').input_value()=='100'
     for skin in ('carbon','arctic','pulse'):
         q('#skin').select_option(skin)
-        assert q('#coverView').is_checked()==(skin=='pulse')
+        assert q('#coverView').is_checked()==(skin!='carbon')
         q('#video').click()
         q('#settings').click()
         show('globalAppearance')
@@ -121,9 +121,9 @@ def run(browser,url,width):
     q('#settings').click()
     show('themeAppearance')
     q('#resetTheme').click()
-    assert not q('#coverView').is_checked() and q('#itemScale').input_value()=='105'
+    assert q('#coverView').is_checked() and q('#itemScale').input_value()=='105'
     p.once('dialog',lambda d:d.accept());q('#reset').click()
-    assert q('#itemScale').input_value()=='100' and q('#fieldStyle').input_value()=='dim'
+    assert not q('#coverView').is_checked() and q('#itemScale').input_value()=='100' and q('#fieldStyle').input_value()=='dim'
     assert not errors,errors
     p.close()
 

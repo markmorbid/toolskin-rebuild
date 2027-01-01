@@ -132,3 +132,9 @@ La decisión de tinta de L029 toma la luminosidad HSL del color local en sRGB. B
 Unificar el divisor de las filas del mismo grupo. En Layout, usar el ancho del icono de summary y colocar el nombre junto a la ayuda encima del riel. El PiP flotante cede la interacción a dialog:modal sin desmontar su contenido. Una cola anclada permanece disponible. Probar también al cambiar de modo dentro del modal.
 
 Separar consulta, borrador y confirmación. Validar la identidad de la copia o pedir credenciales temporales en el flujo de edición. Conservar enlace y cambios manuales. Permitir cancelar, reintentar y revisar las filas antes de guardar. No usar el reproductor para obtener datos ni guardar claves en la biblioteca.
+
+## L030 · Comprobar el ámbito durante la transición
+
+Ampliación de L027. Inventariar cada clave por propietario real, normalizar una sola vez y validar archivos por versión y ámbito. Si varios perfiles proponen valores distintos para una propiedad compartida, documentar la precedencia efectiva y conservar los originales válidos antes de reescribir. Simular falta de cuota durante el respaldo y comprobar el aviso después de inicializar la vista. Probar A → B → A, recarga y restablecimiento desde cada acceso. Mantener credenciales fuera de archivos y copias.
+
+Al cambiar la composición, contar rutas visibles para la misma acción y verificar la ruta inversa con teclado y tacto. Un divisor por límite, compartiendo token y estado entre ambos ejes. Medir el texto realmente visible junto al icono, el indicador y los controles vecinos. Una etiqueta truncada puede pasar una prueba de desborde. Probar estados del indicador por separado de la operación que representa y comprobar la tinta secundaria sobre el fondo seleccionado.

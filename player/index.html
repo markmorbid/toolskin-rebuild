@@ -8,9 +8,9 @@
     <link rel="preload" href="assets/fonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin />
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
-    <link rel="stylesheet" href="assets/css/themes.css?v=L026" />
-    <link rel="stylesheet" href="assets/css/controls.css?v=L029" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L029" />
+    <link rel="stylesheet" href="assets/css/themes.css?v=L030" />
+    <link rel="stylesheet" href="assets/css/controls.css?v=L030" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L030" />
     <link rel="stylesheet" href="assets/css/toggle.css?v=L027" />
     <link rel="stylesheet" href="assets/css/palette.css?v=L029" />
     <link rel="stylesheet" href="assets/css/contrast.css?v=L029" />
@@ -24,7 +24,7 @@
       }
       setTimeout(startupFailure, 12000)
     </script>
-    <script type="module" onerror="startupFailure()" src="assets/js/deck.js?v=L029"></script>
+    <script type="module" onerror="startupFailure()" src="assets/js/deck.js?v=L030"></script>
   </head>
   <body>
     <noscript id="no-script">Activá JavaScript para usar Waveline.</noscript>
@@ -167,6 +167,7 @@
           </div>
         </div>
       </section>
+      <div id="storageWarning" hidden role="alert">No se pudo respaldar la configuración. Los cambios son temporales. Liberá espacio y recargá para guardar.</div>
       <div id="note" role="status"></div>
       <section id="queue" aria-label="Lista de reproducción">
         <footer>
@@ -179,7 +180,6 @@
             aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">
             <i data-icon="list"></i><span class="ts-btn-text">Playlists</span>
           </button>
-          <button class="ts-btn ts-btn--ghost" id="undock" title="Quitar del player" data-icon="undock" hidden></button>
         </footer>
         <div id="compact" hidden></div>
       </section>
@@ -220,8 +220,8 @@
             <label class="search">
               <i data-icon="search"></i>
               <input class="ts-input" id="filter" type="search" placeholder="Buscar tema" aria-label="Buscar tema o artista" />
+              <span id="count" role="status"></span>
             </label>
-            <span id="count" role="status"></span>
             <button class="ts-btn ts-btn--ghost" id="favorites" hidden title="Favoritos" data-icon="heart"></button>
           </div>
         </section>
@@ -322,7 +322,9 @@
         <div class="ts-disclosure-body ts-settings-fields">
           <div class="setting">
             <label for="themePicker"><span class="setting-title" data-icon="fa:fa-solid fa-desktop"><span>Tema</span></span></label>
-            <div class="setting-control"><span class="choice"><select class="ts-select ts-ui-select_css" id="themePicker"></select></span></div>
+            <div class="setting-control"><span class="choice"><select class="ts-select ts-ui-select_css" id="themePicker"></select></span>
+              <button type="button" class="ts-btn color-reset ts-btn--icon" id="resetCurrent" data-icon="reset" aria-label="Restablecer colores del tema actual" data-tooltip="Restablecer colores del tema actual"></button>
+            </div>
           </div>
           <div class="setting">
             <label for="preset"><span class="setting-title" data-icon="fa:fa-solid fa-gamepad"><span>Controles UI</span></span></label>
@@ -345,7 +347,7 @@
             <div class="setting-control"><input id="accent" type="color" class="ts-input" /></div>
           </div>
           <div class="setting">
-            <label for="wave"><span class="setting-title" data-icon="fa:fa-solid fa-wave-square"><span>Barra de progreso</span></span></label>
+            <label for="wave"><span class="setting-title" data-icon="fa:fa-solid fa-wave-square"><span>Progreso</span></span></label>
             <div class="setting-control"><span class="choice"><select id="wave" class="ts-select ts-ui-select_css">
               <option value="simple">Simple bar</option><option value="wave">Wave Progress</option>
             </select></span></div>
@@ -356,6 +358,10 @@
               <input data-ts-unstyled id="coverView" type="checkbox" role="switch" aria-describedby="coverHelp" />
               <span class="ts-toggle__knob" aria-hidden="true"></span>
             </span></div>
+          </div>
+          <div class="setting">
+            <label for="contrast"><span class="setting-title" data-icon="fa:fa-solid fa-circle-half-stroke"><span>Bordes</span></span></label>
+            <div class="setting-control"><div class="item-caption"><span class="range-name">Contraste</span><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Subí el porcentaje para marcar los bordes de todos los temas o bajalo para suavizarlos. Por defecto, 12 %." data-tooltip="Subí el porcentaje para marcar los bordes de todos los temas o bajalo para suavizarlos. Por defecto, 12 %."></button><output class="ts-range-value" for="contrast" id="contrastValue"></output></div><input class="ts-range" id="contrast" type="range" min="6" max="30" /></div>
           </div>
           <div class="setting">
             <label for="thumbnail"><span class="setting-title" data-icon="fa:fa-solid fa-images"><span>Miniaturas</span></span></label>
@@ -381,10 +387,6 @@
           <div class="setting">
             <label for="mutedColor"><span class="setting-title" data-icon="fa:fa-solid fa-align-left"><span>Texto secundario</span></span></label>
             <div class="setting-control"><input id="mutedColor" type="color" class="ts-input" /></div>
-          </div>
-          <div class="setting">
-            <label for="contrast"><span class="setting-title" data-icon="fa:fa-solid fa-circle-half-stroke"><span>Bordes</span></span></label>
-            <div class="setting-control"><div class="item-caption"><span class="range-name">Contraste</span><button type="button" class="ts-btn ts-btn--ghost range-help" data-icon="info" aria-label="Subí el porcentaje para marcar los bordes del tema o bajalo para suavizarlos. Por defecto, 12 %." data-tooltip="Subí el porcentaje para marcar los bordes del tema o bajalo para suavizarlos. Por defecto, 12 %."></button><output class="ts-range-value" for="contrast" id="contrastValue"></output></div><input class="ts-range" id="contrast" type="range" min="6" max="30" /></div>
           </div>
           <div class="settings-actions" role="group" aria-label="Ajustes del tema">
             <button class="ts-btn ts-btn-success" id="saveTheme" data-icon="save" aria-label="Guardar tema">Guardar</button>

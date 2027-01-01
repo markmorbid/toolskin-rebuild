@@ -47,6 +47,14 @@ window.YT={Player:class {
 }};
 """
 
+def set_cover(page, enabled):
+    # L030: choose the surface independently of the skin under test.
+    page.locator('#coverView').evaluate('''(e,on)=>{
+      if (e.checked===on) return
+      e.checked=on
+      e.dispatchEvent(new Event('input',{bubbles:true}))
+    }''', enabled)
+
 def open_lab(page, url):
     # Freeze the fixture clock and record transport calls for identity assertions.
     page.add_init_script(MOCK)
@@ -260,6 +268,7 @@ def run(browser, url, width, height):
     page.wait_for_function("!document.querySelector('#drawer').open")
     assert state() == 'reproduciendo'
     get('skin').select_option('pulse')
+    set_cover(page, True)
     assert get('video').is_visible() and not pressed() and compact()
     assert not page.locator('.media').is_visible()
     assert get('player-info').bounding_box()['height'] >= 272
@@ -286,10 +295,12 @@ def run(browser, url, width, height):
     assert page.evaluate("originalFrame===document.querySelector('#embed iframe')")
     shot(page,width,'pulse-video')
     get('skin').select_option('arctic')
+    set_cover(page, False)
     assert not pressed() and not get('embed').is_visible()
     check_cover()
     shot(page,width,'arctic-playing')
     get('skin').select_option('pulse')
+    set_cover(page, True)
     assert pressed() and get('embed').is_visible() and calls()==before_calls
     get('video').click()
     assert compact() and not pressed() and not page.locator('.media').is_visible()
@@ -297,6 +308,7 @@ def run(browser, url, width, height):
     shot(page, width, 'pulse')
     for theme in ('pulse','arctic','carbon'):
         get('skin').select_option(theme)
+        set_cover(page, theme=='pulse')
         for preset in ('classic','studio','compact','minimal'):
             get('settings').click()
             if get('globalControls').get_attribute('open') is None: get('globalControls').locator('summary').click()
@@ -338,6 +350,7 @@ def run(browser, url, width, height):
     shot(page,width,'carbon-minimal-idle')
     get('play').click()
     get('skin').select_option('arctic')
+    set_cover(page, False)
     get('settings').click()
     if get('globalControls').get_attribute('open') is None: get('globalControls').locator('summary').click()
     get('accent').fill('#ff6600')

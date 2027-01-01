@@ -22,9 +22,16 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
   const mobileLock = () => narrow.matches && drawer.hasAttribute('data-locked')
   let expanded = true
 
+  function updateHeading() {
+    const collapsed = drawer.hasAttribute('data-locked') && $('playlistTools').hidden
+    $('drawerTitle').textContent = collapsed
+      ? [$('lists').title, $('position').textContent].filter(Boolean).join(' · ') || 'Playlists'
+      : 'Playlists'
+  }
   function showTools(on) {
     if (!$('browser').hidden) browse(false)
     $('playlistTools').hidden = !on
+    updateHeading()
     tools.setAttribute('aria-expanded', on)
     tools.title = on ? 'Ocultar herramientas' : 'Mostrar herramientas'
     tools.setAttribute('aria-label', tools.title)
@@ -94,7 +101,7 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
 
   function setPinned(on) {
     pinned = on
-    $('compact').hidden = $('undock').hidden = !on || drawer.hasAttribute('data-locked')
+    $('compact').hidden = !on || drawer.hasAttribute('data-locked')
     $('dock').setAttribute('aria-pressed', on)
     $('dock').lastElementChild.textContent = on ? 'Desfijar' : 'Fijar'
     $('dock').title = on ? 'Desfijar del player' : 'Fijar en player'
@@ -108,6 +115,7 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
   function setLocked(on) {
     if (drawer.open) drawer.close()
     drawer.toggleAttribute('data-locked',on)
+    $('queue').hidden = on
     showTools(!mobileLock() && expanded)
     drawer.setAttribute('closedby',on ? 'none' : 'any')
     $('lock').setAttribute('aria-pressed',on)
@@ -151,12 +159,6 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
     save()
     drawer.close()
   }
-  $('undock').onclick = () => {
-    setPinned(false)
-    render()
-    save()
-    $('openQueue').focus()
-  }
   $('browse').onclick = () => browse(true)
   $('back').onclick = () => {
     browse(false)
@@ -198,6 +200,7 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
     $('lists').title = name
     $('openQueue').title = 'Abrir playlists · ' + name
     $('position').textContent = active ? String(index + 1).padStart(2, '0') + ' / ' + items.length : ''
+    updateHeading()
     $('activeTitle').textContent = active ? parts(active)[0] : 'Sin temas'
     $('locate').title = active ? 'Ir al tema actual · ' + (active.title || active.id) : 'Sin temas'
     $('locate').disabled = !active
