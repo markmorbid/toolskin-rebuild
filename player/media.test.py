@@ -42,7 +42,7 @@ def exercise(browser,url,width):
     page = browser.new_page(viewport={'width':width,'height':844},has_touch=True)
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
     page.add_init_script(bridge)
-    page.goto(url)
+    page.goto(url+'?examples=1')
     page.locator('#skin').select_option('arctic')
     page.locator('#play').tap()
     page.wait_for_function("document.querySelector('#elapsed').textContent==='00:01'",timeout=9000)

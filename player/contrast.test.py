@@ -49,7 +49,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(ui.Handler,directory=str(root))
         p=b.new_page()
         p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
         p.add_init_script(ui.MOCK)
-        p.goto(url)
+        p.goto(url+'?examples=1')
         p.wait_for_function("document.querySelector('#quickList').options.length>=7")
         p.add_style_tag(content='* {transition:none!important}')
         q=p.locator

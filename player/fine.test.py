@@ -18,7 +18,7 @@ def run(browser,url,w,theme):
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url.split('?')[0]) else r.abort())
     errors=[]
     p.on('pageerror',lambda error:errors.append(str(error)))
-    p.goto(url)
+    p.goto(url+'?examples=1')
     q=p.locator
     p.wait_for_function("!document.querySelector('main').inert")
     q('#skin').select_option(theme)

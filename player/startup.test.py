@@ -27,7 +27,7 @@ def verify(browser, url, case):
         if case=='error' and path.endswith(('library.json','.woff2')): return r.abort()
         r.continue_()
     page.route('**/*', route)
-    page.goto(url, wait_until='commit')
+    page.goto(url+'?examples=1', wait_until='commit')
     q = page.locator
     if case in ('module','no-js'):
         q('#startup a' if case=='module' else '#no-script').wait_for()

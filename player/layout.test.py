@@ -45,7 +45,7 @@ def run(browser,url,width):
                 Math.abs(label.offsetHeight-height)<2 && (getComputedStyle(label,'::after').borderLeftWidth==='1px'||style.borderRightWidth==='1px'))
           })
         }"""),(width,skin,section)
-    p.goto(url)
+    p.goto(url+'?examples=1')
     q('#play').wait_for()
     p.wait_for_function("!document.querySelector('main').inert")
     p.evaluate("""()=>{

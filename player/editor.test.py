@@ -27,7 +27,7 @@ def run(browser,url,width,skin):
         else:r.abort()
     p.route('**/*',route)
     p.add_init_script(ui['MOCK'])
-    p.goto(url)
+    p.goto(url+'?examples=1')
     q=p.locator
     def shot(name):
         if dest:p.screenshot(path=dest/f'{width}-{skin}-{name}.png')
@@ -204,7 +204,7 @@ def roundtrip(browser,url):
         copy=lists[0]
         assert copy['removed']==[a['id']] and copy['name']=='Copia'
         assert (copy['tracks'][0]['title'],copy['tracks'][0]['artist'])==('Editado','Local')
-    p.goto(url)
+    p.goto(url+'?examples=1')
     play_b()
     q('#edit').click()
     q('#name').fill('Copia')

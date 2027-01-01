@@ -16,7 +16,7 @@ def verify(browser, url, skin):
     p = browser.new_page(has_touch=True)
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
     p.add_init_script(ui['MOCK'])
-    p.goto(url)
+    p.goto(url+'?examples=1')
     q = p.locator
     ready = "!document.querySelector('main').inert"
     p.wait_for_function(ready)

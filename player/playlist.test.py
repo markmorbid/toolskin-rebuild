@@ -14,7 +14,7 @@ def check(b,url,width,skin,dest,baseline=False):
     p.set_default_timeout(6500)
     p.add_init_script(ui['MOCK'])
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url.split('?')[0]) else r.abort())
-    p.goto(url)
+    p.goto(url+'?examples=1')
     q=p.locator
     p.wait_for_function("!document.querySelector('main').inert")
     q('#skin').select_option(skin)

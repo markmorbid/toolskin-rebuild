@@ -22,7 +22,7 @@ def check(browser, url, width, lab):
     page.route('**/*', route)
     if not lab:
         page.add_init_script(ui['MOCK'])
-    page.goto(url + ('?lab=1' if lab else ''))
+    page.goto(url + ('?lab=1' if lab else '?examples=1'))
     page.wait_for_function("document.querySelector('#quickList').options.length >= 7")
     for theme in ('arctic', 'carbon', 'pulse'):
         page.locator('#skin').select_option(theme)
@@ -69,7 +69,7 @@ def landscape(browser, url):
     page = browser.new_page(viewport={'width':640,'height':320}, has_touch=True, is_mobile=True)
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
     page.add_init_script(ui['MOCK'])
-    page.goto(url)
+    page.goto(url+'?examples=1')
     page.wait_for_function("document.querySelector('#quickList').options.length >= 7")
     for theme in ('arctic','pulse'):
         page.locator('#skin').select_option(theme)
@@ -98,7 +98,7 @@ def interruption(browser,url):
     page.add_init_script(ui['MOCK'].replace('playVideo(){',"""playVideo(){
         if(!window.blocked){window.blocked=true;this.o.events.onAutoplayBlocked();return}
     """))
-    page.goto(url)
+    page.goto(url+'?examples=1')
     page.wait_for_function("document.querySelector('#quickList').options.length >= 7")
     page.locator('#play').tap()
     assert page.locator('#state').text_content()=='Pulsá reproducir'

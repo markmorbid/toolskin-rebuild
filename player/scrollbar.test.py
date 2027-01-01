@@ -23,7 +23,7 @@ try:
    b=getattr(pw,engine).launch(**({'ignore_default_args':['--hide-scrollbars']} if engine=='chromium' else {}))
    c=b.new_context(viewport={'width':390,'height':550},has_touch=False)
    c.route("**/*",lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-   pg=c.new_page();pg.add_init_script(u.MOCK);pg.goto(url);pg.wait_for_function("document.querySelector('#quickList').options.length>=7")
+   pg=c.new_page();pg.add_init_script(u.MOCK);pg.goto(url+'?examples=1');pg.wait_for_function("document.querySelector('#quickList').options.length>=7")
    pg.locator('#openQueue').click();pg.wait_for_timeout(250)
    for theme in ('carbon','arctic','pulse'):
     pg.locator('#skin').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change'))}",theme)

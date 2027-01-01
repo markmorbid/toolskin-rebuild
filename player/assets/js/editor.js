@@ -1,6 +1,6 @@
 import { parse, mergeRemote } from './sources.js?v=L020b'
 import { fetchTrackTitles, fetchDurations } from './metadata.js?v=L020'
-import { clock } from './queue.js?v=L020'
+import { clock } from './queue.js?v=L031'
 import { icon } from './icons.js?v=L029'
 
 const $ = id => document.getElementById(id)
@@ -204,6 +204,10 @@ export function bindEditor({ current, parts, readRemote, commit }) {
   }
   $('edit').onclick = () => open(true)
   $('add').onclick = () => open(false)
+  $('openLink').onclick = () => {
+    open(false)
+    $('entry').focus()
+  }
   $('close').onclick = () => dialog.close()
   dialog.addEventListener('beforetoggle',e=>{
     if (e.newState==='closed') request?.abort()

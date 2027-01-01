@@ -14,7 +14,7 @@ try:
   for engine in ('chromium','firefox','webkit'):
    b=getattr(pw,engine).launch()
    c=b.new_context(viewport={'width':390,'height':844});c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-   p=c.new_page();p.add_init_script(u.MOCK);p.goto(url);p.wait_for_function("document.querySelector('#quickList').options.length>=7")
+   p=c.new_page();p.add_init_script(u.MOCK);p.goto(url+'?examples=1');p.wait_for_function("document.querySelector('#quickList').options.length>=7")
    p.locator('#settings').click(); modal=p.locator('#appearance');assert modal.evaluate('e=>e.open')
    native=p.evaluate("'closedBy' in HTMLDialogElement.prototype")
    r=modal.bounding_box()

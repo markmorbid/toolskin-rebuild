@@ -15,7 +15,7 @@ class Quiet(SimpleHTTPRequestHandler):
 def audit(browser,url,theme):
     p=browser.new_page(has_touch=True,ignore_https_errors=True)
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-    p.goto(url)
+    p.goto(url+'?examples=1')
     q=p.locator
     q('#skin').select_option(theme)
     q('#settings').click()
