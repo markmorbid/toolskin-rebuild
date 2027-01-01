@@ -224,7 +224,8 @@ export function queue({ state, parts, liked, favorite, select, start, save }) {
       const [play, heart] = row.children
       const thumb = play.querySelector('.thumb')
       if (entries.length < 10) thumb.loading = 'eager'
-      loadCover(thumb, t.id)
+      if (current.local) heart.hidden = thumb.hidden = true
+      else loadCover(thumb,t.id)
       const [name, author] = parts(t)
       play.querySelector('.number').textContent = String(i + 1).padStart(2, '0')
       play.querySelector('.name').textContent = name

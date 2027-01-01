@@ -33,7 +33,7 @@ def run(browser,url,w,theme):
     p.route('**/*',route)
     p.add_init_script("""const fetchOriginal=window.fetch;window.fetch=(url,opts)=>window.delay && String(url).includes('googleapis.com/youtube/v3/') ? new Promise((_,reject)=>opts.signal.addEventListener('abort',()=>reject(opts.signal.reason))) : fetchOriginal(url,opts)""")
     p.add_init_script(ui['MOCK'])
-    p.goto(url)
+    p.goto(url+'?examples=1')
     q=p.locator
     p.evaluate("const timeout=AbortSignal.timeout.bind(AbortSignal);AbortSignal.timeout=n=>timeout(n===18000?800:n)")
     q('#skin').select_option(theme)

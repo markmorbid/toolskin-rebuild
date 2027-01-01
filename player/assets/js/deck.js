@@ -1,7 +1,9 @@
+import { localPlayer, linked, forget } from './local.js?v=L031'
+import { intake } from './intake.js?v=L031'
 import { loadCover, fetchDurations, fetchPlaylistTitle, fetchTrackTitles, fetchPlaylistDetails } from './metadata.js?v=L020'
 import { mergeRemote, restoreBackup, validate } from './sources.js?v=L020b'
-import { bindEditor } from './editor.js?v=L029'
-import { queue, clock } from './queue.js?v=L030'
+import { bindEditor } from './editor.js?v=L031'
+import { queue, clock } from './queue.js?v=L031'
 import { bindModals } from './modal.js?v=20261226-modal'
 import { bindFileInputs, prepareSelect } from './forms.js?v=20261226-anti-default3'
 import { icon, button, prepareButtons } from './icons.js?v=L029'
@@ -28,8 +30,7 @@ bindFileInputs()
 document.querySelectorAll("select.ts-ui-select_css").forEach(prepareSelect)
 movableDeck(document.querySelector('main'))
 // Decorative seek mask. The iframe exposes playback time, not audio samples.
-function waveform(id) {
-  const spectrum = $('spectrum')
+function waveform(id, spectrum = $('spectrum')) {
   if (spectrum.dataset.track === id) return
   spectrum.dataset.track = id
   const bars = Array.from({ length: 96 }, (_, i) => {
@@ -182,7 +183,7 @@ async function prefetch() {
   const key = $('apiKey').value.trim()
   const message = $('metadataStatus')
   message.textContent = ''
-  if (!key) return
+  if (!key || current()?.local || !tracks().length) return
   const request = new AbortController()
   durationRequest = request
   message.textContent = 'Consultando…'
@@ -208,14 +209,30 @@ $('apiKey').oninput = () => {
 }
 
 function render() {
-  artwork(track()?.id)
+  const empty = !lists.length && !likes.length
+  const local = !!current()?.local
+  $('welcome').hidden = !empty
+  document.querySelector('.console').hidden = empty
+  $('queue').hidden = empty || playlist.locked
+  $('video').hidden = empty || local
+  $('metadata').hidden = empty || local
+  $('download').hidden = !likes.length && !lists.some(list=>!list.local)
+  if (empty) {
+    waveform('waveline', $('welcome'))
+    $('drawer').close()
+    $('welcomeError').textContent = ''
+    return
+  }
+  artwork(local ? '' : track()?.id)
+  if (local && !linked(track())) $('note').textContent='Para volver a escuchar este tema, pulsá Reproducir y elegí el archivo original.'
   if (!ready) $('duration').textContent = track()?.duration ? clock(track().duration) : '--:--'
   const [title, artist] = parts(track())
   document.querySelector('h1').textContent = title
   document.querySelector('h1').title = title
   $('artist').textContent = artist
   $('sync').hidden = !current()?.listId
-  $('newTrack').hidden = $('edit').hidden = $('delete').hidden = favorites || !current()
+  $('delete').hidden = favorites || !current()
+  $('newTrack').hidden = $('edit').hidden = local || $('delete').hidden
   $('video').disabled = !track() && !current()?.listId
   toggle('favorites', favorites)
   playlist.render()
@@ -224,7 +241,7 @@ function select(i, showLikes = false, restored = null) {
   resumePosition = 0
   stop()
   selected = i
-  favorites = showLikes
+  favorites = showLikes || (!lists.length && likes.length>0)
   index = 0
   if (restored && restored.name === current()?.name && restored.favorites === favorites) {
     const restoredIndex = tracks()[restored.index]?.id === restored.id
@@ -301,7 +318,9 @@ $('skin').onchange = () => {
 }
 $('delete').onclick = () => {
   if (confirm('¿Eliminar ' + current().name + ' de este navegador?')) {
+    if (current().local) forget(current())
     lists.splice(selected, 1)
+    if (!lists.length && !likes.length && playlist.locked) playlist.setLocked(false)
     select(0)
   }
 }
@@ -395,7 +414,8 @@ $('examples').onclick = async () => {
 }
 $('exit').onclick = () => $('library').close()
 $('download').onclick = () => {
-  const data = likes.length ? [...lists, { name: 'Favoritos', tracks: likes }] : lists
+  const data = lists.filter(list=>!list.local)
+  if (likes.length) data.push({name:'Favoritos',tracks:likes})
   const link = document.createElement('a')
   link.href = URL.createObjectURL(
     new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
@@ -404,30 +424,32 @@ $('download').onclick = () => {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
-$('upload').onchange = async (e) => {
-  try {
-    const file = e.target.files[0]
-    if (!file) return
-    const added = validate(JSON.parse(await file.text()))
-    if (!added.length) throw Error("Sin listas")
-    const first = lists.length
-    const active = track()
-    for (const list of added) {
-      const match = list.listId ? lists.findIndex(l => l.listId === list.listId) : -1
-      if (match < 0) lists.push(list)
-      else lists[match] = restoreBackup(lists[match],list)
-    }
-    if (lists.length > first && !player && !resumePosition) select(first)
-    else if (active && active !== track()) reconcileSelection(active)
-    else { updatePickers(); render(); save() }
-    $('library').close()
-  } catch {
-    $('feedback').textContent = 'JSON inválido. Usá el formato de library.json.'
-  } finally {
-    e.target.value = ''
-    e.target.dispatchEvent(new Event('input', { bubbles: true }))
+intake(added=>{
+  const first = lists.length
+  const active = track()
+  for (const list of added) {
+    const match = list.listId ? lists.findIndex(l => l.listId === list.listId) : -1
+    if (match < 0) lists.push(list)
+    else lists[match] = restoreBackup(lists[match],list)
   }
-}
+  if (lists.length > first && !player && !resumePosition) select(first)
+  else if (active && active !== track()) reconcileSelection(active)
+  else { updatePickers(); render(); save() }
+},commit=>{
+  let list = lists.find(item=>item.local)
+  if (!list) {
+    list = {name:'Audio local',local:true,tracks:[]}
+    lists.push(list)
+  }
+  commit(list)
+  if (!player && !resumePosition && !current()?.local) select(lists.indexOf(list))
+  else {
+    $('note').textContent=''
+    updatePickers()
+    render()
+    save()
+  }
+})
 
 function fill(input) {
   const target = input.id === 'seek' ? input.parentElement : input
@@ -512,7 +534,7 @@ function status(label, on = false) {
 }
 // Presentation never changes transport or replaces the mounted iframe.
 function showVideo(mounted) {
-  const visible = mounted && videoExpanded
+  const visible = mounted && videoExpanded && !current()?.local
   document.documentElement.toggleAttribute('data-floating', visible && $('coverView').checked)
   $('embed').hidden = !visible
   $('screen').classList.toggle('video-compact', mounted && !visible)
@@ -565,7 +587,7 @@ function fail(message) {
   stop()
   status('No disponible')
   $('note').textContent = message
-  if (!lab && track()) {
+  if (!lab && track() && !current()?.local) {
     const link = document.createElement('a')
     link.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(track().id)
     link.target = '_blank'
@@ -649,6 +671,26 @@ async function start(i, refresh = false, allowSnapshot = true) {
   render()
   checkpoint(true, false)
   playlist.reveal()
+  if (current().local) {
+    stop()
+    if (!linked(track())) {
+      $('note').textContent='Elegí el archivo original de «' + track().title + '» para volver a vincularlo.'
+      $('audioFiles').click()
+      return
+    }
+    player = localPlayer(track(),resumePosition,{
+      onPlay:()=>{status('Reproduciendo',true);progress()},
+      onPause:()=>{status('En pausa');progress()},
+      onEnd:()=>step(repeat ? 0 : 1),
+      onError:()=>fail('No se pudo leer el audio. Volvé a abrir el archivo desde Biblioteca.'),
+      onBlocked:()=>status('Pulsá reproducir'),
+    })
+    ready = true
+    volume()
+    status('Cargando')
+    player.playVideo()
+    return
+  }
   if (ready && !refresh && track()) {
     showVideo(!!player)
     awaitingGesture = false
@@ -856,7 +898,7 @@ $('sync').onclick = () => syncList()
 $('shuffle').onclick = () => toggle('shuffle', (shuffle = !shuffle))
 $('repeat').onclick = () => toggle('repeat', (repeat = !repeat))
 document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && e.target === document.body) {
+  if (e.code === 'Space' && e.target === document.body && $('welcome').hidden) {
     e.preventDefault()
     if (!e.repeat) $('play').click()
   }
@@ -887,8 +929,8 @@ async function init() {
         }
       })
       playlist.setPinned(saved.pinned === true)
-      if (saved.locked) playlist.setLocked(true)
-      const demos = await examples().catch(() => [])
+      if (saved.locked && (lists.length || likes.length)) playlist.setLocked(true)
+      const demos = lists.some(list=>!list.local) || likes.length ? await examples().catch(() => []) : []
       // Apply catalog metadata by video ID without replacing user titles or lists.
       const known = new Map()
       for (const t of [...demos, ...lists, {tracks: likes}].flatMap(list => list.tracks)) {
@@ -903,7 +945,7 @@ async function init() {
           lists.push(...demos.slice(1))
         }
       }
-    } else lists = await examples()
+    } else if (lab || new URLSearchParams(location.search).get('examples')==='1') lists = await examples()
   } catch {
     volume()
     render()

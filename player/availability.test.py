@@ -44,7 +44,7 @@ def check(browser,url,width):
     page.route('**/*',lambda r:r.fulfill(json=library) if r.request.url==url+'library.json'
                else r.continue_() if r.request.url.startswith(url) else r.abort())
     q=page.locator
-    page.goto(url)
+    page.goto(url+'?examples=1')
     page.wait_for_function("!document.querySelector('main').inert")
     assert page.evaluate('attempts')==[]
     q('#repeat').click()

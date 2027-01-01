@@ -20,7 +20,7 @@ try:
   for width,height in [(1440,900),(390,844),(320,480)]:
    c=b.new_context(viewport={"width":width,"height":height},has_touch=width<500)
    c.route("**/*",lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-   pg=c.new_page();pg.add_init_script(u.MOCK);pg.goto(url);pg.wait_for_function("document.querySelector('#quickList').options.length>=7")
+   pg=c.new_page();pg.add_init_script(u.MOCK);pg.goto(url+'?examples=1');pg.wait_for_function("document.querySelector('#quickList').options.length>=7")
    for skin in ("carbon","arctic","pulse"):
     def check(cond,label):
      if not cond: errors.append((width,skin,label))

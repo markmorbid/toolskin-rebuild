@@ -88,3 +88,15 @@ python -B player/audit.test.py /tmp/audit
 ```
 
 El recorrido usa un doble de reproducción. Revisar la fila activa en las tres paletas, los seis separadores en Compactos, la vuelta desde el anclaje y el ajuste de Acabado en 360. Para quitar la lista compacta abrir Playlists y elegir Desfijar. Comprobar los dos estados del punto de Video sin cambiar el transporte. Comparar una miniatura HQ 4:3 con bandas con una imagen de proporción nativa. El recorte se limita a la portada de fondo.
+
+## L031 · Biblioteca inicial y fuentes
+
+La ruta normal sin listas ni favoritos muestra la biblioteca en lugar del transporte. El perfil guardado tiene prioridad. Los recorridos que necesitan catálogo lo solicitan con `?examples=1`. El laboratorio sigue en `?lab=1`. El editor de enlaces conserva el alta manual, la importación remota y el borrador. El selector y la entrega de archivos usan la misma validación previa. Solo se acepta un JSON de listas por vez, hasta 8 MiB. Los lotes de audio son independientes y se incorporan completos o se cancelan.
+
+El navegador decodifica MP3, WAV, OGG, FLAC o M4A según sus códecs. El archivo se conserva solo en memoria. Se persisten nombre, tamaño, fecha de modificación y metadatos de reproducción. Al recargar hay que elegir el mismo archivo y volver a pulsar reproducir. La coincidencia de estos tres campos no comprueba identidad binaria. El JSON de YouTube excluye archivos locales. No se incluyen permisos persistentes, transcodificación ni subida de audio.
+
+Fuentes variables normales de `expert-designer/toolskin-logos`, directorios Space_Grotesk y JetBrains_Mono. Se conservan las licencias OFL y los glifos originales. Conversión reproducible con FontTools 4.61.1 y Brotli 1.2.0 desde los TTF VariableFont_wght, usando TTFont con recalcTimestamp=False, flavor woff2 y save. Space Grotesk 2.000 se precarga y JetBrains Mono 2.211 se descarga al usarla. Se mantiene FA6. La ruta autónoma prescinde del cargador completo de Designer y no requiere Ionicons.
+
+- `python -B player/fonts.test.py /tmp/fonts` admite como último argumento la URL de la candidata. Comprueba bytes, MIME, modo CORS, FontFaceSet y glifos con CDP en frío.
+- `python -B player/welcome.test.py /tmp/welcome` usa WAV silenciosos generados, entrada por teclado, selección, arrastre, errores, cancelación, transporte, recarga, revinculación, JSON y alta manual.
+- Referencias de implementación [File API](https://developer.mozilla.org/en-US/docs/Web/API/File_API/Using_files_from_web_applications) y [FontFaceSet](https://developer.mozilla.org/en-US/docs/Web/API/FontFaceSet).

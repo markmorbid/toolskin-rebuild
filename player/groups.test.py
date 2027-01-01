@@ -17,7 +17,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(ui['Handler'],directory=str(roo
     url=f'http://127.0.0.1:{server.server_port}/'
     p=browser.new_page()
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-    p.goto(url)
+    p.goto(url+'?examples=1')
     p.wait_for_selector('main:not([inert])')
     p.evaluate("""()=>{
       const host=document.createElement('aside')

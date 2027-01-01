@@ -159,7 +159,7 @@ try:
         browser=pw.chromium.launch()
         page=browser.new_page()
         page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-        page.goto(url)
+        page.goto(url+'?examples=1')
         page.wait_for_function("document.querySelector('#quickList').options.length>=7")
         page.add_style_tag(content=':root {--ts-dur-fast:0s;--ts-dur-base:0s}')
         data=page.evaluate(SCOPES)

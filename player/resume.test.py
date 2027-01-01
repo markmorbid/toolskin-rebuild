@@ -21,7 +21,7 @@ def run(browser,url):
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.add_init_script(ui.MOCK)
-    page.goto(url)
+    page.goto(url+'?examples=1')
     page.wait_for_function("document.querySelector('#quickList').options.length>=7")
     get=lambda id: page.locator('#'+id)
     get('quickList').select_option(index=2)

@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Waveline · Toolskin</title>
+    <link rel="preload" href="assets/fonts/SpaceGrotesk.woff2?v=2.000" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/css/fonts.css?v=L031" />
     <link rel="preload" href="assets/fonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin />
     <script src="assets/js/toolskin-env.js?v=20261227-gecko"></script>
     <link rel="stylesheet" href="assets/css/toolskin.css?v=20261226-settings" />
     <link rel="stylesheet" href="assets/css/themes.css?v=L030" />
     <link rel="stylesheet" href="assets/css/controls.css?v=L030" />
-    <link rel="stylesheet" href="assets/css/deck.css?v=L030" />
+    <link rel="stylesheet" href="assets/css/deck.css?v=L031" />
     <link rel="stylesheet" href="assets/css/toggle.css?v=L027" />
     <link rel="stylesheet" href="assets/css/palette.css?v=L029" />
     <link rel="stylesheet" href="assets/css/contrast.css?v=L029" />
@@ -24,7 +26,7 @@
       }
       setTimeout(startupFailure, 12000)
     </script>
-    <script type="module" onerror="startupFailure()" src="assets/js/deck.js?v=L030"></script>
+    <script type="module" onerror="startupFailure()" src="assets/js/deck.js?v=L031"></script>
   </head>
   <body>
     <noscript id="no-script">Activá JavaScript para usar Waveline.</noscript>
@@ -55,6 +57,22 @@
           data-icon="settings"
         ></button>
       </header>
+      <section id="welcome" aria-labelledby="welcomeTitle" hidden>
+        <div class="welcome-copy">
+          <span class="library-label">Tu biblioteca</span>
+          <h2 id="welcomeTitle">¿Qué querés escuchar?</h2>
+          <p id="dropHint">Arrastrá acá tus audios o una lista JSON de Waveline.</p>
+        </div>
+        <div id="welcomeActions">
+          <button class="ts-btn ts-btn-primary" id="openAudio" data-icon="noteAdd" aria-describedby="localHint">Abrir audio</button>
+          <button class="ts-btn ts-btn-secondary" id="openLink" data-icon="yt">Pegar enlace de YouTube</button>
+          <button class="ts-btn ts-btn-secondary" id="openJson" data-icon="upload">Importar lista JSON</button>
+        </div>
+        <p id="welcomeError" role="alert"></p>
+        <p id="localHint">El audio queda en tu dispositivo. Al recargar, volvé a elegir los archivos.</p>
+      </section>
+      <input hidden id="audioFiles" type="file" multiple accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a">
+      <input hidden id="jsonFile" type="file" accept=".json,application/json">
       <section class="console ts-panel__body" aria-label="Reproductor">
         <div class="media">
           <div class="video-chrome ts-header">
@@ -184,6 +202,12 @@
         <div id="compact" hidden></div>
       </section>
     </main>
+    <dialog id="reading" closedby="closerequest" class="ts-modal" aria-label="Importar archivos">
+      <div class="ts-modal__body"><div class="ts-modal__section">
+        <p id="readProgress" role="status"></p>
+        <button class="ts-btn ts-btn-secondary" id="cancelRead">Cancelar</button>
+      </div></div>
+    </dialog>
     <dialog id="drawer" class="ts-modal ts-modal--drawer" aria-labelledby="drawerTitle" closedby="any">
       <header class="ts-modal__header ts-header">
         <strong id="drawerTitle" class="ts-modal__title">Playlists</strong>
@@ -292,12 +316,13 @@
     </dialog>
     <dialog id="library" class="ts-modal" aria-labelledby="libraryTitle" closedby="any">
       <header class="ts-modal__header ts-header">
-        <strong id="libraryTitle" class="ts-modal__title">Biblioteca JSON</strong
+        <strong id="libraryTitle" class="ts-modal__title">Biblioteca</strong
         ><button class="ts-btn ts-btn--ghost ts-modal__close" id="exit" title="Cerrar" data-icon="close"></button>
       </header>
       <div class="ts-modal__body">
         <div class="ts-modal__section">
-        <p>Importá listas o guardá una copia en tu equipo.</p>
+        <button class="ts-btn ts-btn-secondary" data-icon="noteAdd" id="libraryAudio">Abrir audio local</button>
+        <p>El JSON guarda las listas de YouTube. Los audios locales quedan en tu dispositivo.</p>
         <label class="ts-file">
           <input class="ts-input" type="file" accept=".json" id="upload" aria-label="Importar JSON" aria-describedby="upload-name" />
           <span class="ts-btn ts-file__button" aria-hidden="true">Elegir archivo</span>

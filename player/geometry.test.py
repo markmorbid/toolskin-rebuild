@@ -140,7 +140,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(ui['Handler'],directory=str(roo
             for width in (390,320,1440):
                 page=browser.new_page(viewport={'width':width,'height':850},has_touch=width<680)
                 page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-                page.goto(url)
+                page.goto(url+'?examples=1')
                 page.wait_for_selector('main:not([inert])')
                 page.add_style_tag(content=':root{--ts-dur-fast:0s;--ts-dur-base:0s}')
                 for theme in ('pulse','arctic','carbon'):

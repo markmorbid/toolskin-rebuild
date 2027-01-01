@@ -21,7 +21,7 @@ def test(browser,url,width,theme):
         elif r.request.url.startswith(url.split('?')[0]): r.continue_()
         else: r.abort()
     p.route('**/*',route)
-    p.goto(url)
+    p.goto(url+'?examples=1')
     q=p.locator
     def shot(name):
         if ui['CAPTURES']:

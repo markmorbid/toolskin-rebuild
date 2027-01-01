@@ -21,7 +21,7 @@ def run(browser,url,w,theme):
     logs=[]
     p.on('console',lambda m:logs.append(m.text))
     p.on('pageerror',lambda e:logs.append(str(e)))
-    p.goto(url)
+    p.goto(url+'?examples=1')
     q=p.locator
     q('#settings').click()
     assert q('#appearance details').evaluate_all('a=>a.map(d=>d.id)')==['globalControls','themeAppearance','globalAppearance','metadata']

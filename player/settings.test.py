@@ -18,7 +18,7 @@ try:
    for width,height in ((390,844),(320,480),(1440,900)):
     c=browser.new_context(viewport={'width':width,'height':height},has_touch=width<500)
     c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) else r.abort())
-    pg=c.new_page();pg.add_init_script(u.MOCK);pg.goto(url);pg.wait_for_function("document.querySelector('#quickList').options.length>=7")
+    pg=c.new_page();pg.add_init_script(u.MOCK);pg.goto(url+'?examples=1');pg.wait_for_function("document.querySelector('#quickList').options.length>=7")
     def setval(id,v):
      pg.locator('#'+id).evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}",v)
     def show(group):
